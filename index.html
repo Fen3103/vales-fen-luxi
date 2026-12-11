@@ -320,6 +320,14 @@ select,input[type=number]{width:100%;font:16px "Baloo 2",sans-serif;padding:10px
 .cb small{display:block;text-align:right;font-size:10px;opacity:.7;margin-top:1px}
 .cqk{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.cqk .tl{min-height:32px;padding:0 8px;font-size:17px}
 .cform{display:flex;gap:6px}.cform input{flex:1;min-width:0}
+.fs .side,.fs .tabs{display:none}.fs .lay{display:block}.fs #main{max-width:1180px;margin:0 auto;padding-top:10px}
+.fs .duel{margin:0;min-height:calc(var(--vh,100vh) - 90px);display:flex;flex-direction:column}.fs .tbl{flex:1;align-content:start}
+.fs .pc{width:clamp(56px,15vw,112px)}.fs .pc.big{width:clamp(84px,22vw,140px)}.fs .uc{width:clamp(46px,12.5vw,92px)}.fs .uc.big{width:clamp(64px,17vw,116px)}.fs .uo .uc{width:clamp(30px,8vw,56px)}
+.fs .mboard{width:min(100%,calc(var(--vh,100vh) - 240px),860px)}.fs .ngrid{max-width:min(440px,calc(var(--vh,100vh) - 260px))}.fs .ttt.pvp{max-width:360px}.fs .pimg img{width:min(100%,460px)}.fs .die{width:62px;height:62px}
+.ov:has(.game-ov){padding:0}.box.game-ov{width:100%;max-width:none;min-height:100%;border-radius:0;display:flex;flex-direction:column;align-items:center;padding:16px}.game-ov>*{width:min(100%,720px)}.game-ov>.x{width:auto}
+.game-ov .ttt{width:min(100%,420px)}
+@media(max-width:899px){.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;overflow:visible}.tabs button{padding:0 4px;min-height:38px;font-size:14px}.tabs .n{margin-left:3px;min-width:18px;height:18px}
+.emo{flex-wrap:wrap;overflow:visible}.emo button{min-height:34px;padding:0 10px;font-size:14px}}
 .jk{height:34px;vertical-align:middle;border-radius:4px;transform:rotate(8deg)}
 
 .lvtag{font-size:13px;background:var(--pink);color:#fff;padding:2px 10px;border-radius:10px;vertical-align:middle;margin-left:6px}
@@ -508,7 +516,7 @@ async function startOnline(){ready=false;$('main').innerHTML='<p class="sub" sty
   let first=true;ref.onSnapshot(sn=>{if(!sn.exists){$('main').innerHTML='<div class="empty">No encontré esa partida. Revisa el link.</div>';return}
    const d=sn.data();presIn(d);if(first||d.v!==baseV)onRemote(JSON.parse(d.s),d.v);if(first){first=false;online=true;ready=true;beat();if(migrate()||S._mig){delete S._mig;save()}render()}},()=>toast('Se perdió la conexión con la partida.'));
   chatListen();
-  ref.collection('fotos').onSnapshot(q=>{q.docChanges().forEach(ch=>{FOTOS[ch.doc.id]=ch.doc.data().img});if((tab==='album'||tab==='buzon'||tab==='juegos')&&!$('ov').classList.contains('on'))render()})}
+  ref.collection('fotos').onSnapshot(q=>{q.docChanges().forEach(ch=>{FOTOS[ch.doc.id]=ch.doc.data().img});if((tab==='album'||tab==='buzon'||tab==='juegos'||tab==='mesa')&&!$('ov').classList.contains('on'))render()})}
  catch(e){$('main').innerHTML='<div class="empty">No se pudo conectar. Revisa el internet y recarga.</div>'}}
 if(!S.moods)S.moods={fen:'normal',luxi:'normal'};if(!S.notes)S.notes={fen:'',luxi:''};if(!S.buzon)S.buzon=[];
 if(!GID&&migrate())try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
@@ -572,6 +580,8 @@ function renderTop(){renderEmo();renderCats();renderMute();renderJbox();if(docum
 function renderTabs(){const T=[['mano','Mis cartas',me().hand.length],['tienda','Tienda',0],['cobros','Cobros',pending(S.me).length],['album','Álbum',S.album.length],['buzon','Buzón ♫',bzNew()],['chat','Chat',chatUnread()],['juegos','Juegos',0],['marcador','Marcador',0]];
  $('tabs').innerHTML=T.map(([k,n,c])=>`<button type="button" role="tab" data-t="${k}" aria-selected="${k===tab}">${n}${c?`<span class="n">${c}</span>`:''}</button>`).join('')}
 function render(){const ci=$('cin'),cv=ci?ci.value:'',cf=ci&&document.activeElement===ci;renderTop();renderTabs();const m=$('main');const o=OTHER[S.me];
+ if(tab==='mesa'&&!duelOpen())tab='juegos';document.body.classList.toggle('fs',tab==='mesa');
+ if(tab==='mesa'){m.innerHTML=duelTable();return}
  if(tab==='chat'){renderChat(m,cv,cf);return}
  if(tab==='mano'){const h=me().hand;
   const canF=FUSE.some(f=>h.filter(c=>c.r===f.from).length>=3);
@@ -600,7 +610,7 @@ function render(){const ci=$('cin'),cv=ci?ci.value:'',cf=ci&&document.activeElem
   <div class="row" style="margin-top:10px"><button type="button" class="btn alt" data-reset>Reiniciar todo</button></div></div>
   <div class="rules"><b>Jugar en línea</b>${online?`<p style="margin:6px 0">Estás en línea como <b>${NAME[ME]}</b>. Manda este link a Luxi (solo la primera vez):</p><input type="text" readonly id="lnk" value="${esc(shareLink())}"><div class="row" style="margin-top:8px"><button type="button" class="btn" data-copy>Copiar link para Luxi</button></div>`:`<p style="margin:6px 0">Crea una partida compartida: todo lo que hagan se actualiza en los dos celulares.</p><div class="row"><button type="button" class="btn" data-online>Crear partida en línea</button></div>`}</div>`}
  if(S.petProp&&tab!=='tienda')m.insertAdjacentHTML('afterbegin',`<button type="button" class="sban pban" data-t2="tienda">🐾 ${S.petProp.by===S.me?`Esperando que ${NAME[OTHER[S.me]]} acepte adoptar a ${esc(S.petProp.name)}`:`${NAME[S.petProp.by]} quiere adoptar a ${esc(S.petProp.name)}. Toca para responder.`}</button>`);
- {const dd=S.duel;if(dd&&tab!=='juegos'&&((dd.st==='prop'&&dd.to===S.me)||(dd.st==='play'&&dd.turn===S.me)))m.insertAdjacentHTML('afterbegin',`<button type="button" class="sban pban" data-t2="juegos">⚔️ ${dd.st==='prop'?`${NAME[dd.by]} te retó a ${DG[dd.g][0]}. Toca para responder.`:`Te toca en ${DG[dd.g][0]}. Toca para jugar.`}</button>`)}
+ {const dd=S.duel;if(dd&&tab!=='juegos'&&tab!=='mesa'&&((dd.st==='prop'&&dd.to===S.me)||(dd.st==='play'&&dd.turn===S.me)))m.insertAdjacentHTML('afterbegin',`<button type="button" class="sban pban" data-t2="${dd.st==='prop'?'juegos':'mesa'}">⚔️ ${dd.st==='prop'?`${NAME[dd.by]} te retó a ${DG[dd.g][0]}. Toca para responder.`:`Te toca en ${DG[dd.g][0]}. Toca para jugar.`}</button>`)}
  if(tab!=='marcador'&&sOver())m.insertAdjacentHTML('afterbegin',`<button type="button" class="sban" data-t2="marcador">🏆 Terminó la temporada ${S.season.n}. Toca para ver quién ganó.</button>`);
  setTimeout(maybeIntro,400);
  m.insertAdjacentHTML('beforeend',online?`<p class="note">Partida en línea · jugando como ${NAME[ME]}.</p>`:`<p class="note">Este juego se guarda solo en este navegador. Para jugar con Luxi desde su celular, ve a Marcador → Crear partida en línea.</p>`)}
@@ -1040,7 +1050,7 @@ const VIEW={
   ${turn?`<div class="row">${my.length===2&&!d.ult[S.me]?`<button type="button" class="btn ulb" data-da="uult">¡Última!</button>`:''}${d.ult[S.me]&&my.length<=2?'<span class="msg">Ya gritaste ¡Última!</span>':''}${d.drew?`<button type="button" class="btn alt" data-da="upass">Pasar</button>`:''}</div>`:''}${emoHTML(d)}${fin?'':emoBar()}`}};
 const UEMO=[['ultima','¡Última!'],['masp','¿+4?!'],['reversa','¡Reversa!'],['tomaya','¡Toma ya!'],['ez','¡EZ!'],['shhh','¡Shhh!'],['pensando','Pensando…'],['porque','¿¡Por qué!?'],['otravez','¿¡Otra vez!?'],['nooo','¡Nooo!'],['f','F'],['zzz','Zzz…']],EMOSEEN={};let emoT=0,emoCd=0;
 function emoHTML(d){const e=d.emo;if(!e)return '';const key=e.p+e.at;if(!EMOSEEN[key])EMOSEEN[key]=Date.now();const el=Date.now()-EMOSEEN[key];if(el>4200)return '';
- clearTimeout(emoT);emoT=setTimeout(()=>{if(!$('ov').classList.contains('on')&&tab==='juegos')render()},4300-el);
+ clearTimeout(emoT);emoT=setTimeout(()=>{if(!$('ov').classList.contains('on')&&(tab==='juegos'||tab==='mesa'))render()},4300-el);
  const n=(UEMO.find(x=>x[0]===e.k)||[])[1]||'';return `<img class="emo-pop ${e.p===S.me?'me':'ot'}" src="emotes/${e.p}-${e.k}.webp" alt="${NAME[e.p]}: ${n}" style="animation-delay:-${el}ms">`}
 function emoBar(){return `<div class="ebar" role="group" aria-label="Emotes">${UEMO.map(([k,n])=>`<button type="button" class="eb" data-emo="${k}" aria-label="${n}"><img src="emotes/${S.me}-${k}.webp" alt=""></button>`).join('')}</div>`}
 function sendEmo(k){const d=S.duel;if(!d||d.g!=='ult'||d.st!=='play')return;if(Date.now()<emoCd){toast('Espera un momento para mandar otro.');return}emoCd=Date.now()+2500;d.emo={p:S.me,k,at:Date.now()};sfx('pop');save();render()}
@@ -1070,7 +1080,7 @@ const ACT={
   upass(d){d.drew=false;d.turn=OTHER[S.me];d.msg=`${NAME[S.me]} pasó.`},
   uult(d){d.ult[S.me]=true;sfx('hi');talk(S.me,'¡Última!');d.msg=`${NAME[S.me]} gritó ¡Última!`}}};
 function dact(a,ds){const d=S.duel;if(!d)return;
- if(a==='seen'){d.seen=Object.assign({},d.seen,{[S.me]:1});save();render();return}
+ if(a==='seen'){d.seen=Object.assign({},d.seen,{[S.me]:1});tab='juegos';save();render();return}
  if(d.st!=='play')return;
  if(a==='rend'){ov(`<div class="box" role="dialog" aria-modal="true"><h3>¿Rendirte?</h3><p class="sub" style="margin:0 0 12px">${NAME[OTHER[S.me]]} gana el duelo${d.bet.t!=='nada'?' y se lleva la apuesta':''}.</p><div class="row"><button type="button" class="btn" id="ryes">Sí, me rindo</button><button type="button" class="btn alt" data-close>Seguir jugando</button></div></div>`);
   $('ryes').addEventListener('click',()=>{if(S.duel&&S.duel.st==='play'){settle(OTHER[S.me]);save()}close()});return}
@@ -1096,13 +1106,15 @@ function duelAns(ok){const d=S.duel;if(!d||d.st!=='prop')return;
  if(!ok){refund(d);S.duel=null;save();render();toast(d.by===S.me?'Reto cancelado.':'Reto rechazado.');return}
  const P=me(),b=d.bet;if(b.t==='coins'){if(P.coins<b.n){toast(`Te faltan monedas: necesitas ${b.n}.`);return}P.coins-=b.n}
  if(b.t==='card'){const i=P.hand.findIndex(c=>c.id===b.want);if(i<0){toast('Ya no tienes esa carta. Rechaza el reto.');return}b.c[S.me]=P.hand.splice(i,1)[0]}
- Object.assign(d,{st:'play',turn:d.to},INIT[d.g](d));DSEL={k:'',sel:[],wild:-1};save();render();sfx('rise')}
+ Object.assign(d,{st:'play',turn:d.to},INIT[d.g](d));DSEL={k:'',sel:[],wild:-1};tab='mesa';save();render();sfx('rise')}
+function duelOpen(){const d=S.duel;return !!d&&(d.st==='play'||(d.st==='done'&&!(d.seen||{})[S.me]))}
+function duelTable(){const d=S.duel;const k=d.id+':'+d.turn+':'+d.st;if(DSEL.k!==k)DSEL={k,sel:[],wild:-1};
+ return `<div class="duel"><div class="dh"><button type="button" class="tl" data-t2="juegos" aria-label="Salir de la mesa">← Salir</button><b>${DG[d.g][2]} ${DG[d.g][0]}</b><small>${betTxt(d)}</small>${d.st==='play'?`<span class="turn ${d.turn===S.me?'me':''}">${d.turn===S.me?'Te toca':'Turno de '+NAME[d.turn]}</span>`:''}</div>
+  <div class="tbl">${VIEW[d.g](d)}</div>${d.st==='done'?`<p class="res">${resTxt(d)}</p><div class="row" style="justify-content:center"><button type="button" class="btn" data-da="seen">Listo</button></div>`:`<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="tl" data-da="rend">Rendirme</button></div>`}</div>`}
 function duelSec(){const d=S.duel,o=OTHER[S.me];let h='';
  if(d&&d.st==='prop')h=`<div class="duel prop"><div class="dh"><b>${DG[d.g][2]} ${DG[d.g][0]}</b><span class="turn">${d.by===S.me?'Esperando respuesta':'¡Te retaron!'}</span></div><p style="margin:0 0 4px">${d.by===S.me?`Retaste a ${NAME[o]}.`:`${NAME[d.by]} te reta a ${DG[d.g][0]}.`} Apuesta: <b>${betTxt(d)}</b>.</p>
   <div class="row">${d.by===S.me?`<button type="button" class="btn alt" data-dans="0">Cancelar reto</button>`:`<button type="button" class="btn" data-dans="1">Aceptar</button><button type="button" class="btn alt" data-dans="0">Rechazar</button>`}</div></div>`;
- else if(d&&(d.st==='play'||(d.st==='done'&&!(d.seen||{})[S.me]))){const k=d.id+':'+d.turn+':'+d.st;if(DSEL.k!==k)DSEL={k,sel:[],wild:-1};
-  h=`<div class="duel"><div class="dh"><b>${DG[d.g][2]} ${DG[d.g][0]}</b><small>${betTxt(d)}</small>${d.st==='play'?`<span class="turn ${d.turn===S.me?'me':''}">${d.turn===S.me?'Te toca':'Turno de '+NAME[d.turn]}</span>`:''}</div>
-  <div class="tbl">${VIEW[d.g](d)}</div>${d.st==='done'?`<p class="res">${resTxt(d)}</p><div class="row" style="justify-content:center"><button type="button" class="btn" data-da="seen">Listo</button></div>`:`<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="tl" data-da="rend">Rendirme</button></div>`}</div>`}
+ else if(duelOpen())h=`<div class="duel prop"><div class="dh"><b>${DG[d.g][2]} ${DG[d.g][0]}</b><small>${betTxt(d)}</small><span class="turn ${d.st==='play'&&d.turn===S.me?'me':''}">${d.st==='done'?'Terminó':d.turn===S.me?'Te toca':'Turno de '+NAME[d.turn]}</span></div><div class="row"><button type="button" class="btn" data-t2="mesa">Abrir la mesa</button></div></div>`;
  const busy=d&&d.st!=='done',hs=(S.dhist||[]).slice(-4).reverse();
  return h+`<h3 style="margin:4px 0 8px">Duelos entre ustedes <img src="cartas/joker1.webp" alt="" class="jk"></h3><p class="sub" style="margin:0 0 10px">Reta a ${NAME[o]} apostando monedas o una carta. Se juega por turnos: no hace falta estar a la vez.</p>
  <div class="games">${Object.entries(DG).map(([k,[n,ds,i]])=>`<div class="game"><div class="gi">${i}</div><div><h3>${n}</h3><p>${ds}</p><details class="how"><summary>Cómo se juega</summary><ul>${DGR[k].map(x=>`<li>${x}</li>`).join('')}<li>Premio: quien gana se lleva lo que apostaron los dos. En empate, cada uno recupera lo suyo.</li></ul></details><button type="button" class="tl" data-duel="${k}" ${busy?'disabled':''}>Retar a ${NAME[o]}</button></div></div>`).join('')}</div>
