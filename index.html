@@ -314,7 +314,7 @@ select,input[type=number]{width:100%;font:16px "Baloo 2",sans-serif;padding:10px
 .chat{display:flex;flex-direction:column;gap:8px;height:clamp(360px,calc(var(--vh,100vh) - 300px),900px);background:var(--card);border-radius:18px;padding:10px}
 .clist{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px;scrollbar-width:thin}
 .cday{align-self:center;font-size:12px;color:var(--soft);background:var(--line);border-radius:10px;padding:1px 10px;margin:6px 0}.cday::first-letter{text-transform:uppercase}
-.cm{display:flex;gap:6px;align-items:flex-end;max-width:82%}.cm.me{align-self:flex-end}.cm img{width:30px;height:30px;object-fit:cover;object-position:top;border-radius:50%;background:var(--line);flex:none}
+.cm{display:flex;gap:6px;align-items:flex-end;max-width:82%}.cm.me{align-self:flex-end;flex-direction:row-reverse}.cm img{width:30px;height:30px;object-fit:cover;object-position:top;border-radius:50%;background:var(--line);flex:none}
 .cb{padding:7px 12px 4px;border-radius:16px;background:var(--panel);color:var(--ink);overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.3;box-shadow:0 1px 0 var(--line)}
 .cm.me .cb{background:var(--pink);color:#fff;border-bottom-right-radius:4px}.cm.ot .cb{border-bottom-left-radius:4px}
 .cb small{display:block;text-align:right;font-size:10px;opacity:.7;margin-top:1px}
@@ -1320,7 +1320,7 @@ function chatListen(){ref.collection('chat').orderBy('at').limitToLast(300).onSn
   if(tab==='chat')chatList();else renderTabs()},e=>{CHATERR=true;if(tab==='chat')chatList()})}
 function chatItems(){const L=chatMsgs();if(!L.length)return `<div class="empty">Todavía no hay mensajes. Escribe el primero.</div>`;let day='',h='';
  for(const m of L){const dd=new Date(m.at).toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});if(dd!==day){day=dd;h+=`<div class="cday">${dd}</div>`}
-  const mine=m.from===S.me;h+=`<div class="cm ${mine?'me':'ot'}">${mine?'':`<img src="chibis/${m.from}-normal.png" alt="${NAME[m.from]}">`}<div class="cb">${esc(m.t)}<small>${new Date(m.at).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})}</small></div></div>`}return h}
+  const mine=m.from===S.me;h+=`<div class="cm ${mine?'me':'ot'}"><img src="chibis/${m.from}-normal.png" alt="${NAME[m.from]}"><div class="cb">${esc(m.t)}<small>${new Date(m.at).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})}</small></div></div>`}return h}
 function chatList(){const l=$('clist');if(!l)return;const atEnd=l.scrollHeight-l.scrollTop-l.clientHeight<80;l.innerHTML=(CHATERR?`<div class="empty">Falta activar el chat en Firebase (reglas). Pídeselo a Fen.</div>`:'')+chatItems();if(atEnd||l.dataset.first!=='0'){l.scrollTop=l.scrollHeight;l.dataset.first='0'}chatRead();renderTabs()}
 function renderChat(m,val,foc){const o=OTHER[S.me];
  m.innerHTML=`<h2>Chat</h2><p class="sub">Solo para ti y ${NAME[o]}.${online&&isOn(o)?` <b style="color:#2fa36b">${NAME[o]} está aquí ahora.</b>`:''}</p>
