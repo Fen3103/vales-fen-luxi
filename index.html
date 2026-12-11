@@ -952,7 +952,7 @@ const uv=c=>c.slice(1),ufile=c=>c[0]==='w'?(uv(c)==='C'?'uwc':'uw4'):'u'+c[0]+(u
 const uname=c=>{const v=uv(c);return c[0]==='w'?(v==='C'?'Cambio de color':'+4 y cambio de color'):`${v==='R'?'Reversa':v==='S'?'Salta turno':v==='+'?'+2':v} ${UCN[c[0]]}`};
 function uok(c,d){const t=d.pile[d.pile.length-1];return c[0]==='w'||c[0]===d.col||uv(c)===uv(t)}
 function ucard(c,cls='',at=''){const tg=at?'button':'span';
- return `<${tg} ${at?'type="button" ':''}class="uc ${cls}" ${c?`aria-label="${uname(c)}"`:''} ${at}><img src="cartas/${c?ufile(c):'dorso'}.webp" alt="${c?uname(c):'Carta boca abajo'}"></${tg}>`}
+ return `<${tg} ${at?'type="button" ':''}class="uc ${cls}" ${c?`aria-label="${uname(c)}"`:''} ${at}><img src="cartas/${c?ufile(c):'udorso'}.webp" alt="${c?uname(c):'Carta boca abajo'}"></${tg}>`}
 function udraw(d,p,n){const h=d.h[p];for(let i=0;i<n;i++){if(!d.deck.length){const t=d.pile.pop();d.deck=shuf(d.pile);d.pile=[t]}if(!d.deck.length)break;h.push(d.deck.pop())}}
 const INIT={
  u21(){const deck=pdeck();return{deck,h:{fen:deck.splice(-2),luxi:deck.splice(-2)},done:{fen:false,luxi:false}}},
