@@ -254,6 +254,35 @@ input[type=file]{font-size:15px;width:100%}
 .game .gi{font-size:38px;line-height:1}.game h3{margin:0;font-size:19px}.game p{margin:2px 0 8px;color:var(--soft);font-size:14px}
 .game .lv{display:flex;flex-wrap:wrap;gap:6px}.game .lv small{color:#a06d00;font-weight:800}
 .game.soon{opacity:.7}
+.duel{background:var(--card);border-radius:18px;padding:14px;margin:0 0 16px;box-shadow:0 0 0 2px var(--pink)}
+.dh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-bottom:10px}.dh b{font-size:19px}.dh small{color:var(--soft)}
+.dh .turn{margin-left:auto;font-weight:800;font-size:14px;padding:2px 12px;border-radius:12px;background:var(--line)}.dh .turn.me{background:var(--pink);color:#fff;animation:wig 1.4s infinite}
+.tbl{display:grid;gap:12px;background:radial-gradient(circle at 50% 40%,#2f8a63,#1b5640);color:#fff;border-radius:16px;padding:12px;box-shadow:inset 0 0 0 4px #6b4a2b}
+.tbl small{color:#dff7ea;display:block;margin-bottom:4px}.tbl .msg{margin:0;text-align:center;color:#fff}
+.tbl .cards{display:flex;flex-wrap:wrap;gap:6px}.tbl .row{justify-content:center}
+.pc{width:clamp(56px,15vw,84px);aspect-ratio:2/3;border-radius:7px;box-shadow:0 2px 6px rgba(0,0,0,.4);background:#fff;display:block}
+.pc.big{width:clamp(80px,22vw,110px)}.opp .pc{width:clamp(44px,11vw,64px)}
+.pcb{padding:0;border:0;background:none;border-radius:8px;transition:transform .15s;cursor:pointer}.pcb.sel{transform:translateY(-12px)}.pcb.sel .pc{outline:3px solid #ffd24d}
+.mm{display:flex;gap:14px;justify-content:center}
+.uc{display:inline-grid;place-items:center;width:clamp(46px,12.5vw,68px);aspect-ratio:2/3;border-radius:9px;background:var(--c,#26263a);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);position:relative;color:#fff;font:800 14px "Baloo 2",sans-serif;padding:0;flex:none}
+.uc b{background:#fff;color:var(--c);width:80%;height:58%;border-radius:50%;transform:rotate(-20deg);display:grid;place-items:center;font-size:clamp(18px,5vw,26px);line-height:1}
+.uc b{transform:none;border-radius:40%/50%}.uc small{position:absolute;top:1px;left:5px;font-size:11px;color:#fff;margin:0}
+.uc.wild b{background:conic-gradient(#e5484d 0 25%,#f0a800 0 50%,#2fa36b 0 75%,#3b6fe0 0);color:#fff;text-shadow:0 1px 3px #000}
+.uc.back{background:linear-gradient(135deg,#26263a,#43305a)}.uc.back i{transform:rotate(-30deg);font-style:normal;font-weight:800;color:#ffd24d;font-size:11px}
+.uc.big{width:clamp(64px,17vw,88px)}button.uc{cursor:pointer;transition:transform .15s}button.uc:hover,.uc.sel{transform:translateY(-10px)}.uc.off{filter:brightness(.55)}
+.uo{gap:0!important}.uo .uc{width:clamp(30px,8vw,42px);margin-right:-12px;border-width:2px}.uh{gap:4px!important}
+.mid{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}.ubtn{padding:0;border:0;background:none;cursor:pointer}
+.ucol{font-weight:800;padding:2px 10px;border-radius:12px;background:var(--c);color:#fff}
+.ulb{background:#ffd24d;color:#5a3d00;animation:wig 1s infinite}.cpick .btn{color:#fff}
+.dice{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.die{width:52px;height:52px;border-radius:12px;background:#fff;border:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:7px;box-shadow:0 3px 0 #9aa;cursor:pointer;transition:transform .15s}
+.die:disabled{cursor:default}.die i{border-radius:50%;margin:2px}.die i.on{background:#1d2340}.die.held{outline:3px solid #ffd24d;transform:translateY(-5px)}
+.dsc{width:100%;border-collapse:collapse;text-align:center;color:#fff}.dsc th,.dsc td{padding:4px;border-bottom:1px solid rgba(255,255,255,.2)}.dsc small{display:block;font-size:11px;margin:0}
+.res{font-size:20px;font-weight:800;text-align:center;margin:10px 0}
+.bet{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 6px}.bet legend{font-weight:700;padding:0 4px}.bet label{display:block;padding:4px 0}
+select,input[type=number]{width:100%;font:16px "Baloo 2",sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.jk{height:34px;vertical-align:middle;border-radius:4px;transform:rotate(8deg)}
+
 .lvtag{font-size:13px;background:var(--pink);color:#fff;padding:2px 10px;border-radius:10px;vertical-align:middle;margin-left:6px}
 .game-ov{width:min(100%,520px)}
 .ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,300px);margin:0 auto}
@@ -318,6 +347,7 @@ input[type=file]{font-size:15px;width:100%}
 .tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
 .sw{width:32px;height:32px;border-radius:50%;border:3px solid transparent;box-shadow:0 0 0 1px var(--line)}
 .sw[aria-pressed=true]{border-color:var(--ink)}
+.dhand{display:block;text-align:left}
 .tl{min-height:36px;padding:0 10px;border-radius:18px;border:0;background:var(--card);color:var(--ink);font:inherit;font-weight:700;box-shadow:0 0 0 1px var(--line)}
 .tl[aria-pressed=true]{background:var(--ink);color:var(--panel)}
 /* sin barras de scroll visibles */
@@ -424,6 +454,10 @@ function onRemote(st,v){const old=S;S=st;S.me=ME;baseV=v;if(!S.moods)S.moods={fe
   const done=S.album.filter(a=>a.from===ME&&!old.album.some(o=>o.at===a.at&&o.t===a.t));const nb=(S.buzon||[]).filter(b=>b.from!==ME&&!(old.buzon||[]).some(o=>o.id===b.id));if(nb.length){const b=nb[nb.length-1];toast(`${NAME[OTHER[ME]]} te mandó ${b.type==='cancion'?'una canción':'un dibujo'} al buzón`);sfx('bell');mood(ME,'emocion',4000,'¡Para mí!')}
   const pp=S.petProp,op=old.petProp;if(pp&&pp.by!==ME&&(!op||op.at!==pp.at)){toast(`${NAME[pp.by]} quiere adoptar a ${pp.name} 🐾`);sfx('bell')}
   const np=(S.pets||[]).filter(x=>!(old.pets||[]).some(o=>o.id===x.id));if(np.length){toast(`¡Adoptaron a ${np[0].name}!`);setTimeout(()=>catSay(np[0].id,'¡Miau!',true),600)}
+  const od=old.duel,nd=S.duel;if(nd&&nd.st==='prop'&&nd.to===ME&&(!od||od.id!==nd.id)){toast(`${NAME[nd.by]} te retó a ${DG[nd.g][0]} ⚔️`);sfx('bell')}
+  else if(nd&&od&&od.id===nd.id&&nd.st==='done'&&od.st!=='done')toast(resTxt(nd)),sfx(nd.w===ME?'win':'pop');
+  else if(nd&&nd.st==='play'&&nd.turn===ME&&od&&od.id===nd.id&&(od.turn!==ME||od.st!=='play')){toast(`Te toca en ${DG[nd.g][0]}.`);sfx('blip')}
+  else if(od&&od.st==='prop'&&od.by===ME&&!nd)toast(`${NAME[OTHER[ME]]} rechazó el reto.`);
   if(done.length){toast(`${NAME[OTHER[ME]]} cumplió «${done[done.length-1].t}»`);sfx('coin');mood(ME,'emocion',4000,'¡Cumplido!')}}
  const o=OTHER[ME];if(!PET[o].until)mood(o,S.moods[o]);showNote(o);if(!PET[ME].until)mood(ME,S.moods[ME]);showNote(ME);
  if(!$('ov').classList.contains('on'))render();else{renderTop();renderTabs()}}
@@ -524,6 +558,7 @@ function render(){renderTop();renderTabs();const m=$('main');const o=OTHER[S.me]
   <div class="row" style="margin-top:10px"><button type="button" class="btn alt" data-reset>Reiniciar todo</button></div></div>
   <div class="rules"><b>Jugar en línea</b>${online?`<p style="margin:6px 0">Estás en línea como <b>${NAME[ME]}</b>. Manda este link a Luxi (solo la primera vez):</p><input type="text" readonly id="lnk" value="${esc(shareLink())}"><div class="row" style="margin-top:8px"><button type="button" class="btn" data-copy>Copiar link para Luxi</button></div>`:`<p style="margin:6px 0">Crea una partida compartida: todo lo que hagan se actualiza en los dos celulares.</p><div class="row"><button type="button" class="btn" data-online>Crear partida en línea</button></div>`}</div>`}
  if(S.petProp&&tab!=='tienda')m.insertAdjacentHTML('afterbegin',`<button type="button" class="sban pban" data-t2="tienda">🐾 ${S.petProp.by===S.me?`Esperando que ${NAME[OTHER[S.me]]} acepte adoptar a ${esc(S.petProp.name)}`:`${NAME[S.petProp.by]} quiere adoptar a ${esc(S.petProp.name)}. Toca para responder.`}</button>`);
+ {const dd=S.duel;if(dd&&tab!=='juegos'&&((dd.st==='prop'&&dd.to===S.me)||(dd.st==='play'&&dd.turn===S.me)))m.insertAdjacentHTML('afterbegin',`<button type="button" class="sban pban" data-t2="juegos">⚔️ ${dd.st==='prop'?`${NAME[dd.by]} te retó a ${DG[dd.g][0]}. Toca para responder.`:`Te toca en ${DG[dd.g][0]}. Toca para jugar.`}</button>`)}
  if(tab!=='marcador'&&sOver())m.insertAdjacentHTML('afterbegin',`<button type="button" class="sban" data-t2="marcador">🏆 Terminó la temporada ${S.season.n}. Toca para ver quién ganó.</button>`);
  setTimeout(maybeIntro,400);
  m.insertAdjacentHTML('beforeend',online?`<p class="note">Partida en línea · jugando como ${NAME[ME]}.</p>`:`<p class="note">Este juego se guarda solo en este navegador. Para jugar con Luxi desde su celular, ve a Marcador → Crear partida en línea.</p>`)}
@@ -714,7 +749,7 @@ function renderMute(){const b=$('mute');if(b){b.textContent=MUTE?'🔇':'🔊';b
 function newSeason(){if(!sOver())return;const n=S.season.n;
  ov(`<div class="box" role="dialog" aria-modal="true"><h3>¿Empezar la temporada ${n+1}?</h3><p class="sub" style="margin:0 0 12px">Se guardará el resultado de la temporada ${n}. Las cartas, monedas y puntos vuelven a empezar. El álbum, los títulos y el buzón se quedan.</p><div class="row"><button type="button" class="btn" id="sgo">Empezar</button><button type="button" class="btn alt" data-close>Cancelar</button></div></div>`);
  $('sgo').addEventListener('click',()=>{const F=S.players.fen,L=S.players.luxi;S.hist.push({n,ini:S.season.ini,fin:Date.now(),fen:F.pts,luxi:L.pts,vales:S.album.filter(a=>(a.tp||1)===n).length});
-  S.deck=newDeck();for(const p of ['fen','luxi'])Object.assign(S.players[p],{coins:100,pts:0,hand:[],doble:false});S.reqs=[];S.season={n:n+1,ini:Date.now(),dias:DIAS};renderAlbum._w=0;save();close();sfx('win');toast(`¡Empezó la temporada ${n+1}!`)})}
+  S.deck=newDeck();for(const p of ['fen','luxi'])Object.assign(S.players[p],{coins:100,pts:0,hand:[],doble:false});S.reqs=[];S.duel=null;S.season={n:n+1,ini:Date.now(),dias:DIAS};renderAlbum._w=0;save();close();sfx('win');toast(`¡Empezó la temporada ${n+1}!`)})}
 
 /* ---------- carta de bienvenida para Lu (se ve una sola vez) ---------- */
 let introOpen=false;
@@ -740,10 +775,9 @@ function arcToday(){const P=me(),d=new Date().toDateString();if(!P.arc||P.arc.d!
 function award(base,why){const a=arcToday(),g=Math.max(0,Math.min(base,CAP-a.e));a.e+=g;S.bank=(S.bank||0)+g;save();renderTop();
  if(g){sfx('coin');toast(`+${g} a la alcancía de los dos (${why}).`)}else toast('Ya llegaste al tope de hoy. La alcancía sigue igual.');return g}
 function renderArcade(m){const a=arcToday();
- m.innerHTML=`<h2>Juegos</h2><p class="sub">Gánale al NPC y lo que ganes va a la alcancía de los dos.</p>
+ m.innerHTML=`<h2>Juegos</h2>${duelSec()}<p class="sub">Gánale al NPC y lo que ganes va a la alcancía de los dos.</p>
  <div class="bank"><span class="pig">🐷</span><div><small>Alcancía de los dos</small><b>${S.bank||0} monedas</b></div><div class="bcap"><small>Hoy aportaste</small><b>${a.e}/${CAP}</b></div></div>
- <div class="games">${[['ttt','Tres en raya','Súper pro juega perfecto: con empatar ya ganas algo.','⭕'],['c4','Conecta 4','Junta 4 en línea antes que el NPC.','🔴'],['mines','Buscaminas','Descubre todo sin pisar una mina.','💣'],['sudoku','Sudoku','Llena el tablero. Con 3 errores pierdes.','🔢']].map(([k,n,d,i])=>`<div class="game"><div class="gi">${i}</div><div><h3>${n}</h3><p>${d}</p><div class="lv">${LV.map(([l,ln,r])=>`<button type="button" class="tl" data-game="${k}" data-lv="${l}">${ln} <small>+${r}</small></button>`).join('')}</div></div></div>`).join('')}
- <div class="game soon"><div class="gi">🃏</div><div><h3>Duelos entre ustedes</h3><p>¡Última!, 21, Póker, Mayor o menor y Dados, apostando monedas o cartas. Muy pronto.</p></div></div></div>`}
+ <div class="games">${[['ttt','Tres en raya','Súper pro juega perfecto: con empatar ya ganas algo.','⭕'],['c4','Conecta 4','Junta 4 en línea antes que el NPC.','🔴'],['mines','Buscaminas','Descubre todo sin pisar una mina.','💣'],['sudoku','Sudoku','Llena el tablero. Con 3 errores pierdes.','🔢']].map(([k,n,d,i])=>`<div class="game"><div class="gi">${i}</div><div><h3>${n}</h3><p>${d}</p><div class="lv">${LV.map(([l,ln,r])=>`<button type="button" class="tl" data-game="${k}" data-lv="${l}">${ln} <small>+${r}</small></button>`).join('')}</div></div></div>`).join('')}</div>`}
 function lvInfo(l){return LV.find(x=>x[0]===l)}
 function gameBox(title,l,inner){ov(`<div class="box wide game-ov" role="dialog" aria-modal="true" aria-label="${esc(title)}"><button type="button" class="x" data-close aria-label="Cerrar">×</button><h3>${title} <span class="lvtag">${lvInfo(l)[1]}</span></h3>${inner}</div>`)}
 /* Tres en raya */
@@ -883,14 +917,151 @@ function fuseAnim(used,nc){
   const b=$('hd').querySelector('.flip');b.addEventListener('click',()=>{if(b.classList.contains('up'))return;b.classList.add('up');sparks(b,nc.r);sfx('flip');setTimeout(()=>sfx(nc.r),180);
    if(nc.r==='legendaria'){mood(S.me,'emocion',6000,'¡¡LEGENDARIA!!');mood(OTHER[S.me],'enojo',4000,'No puede ser…')}else talk(S.me,'¡Una rara!');$('done').style.display=''})},reduce?50:1700);
  $('done').addEventListener('click',close)}
+/* ---------- duelos entre los dos (apuestas) ---------- */
+const DG={ult:['¡Última!','Bota todas tus cartas. Cuando te quede una, ¡grita «Última»!','🌈'],u21:['21','Acércate a 21 sin pasarte. La mano del otro se ve al final.','🃏'],pok:['Póker','5 cartas y un cambio. Gana la mejor mano.','♠️'],may:['Mayor o menor','5 turnos cada uno: ¿la siguiente carta es mayor o menor?','↕️'],dad:['Dados','3 rondas de 5 dados con 3 tiros. Generala, póker, full…','🎲']};
+const SU='shdc',RK=['a','2','3','4','5','6','7','8','9','10','j','q','k'],SUN={s:'picas',h:'corazones',d:'diamantes',c:'tréboles'};
+function shuf(d){for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
+function pdeck(){const d=[];for(const s of SU)for(const r of RK)d.push(r+s);return shuf(d)}
+const crk=c=>c.slice(0,-1),csu=c=>c.slice(-1),rv=c=>{const r=crk(c);return r==='a'?14:r==='k'?13:r==='q'?12:r==='j'?11:+r};
+const cname=c=>`${({a:'As',j:'J',q:'Q',k:'K'})[crk(c)]||crk(c)} de ${SUN[csu(c)]}`;
+const pc=(c,cls='')=>`<img class="pc ${cls}" src="cartas/${c||'dorso'}.webp" alt="${c?cname(c):'Carta boca abajo'}">`;
+let DSEL={k:'',sel:[],wild:-1};
+function betTxt(d){const b=d.bet;if(b.t==='coins')return `${b.n} monedas cada uno`;if(b.t==='card')return `«${esc(b.c[d.by].t)}» contra «${esc(b.wt)}»`;return 'Amistoso, sin apuesta'}
+function resTxt(d){const n=DG[d.g][0];if(d.w==='T')return `Empate en ${n}. Cada uno recupera lo suyo.`;const b=d.bet,pr=b.t==='coins'?` y se lleva ${b.n*2} monedas`:b.t==='card'?' y se lleva las dos cartas':'';return d.w===S.me?`¡Ganaste en ${n}${pr.replace('se lleva','te llevas')}!`:`Ganó ${NAME[d.w]} en ${n}${pr}.`}
+function settle(w){const d=S.duel,b=d.bet,P=S.players;d.st='done';d.w=w;d.end=Date.now();d.seen={};
+ if(b.t==='coins'){if(w==='T'){P.fen.coins+=b.n;P.luxi.coins+=b.n}else P[w].coins+=b.n*2}
+ if(b.t==='card'){if(w==='T'){for(const p of ['fen','luxi'])P[p].hand.push(b.c[p])}else P[w].hand.push(b.c.fen,b.c.luxi)}
+ (S.dhist=S.dhist||[]).push({g:d.g,w,bet:betTxt(d),at:d.end});if(S.dhist.length>30)S.dhist.shift();
+ sfx(w===S.me?'win':w==='T'?'pop':'swoosh');if(w!=='T'){talk(w,'¡Gané!');talk(OTHER[w],'La revancha…')}}
+/* 21 */
+function bjv(h){let s=0,a=0;for(const c of h){const r=crk(c);if(r==='a'){a++;s+=11}else s+=['j','q','k'].includes(r)?10:+r}while(s>21&&a){s-=10;a--}return s}
+/* póker */
+const PKN=['Carta alta','Pareja','Doble pareja','Trío','Escalera','Color','Full','Póker','Escalera de color'];
+function pkEval(h){const v=h.map(rv).sort((a,b)=>b-a),s=h.map(csu),cnt={};v.forEach(x=>cnt[x]=(cnt[x]||0)+1);
+ const g=Object.entries(cnt).map(([k,n])=>[n,+k]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]);const fl=s.every(x=>x===s[0]);let st=0;
+ if(g.length===5){if(v[0]-v[4]===4)st=v[0];else if(v.join()==='14,5,4,3,2')st=5}
+ const cat=st&&fl?8:g[0][0]===4?7:g[0][0]===3&&g[1][0]===2?6:fl?5:st?4:g[0][0]===3?3:g[0][0]===2&&g[1][0]===2?2:g[0][0]===2?1:0;
+ return [cat,...(st?[st]:g.map(x=>x[1]))]}
+function kcmp(a,b){for(let i=0;i<Math.max(a.length,b.length);i++){const x=a[i]||0,y=b[i]||0;if(x!==y)return x-y}return 0}
+/* dados */
+function dScore(d){const c=[0,0,0,0,0,0,0];d.forEach(x=>c[x]++);const m=Math.max(...c),s=d.reduce((a,b)=>a+b,0),k=[...d].sort().join('');
+ if(m===5)return[50,'Generala'];if(m===4)return[40,'Póker'];if(m===3&&c.includes(2))return[35,'Full'];if(['12345','23456','13456'].includes(k))return[30,'Escalera'];return[s,'Suma']}
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const die=(n,held,i,can)=>`<button type="button" class="die ${held?'held':''}" ${can?`data-da="hold" data-i="${i}"`:'disabled'} aria-pressed="${!!held}" aria-label="Dado ${i+1}: ${n||'sin tirar'}${held?', guardado':''}">${[...Array(9)].map((_,k)=>`<i${n&&PIPS[n].includes(k)?' class="on"':''}></i>`).join('')}</button>`;
+/* ¡Última! */
+const UC={r:'#e5484d',y:'#f0a800',g:'#2fa36b',b:'#3b6fe0'},UCN={r:'rojo',y:'amarillo',g:'verde',b:'azul'};
+function udeck(){const d=[];for(const c of 'rygb'){d.push(c+'0');for(let k=0;k<2;k++){for(let n=1;n<=9;n++)d.push(c+n);d.push(c+'S',c+'+')}}for(let k=0;k<4;k++)d.push('wC','w4');return shuf(d)}
+const uv=c=>c.slice(1),usym=c=>{const v=uv(c);return v==='S'?'⊘':v==='+'?'+2':v==='C'?'★':c[0]==='w'?'+4':v};
+const uname=c=>{const v=uv(c);return c[0]==='w'?(v==='C'?'Cambio de color':'+4 y cambio de color'):`${v==='S'?'Salta turno':v==='+'?'+2':v} ${UCN[c[0]]}`};
+function uok(c,d){const t=d.pile[d.pile.length-1];return c[0]==='w'||c[0]===d.col||uv(c)===uv(t)}
+function ucard(c,cls='',at=''){if(!c)return `<span class="uc back ${cls}"><i>¡Última!</i></span>`;const w=c[0]==='w',tg=at?'button':'span';
+ return `<${tg} ${at?'type="button" ':''}class="uc ${w?'wild':''} ${cls}" style="--c:${w?'#26263a':UC[c[0]]}" aria-label="${uname(c)}" ${at}><b>${usym(c)}</b><small>${usym(c)}</small></${tg}>`}
+function udraw(d,p,n){const h=d.h[p];for(let i=0;i<n;i++){if(!d.deck.length){const t=d.pile.pop();d.deck=shuf(d.pile);d.pile=[t]}if(!d.deck.length)break;h.push(d.deck.pop())}}
+const INIT={
+ u21(){const deck=pdeck();return{deck,h:{fen:deck.splice(-2),luxi:deck.splice(-2)},done:{fen:false,luxi:false}}},
+ may(){const deck=pdeck();return{deck,cur:deck.pop(),sc:{fen:0,luxi:0},n:{fen:0,luxi:0},last:null}},
+ pok(){const deck=pdeck();return{deck,h:{fen:deck.splice(-5),luxi:deck.splice(-5)},chg:{fen:false,luxi:false}}},
+ dad(){return{sc:{fen:[],luxi:[]},dice:[0,0,0,0,0],hold:[false,false,false,false,false],rolls:0}},
+ ult(){const deck=udeck();let i=deck.findIndex(c=>/^[rygb]\d$/.test(c));const top=deck.splice(i,1)[0];return{deck,pile:[top],col:top[0],h:{fen:deck.splice(-7),luxi:deck.splice(-7)},ult:{fen:false,luxi:false},drew:false,msg:''}}};
+const VIEW={
+ u21(d){const o=OTHER[S.me],fin=d.st==='done',my=d.h[S.me],ot=d.h[o],mv=bjv(my);
+  return `<div class="dhand opp"><small>${NAME[o]}${fin?` · <b>${bjv(ot)}</b>${bjv(ot)>21?' (se pasó)':''}`:d.done[o]?' · ya jugó':''}</small><div class="cards">${ot.map((c,i)=>pc(fin||i===0?c:'')).join('')}</div></div>
+  <div class="dhand"><small>Tú · <b>${mv}</b>${mv>21?' · ¡te pasaste!':mv===21?' · ¡21!':''}</small><div class="cards">${my.map(c=>pc(c)).join('')}</div></div>
+  ${!fin&&d.turn===S.me&&!d.done[S.me]?`<div class="row">${mv<21?'<button type="button" class="btn" data-da="hit">Pedir carta</button>':''}<button type="button" class="btn alt" data-da="stand">Plantarme</button></div>`:''}`},
+ may(d){const o=OTHER[S.me],fin=d.st==='done',L=d.last;
+  return `<div class="mm">${pc(d.cur,'big')}${fin?'':pc('','big')}</div>
+  <p class="msg">${L?`${L.p===S.me?'Dijiste':NAME[L.p]+' dijo'} ${L.g==='hi'?'mayor':'menor'}: ${cname(L.prev)} → ${cname(L.next)}. ${L.ok?'✅ ¡Acierto!':'❌ Falló.'}`:'La primera carta ya está boca arriba. El As es la más alta.'}</p>
+  <p class="msg"><b>Tú ${d.sc[S.me]}</b> aciertos (${d.n[S.me]}/5) · <b>${NAME[o]} ${d.sc[o]}</b> (${d.n[o]}/5)</p>
+  ${!fin&&d.turn===S.me?`<div class="row"><button type="button" class="btn" data-da="hi">▲ Mayor</button><button type="button" class="btn" data-da="lo">▼ Menor</button></div>`:''}`},
+ pok(d){const o=OTHER[S.me],fin=d.st==='done',my=d.h[S.me],can=!fin&&d.turn===S.me&&!d.chg[S.me];
+  return `<div class="dhand opp"><small>${NAME[o]}${fin?` · <b>${PKN[pkEval(d.h[o])[0]]}</b>`:d.chg[o]?' · ya cambió':''}</small><div class="cards">${d.h[o].map(c=>pc(fin?c:'')).join('')}</div></div>
+  <div class="dhand"><small>Tú · <b>${PKN[pkEval(my)[0]]}</b>${can?' · toca las cartas que quieras cambiar':''}</small><div class="cards">${my.map((c,i)=>can?`<button type="button" class="pcb ${DSEL.sel.includes(i)?'sel':''}" data-da="sel" data-i="${i}" aria-pressed="${DSEL.sel.includes(i)}">${pc(c)}</button>`:pc(c)).join('')}</div></div>
+  ${can?`<div class="row"><button type="button" class="btn" data-da="chg">${DSEL.sel.length?`Cambiar ${DSEL.sel.length} carta${DSEL.sel.length>1?'s':''}`:'Me quedo así'}</button></div>`:''}`},
+ dad(d){const o=OTHER[S.me],fin=d.st==='done',my=d.turn===S.me&&!fin,tot=p=>d.sc[p].reduce((a,x)=>a+x[0],0);
+  const row=p=>`<tr><th>${p===S.me?'Tú':NAME[p]}</th>${[0,1,2].map(i=>`<td>${d.sc[p][i]?`${d.sc[p][i][0]}<small>${d.sc[p][i][1]}</small>`:'·'}</td>`).join('')}<td><b>${tot(p)}</b></td></tr>`;
+  return `<table class="dsc"><tr><th></th><th>R1</th><th>R2</th><th>R3</th><th>Total</th></tr>${row(S.me)}${row(o)}</table>
+  ${fin?'':`<p class="msg">${my?(d.rolls?`Tiro ${d.rolls} de 3${d.rolls<3?' · toca los dados que quieras guardar':''} · ahora: <b>${dScore(d.dice).join(' ')}</b>`:'Tira los dados.'):`${NAME[d.turn]} está tirando…`}</p>
+  <div class="dice">${d.dice.map((n,i)=>die(n,d.hold[i],i,my&&d.rolls>0&&d.rolls<3)).join('')}</div>
+  ${my?`<div class="row"><button type="button" class="btn" data-da="roll" ${d.rolls>=3?'disabled':''}>Tirar</button>${d.rolls?`<button type="button" class="btn alt" data-da="keep">Anotar ${dScore(d.dice)[0]}</button>`:''}</div>`:''}`}`},
+ ult(d){const o=OTHER[S.me],fin=d.st==='done',my=d.h[S.me],turn=!fin&&d.turn===S.me,top=d.pile[d.pile.length-1];
+  return `<div class="dhand opp"><small>${NAME[o]} · ${d.h[o].length} carta${d.h[o].length===1?'':'s'}${d.h[o].length===1?' · ¡Última!':''}</small><div class="cards uo">${d.h[o].map(c=>fin?ucard(c):ucard('')).join('')}</div></div>
+  <div class="mid">${turn&&!d.drew?`<button type="button" class="ubtn" data-da="udraw" aria-label="Robar una carta">${ucard('','big')}</button>`:ucard('','big')}${ucard(top,'big')}<span class="ucol" style="--c:${UC[d.col]}">Color: ${UCN[d.col]}</span></div>
+  ${d.msg?`<p class="msg">${esc(d.msg)}</p>`:''}
+  <div class="dhand"><small>Tú · ${my.length} carta${my.length===1?'':'s'}${turn?(d.drew?' · juega la que robaste o pasa':' · juega una carta o roba del mazo'):''}</small><div class="cards uh">${my.map((c,i)=>turn&&uok(c,d)?ucard(c,DSEL.wild===i?'sel':'',`data-da="uplay" data-i="${i}"`):ucard(c,'off')).join('')}</div></div>
+  ${turn&&DSEL.wild>=0?`<div class="row cpick">${'rygb'.split('').map(k=>`<button type="button" class="btn" style="background:${UC[k]}" data-da="ucol" data-k="${k}">${UCN[k]}</button>`).join('')}</div>`:''}
+  ${turn?`<div class="row">${my.length===2&&!d.ult[S.me]?`<button type="button" class="btn ulb" data-da="uult">¡Última!</button>`:''}${d.ult[S.me]&&my.length<=2?'<span class="msg">Ya gritaste ¡Última!</span>':''}${d.drew?`<button type="button" class="btn alt" data-da="upass">Pasar</button>`:''}</div>`:''}`}};
+function nextTurn(d){d.turn=OTHER[S.me]}
+function uplay(d,i,col){const h=d.h[S.me],c=h.splice(i,1)[0],o=OTHER[S.me];d.pile.push(c);d.col=col||c[0];d.drew=false;DSEL.wild=-1;sfx('flip');
+ let m=`${NAME[S.me]} jugó ${uname(c)}${c[0]==='w'?` y eligió ${UCN[d.col]}`:''}.`;
+ if(h.length===1&&!d.ult[S.me]){udraw(d,S.me,2);m+=' ¡Se le olvidó decir «Última»! +2 cartas.'}d.ult[S.me]=false;
+ if(!h.length){d.msg=m;settle(S.me);return}const v=uv(c);
+ if(v==='S'){m+=` ${NAME[o]} pierde el turno.`}else if(v==='+'||(c[0]==='w'&&v==='4')){const n=v==='+'?2:4;udraw(d,o,n);m+=` ${NAME[o]} roba ${n} y pierde el turno.`;sfx('boom')}else d.turn=o;d.msg=m}
+const ACT={
+ u21:{hit(d){const h=d.h[S.me];h.push(d.deck.pop());sfx('flip');if(bjv(h)>=21)ACT.u21.stand(d)},
+  stand(d){d.done[S.me]=true;const o=OTHER[S.me];if(!d.done[o]){d.turn=o;return}const a=bjv(d.h.fen),b=bjv(d.h.luxi);
+   settle(a>21&&b>21?'T':a>21?'luxi':b>21?'fen':a===b?'T':a>b?'fen':'luxi')}},
+ may:{hi(d){ACT.may.g(d,'hi')},lo(d){ACT.may.g(d,'lo')},
+  g(d,g){const nx=d.deck.pop(),ok=g==='hi'?rv(nx)>rv(d.cur):rv(nx)<rv(d.cur),o=OTHER[S.me];d.last={p:S.me,g,prev:d.cur,next:nx,ok};d.cur=nx;d.n[S.me]++;if(ok)d.sc[S.me]++;sfx(ok?'coin':'pop');
+   if(d.n.fen>=5&&d.n.luxi>=5){settle(d.sc.fen===d.sc.luxi?'T':d.sc.fen>d.sc.luxi?'fen':'luxi');return}if(d.n[o]<5)d.turn=o}},
+ pok:{sel(d,ds){const i=+ds.i,s=DSEL.sel;s.includes(i)?s.splice(s.indexOf(i),1):s.push(i);sfx('blip');return 'local'},
+  chg(d){const h=d.h[S.me];DSEL.sel.forEach(i=>{h[i]=d.deck.pop()});if(DSEL.sel.length)sfx('flip');DSEL.sel=[];d.chg[S.me]=true;const o=OTHER[S.me];
+   if(!d.chg[o]){d.turn=o;return}const k=kcmp(pkEval(d.h.fen),pkEval(d.h.luxi));settle(k===0?'T':k>0?'fen':'luxi')}},
+ dad:{hold(d,ds){d.hold[+ds.i]=!d.hold[+ds.i];sfx('blip');return 'local'},
+  roll(d){if(d.rolls>=3)return 'local';d.dice=d.dice.map((n,i)=>d.rolls&&d.hold[i]?n:1+Math.floor(Math.random()*6));d.rolls++;sfx('boom')},
+  keep(d){if(!d.rolls)return 'local';const o=OTHER[S.me];d.sc[S.me].push([...dScore(d.dice),d.dice.slice()]);d.dice=[0,0,0,0,0];d.hold=[false,false,false,false,false];d.rolls=0;sfx('coin');
+   if(d.sc.fen.length>=3&&d.sc.luxi.length>=3){const t=p=>d.sc[p].reduce((a,x)=>a+x[0],0),a=t('fen'),b=t('luxi');settle(a===b?'T':a>b?'fen':'luxi');return}if(d.sc[o].length<3)d.turn=o}},
+ ult:{uplay(d,ds){const i=+ds.i,c=d.h[S.me][i];if(!c||!uok(c,d))return 'local';if(c[0]==='w'){DSEL.wild=DSEL.wild===i?-1:i;sfx('blip');return 'local'}uplay(d,i)},
+  ucol(d,ds){if(DSEL.wild<0)return 'local';uplay(d,DSEL.wild,ds.k)},
+  udraw(d){if(d.drew)return 'local';udraw(d,S.me,1);sfx('flip');const c=d.h[S.me][d.h[S.me].length-1];if(uok(c,d)){d.drew=true;d.msg=`${NAME[S.me]} robó una carta.`}else{d.drew=false;d.turn=OTHER[S.me];d.msg=`${NAME[S.me]} robó y pasó.`}},
+  upass(d){d.drew=false;d.turn=OTHER[S.me];d.msg=`${NAME[S.me]} pasó.`},
+  uult(d){d.ult[S.me]=true;sfx('hi');talk(S.me,'¡Última!');d.msg=`${NAME[S.me]} gritó ¡Última!`}}};
+function dact(a,ds){const d=S.duel;if(!d)return;
+ if(a==='seen'){d.seen=Object.assign({},d.seen,{[S.me]:1});save();render();return}
+ if(d.st!=='play')return;
+ if(a==='rend'){ov(`<div class="box" role="dialog" aria-modal="true"><h3>¿Rendirte?</h3><p class="sub" style="margin:0 0 12px">${NAME[OTHER[S.me]]} gana el duelo${d.bet.t!=='nada'?' y se lleva la apuesta':''}.</p><div class="row"><button type="button" class="btn" id="ryes">Sí, me rindo</button><button type="button" class="btn alt" data-close>Seguir jugando</button></div></div>`);
+  $('ryes').addEventListener('click',()=>{if(S.duel&&S.duel.st==='play'){settle(OTHER[S.me]);save()}close()});return}
+ if(d.turn!==S.me||!ACT[d.g][a])return;if(ACT[d.g][a](d,ds)!=='local')save();render()}
+function refund(d){const P=S.players[d.by];if(d.bet.t==='coins')P.coins+=d.bet.n;if(d.bet.t==='card')P.hand.push(d.bet.c[d.by])}
+function proposeDuel(g){const o=OTHER[S.me],P=me(),O=S.players[o],mx=Math.min(P.coins,O.coins);const ct=c=>esc(`${c.t} (${RAR[c.r].n})`);
+ if(S.duel&&S.duel.st!=='done'){toast('Ya hay un duelo en marcha.');return}
+ ov(`<div class="box" role="dialog" aria-modal="true" aria-label="Retar"><button type="button" class="x" data-close aria-label="Cerrar">×</button><h3>${DG[g][2]} Retar a ${NAME[o]}: ${DG[g][0]}</h3><p class="sub" style="margin:0 0 8px">${DG[g][1]}</p>
+  <fieldset class="bet"><legend>¿Qué se apuestan?</legend>
+  <label><input type="radio" name="bt" value="nada" checked> Nada, solo por diversión</label>
+  <label><input type="radio" name="bt" value="coins" ${mx<5?'disabled':''}> Monedas${mx<5?' (alguien no tiene suficientes)':''}</label>
+  <label><input type="radio" name="bt" value="card" ${!P.hand.length||!O.hand.length?'disabled':''}> Una carta de cada uno${!P.hand.length||!O.hand.length?' (alguien no tiene cartas)':''}</label></fieldset>
+  <div id="bc" hidden><label class="field"><span>Monedas que pone cada uno (máx. ${mx})</span><input type="number" id="bn" min="5" max="${mx}" step="5" value="${Math.min(20,mx)}" inputmode="numeric"></label><p class="sub" style="margin:0">Quien gane se lleva las dos partes.</p></div>
+  <div id="bk" hidden><label class="field"><span>Tu carta</span><select id="bmine">${P.hand.map(c=>`<option value="${c.id}">${ct(c)}</option>`).join('')}</select></label><label class="field"><span>La carta de ${NAME[o]} que quieres</span><select id="bth">${O.hand.map(c=>`<option value="${c.id}">${ct(c)}</option>`).join('')}</select></label><p class="sub" style="margin:0">Quien gane se queda con las dos.</p></div>
+  <div class="row" style="margin-top:12px"><button type="button" class="btn" id="dgo">Retar</button></div></div>`);
+ const sync=()=>{const v=document.querySelector('input[name=bt]:checked').value;$('bc').hidden=v!=='coins';$('bk').hidden=v!=='card'};
+ document.querySelectorAll('input[name=bt]').forEach(r=>r.addEventListener('change',sync));
+ $('dgo').addEventListener('click',()=>{const v=document.querySelector('input[name=bt]:checked').value;let bet={t:'nada'};
+  if(v==='coins'){const n=Math.floor(+$('bn').value);if(!(n>=1&&n<=mx)){toast(`Pon entre 1 y ${mx} monedas.`);$('bn').focus();return}P.coins-=n;bet={t:'coins',n}}
+  if(v==='card'){const i=P.hand.findIndex(c=>c.id===+$('bmine').value),w=O.hand.find(c=>c.id===+$('bth').value);if(i<0||!w)return;bet={t:'card',c:{[S.me]:P.hand.splice(i,1)[0]},want:w.id,wt:w.t}}
+  S.duel={id:Date.now(),g,by:S.me,to:o,st:'prop',at:Date.now(),bet};save();close();sfx('swoosh');toast(`Reto enviado a ${NAME[o]}.`)})}
+function duelAns(ok){const d=S.duel;if(!d||d.st!=='prop')return;
+ if(!ok){refund(d);S.duel=null;save();render();toast(d.by===S.me?'Reto cancelado.':'Reto rechazado.');return}
+ const P=me(),b=d.bet;if(b.t==='coins'){if(P.coins<b.n){toast(`Te faltan monedas: necesitas ${b.n}.`);return}P.coins-=b.n}
+ if(b.t==='card'){const i=P.hand.findIndex(c=>c.id===b.want);if(i<0){toast('Ya no tienes esa carta. Rechaza el reto.');return}b.c[S.me]=P.hand.splice(i,1)[0]}
+ Object.assign(d,{st:'play',turn:d.to},INIT[d.g]());DSEL={k:'',sel:[],wild:-1};save();render();sfx('rise')}
+function duelSec(){const d=S.duel,o=OTHER[S.me];let h='';
+ if(d&&d.st==='prop')h=`<div class="duel prop"><div class="dh"><b>${DG[d.g][2]} ${DG[d.g][0]}</b><span class="turn">${d.by===S.me?'Esperando respuesta':'¡Te retaron!'}</span></div><p style="margin:0 0 4px">${d.by===S.me?`Retaste a ${NAME[o]}.`:`${NAME[d.by]} te reta a ${DG[d.g][0]}.`} Apuesta: <b>${betTxt(d)}</b>.</p>
+  <div class="row">${d.by===S.me?`<button type="button" class="btn alt" data-dans="0">Cancelar reto</button>`:`<button type="button" class="btn" data-dans="1">Aceptar</button><button type="button" class="btn alt" data-dans="0">Rechazar</button>`}</div></div>`;
+ else if(d&&(d.st==='play'||(d.st==='done'&&!(d.seen||{})[S.me]))){const k=d.id+':'+d.turn+':'+d.st;if(DSEL.k!==k)DSEL={k,sel:[],wild:-1};
+  h=`<div class="duel"><div class="dh"><b>${DG[d.g][2]} ${DG[d.g][0]}</b><small>${betTxt(d)}</small>${d.st==='play'?`<span class="turn ${d.turn===S.me?'me':''}">${d.turn===S.me?'Te toca':'Turno de '+NAME[d.turn]}</span>`:''}</div>
+  <div class="tbl">${VIEW[d.g](d)}</div>${d.st==='done'?`<p class="res">${resTxt(d)}</p><div class="row" style="justify-content:center"><button type="button" class="btn" data-da="seen">Listo</button></div>`:`<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="tl" data-da="rend">Rendirme</button></div>`}</div>`}
+ const busy=d&&d.st!=='done',hs=(S.dhist||[]).slice(-4).reverse();
+ return h+`<h3 style="margin:4px 0 8px">Duelos entre ustedes <img src="cartas/joker1.webp" alt="" class="jk"></h3><p class="sub" style="margin:0 0 10px">Reta a ${NAME[o]} apostando monedas o una carta. Se juega por turnos: no hace falta estar a la vez.</p>
+ <div class="games">${Object.entries(DG).map(([k,[n,ds,i]])=>`<div class="game"><div class="gi">${i}</div><div><h3>${n}</h3><p>${ds}</p><button type="button" class="tl" data-duel="${k}" ${busy?'disabled':''}>Retar a ${NAME[o]}</button></div></div>`).join('')}</div>
+ ${hs.length?`<div class="hist" style="margin-top:10px">${hs.map(x=>`<div><b>${DG[x.g][0]}</b> · ${x.w==='T'?'Empate':`🏆 ${NAME[x.w]}`} · ${x.bet} · ${dt(x.at)}</div>`).join('')}</div>`:''}
+ <h3 style="margin:18px 0 8px">Contra el NPC</h3>`}
 /* ---------- eventos ---------- */
 document.querySelector('.who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||online)return;S.me=b.dataset.p;if(online){ME=S.me;try{localStorage.setItem('vales-me-'+GID,ME)}catch(e){}}else save();render();talk(S.me,'¡Me toca!')});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;render();if(tab==='tienda')mood(S.me,'hambre',3000,'Hambre de cartas…')});
 $('nform').addEventListener('submit',e=>{e.preventDefault();S.notes[S.me]=$('note').value.trim();S.noteAt=Object.assign({},S.noteAt,{[S.me]:Date.now()});save();showNote(S.me);toast(S.notes[S.me]?'Nota puesta por 24 horas.':'Nota quitada.')});
 $('mute').addEventListener('click',()=>{MUTE=!MUTE;try{localStorage.setItem('vales-mute',MUTE?'1':'0')}catch(e){}renderMute();if(!MUTE){ac();sfx('blip')}});
 $('emo').addEventListener('click',e=>{const b=e.target.closest('[data-mood]');if(!b)return;S.moods[S.me]=b.dataset.mood;sfx('blip');save();PET[S.me].until=0;mood(S.me,b.dataset.mood);renderEmo()});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-c],[data-buy],[data-daily],[data-ask],[data-use],[data-ful],[data-shield],[data-close],[data-reset],[data-online],[data-copy],[data-draw],[data-song],[data-play],[data-fdraw],[data-fuse],[data-alb],[data-apg],[data-season],[data-t2],[data-game],[data-padopt],[data-paccept],[data-preject],[data-pcancel]');if(!t)return;const d=t.dataset;
- if(d.c)showCard(+d.c);if(d.buy)buy(d.buy);if(d.ask)ask(+d.ask);if(d.use)use(+d.use);if(d.ful)fulfil(+d.ful);if(d.shield)shield(+d.shield);if('close' in d)close();if('online' in d)createOnline();if('draw' in d)newDrawing();if('fuse' in d)fuse();if(d.alb)albView(+d.alb);if(d.apg)turn(+d.apg);if('season' in d)newSeason();if(d.t2){tab=d.t2;render()}if(d.padopt)proposePet(d.padopt);if('paccept' in d)acceptPet();if('preject' in d||'pcancel' in d){const r='preject' in d;S.petProp=null;save();render();toast(r?'Propuesta rechazada.':'Propuesta cancelada.')}if(d.game&&!d.c){({ttt,c4,mines,sudoku})[d.game](d.lv)}if('song' in d)newSong();if(d.play)play(+d.play);if('copy' in d){const l=$('lnk');l.select();(navigator.clipboard?navigator.clipboard.writeText(l.value):Promise.reject()).then(()=>toast('Link copiado. Mándaselo por WhatsApp.'),()=>toast('Mantén presionado el link para copiarlo.'))}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-c],[data-buy],[data-daily],[data-ask],[data-use],[data-ful],[data-shield],[data-close],[data-reset],[data-online],[data-copy],[data-draw],[data-song],[data-play],[data-fdraw],[data-fuse],[data-alb],[data-apg],[data-season],[data-t2],[data-game],[data-padopt],[data-paccept],[data-preject],[data-pcancel],[data-da],[data-duel],[data-dans]');if(!t)return;const d=t.dataset;
+ if(d.c)showCard(+d.c);if(d.buy)buy(d.buy);if(d.ask)ask(+d.ask);if(d.use)use(+d.use);if(d.ful)fulfil(+d.ful);if(d.shield)shield(+d.shield);if('close' in d)close();if('online' in d)createOnline();if('draw' in d)newDrawing();if('fuse' in d)fuse();if(d.alb)albView(+d.alb);if(d.apg)turn(+d.apg);if('season' in d)newSeason();if(d.t2){tab=d.t2;render()}if(d.padopt)proposePet(d.padopt);if('paccept' in d)acceptPet();if('preject' in d||'pcancel' in d){const r='preject' in d;S.petProp=null;save();render();toast(r?'Propuesta rechazada.':'Propuesta cancelada.')}if(d.game&&!d.c){({ttt,c4,mines,sudoku})[d.game](d.lv)}if(d.da)dact(d.da,d);if(d.duel)proposeDuel(d.duel);if(d.dans)duelAns(d.dans==='1');if('song' in d)newSong();if(d.play)play(+d.play);if('copy' in d){const l=$('lnk');l.select();(navigator.clipboard?navigator.clipboard.writeText(l.value):Promise.reject()).then(()=>toast('Link copiado. Mándaselo por WhatsApp.'),()=>toast('Mantén presionado el link para copiarlo.'))}
  if('daily' in d){const today=new Date().toDateString();if(me().daily!==today){me().daily=today;me().coins+=10;sfx('coin');save();render();mood(S.me,'feliz',3000,'+10 monedas')}}
  if('reset' in d){ov(`<div class="box" role="dialog" aria-modal="true"><h3>¿Empezar de nuevo?</h3><p class="sub" style="margin:0 0 12px">Se borran las cartas, monedas, cobros y el álbum.</p><div class="row"><button type="button" class="btn" id="yes">Sí, empezar</button><button type="button" class="btn alt" data-close>Cancelar</button></div></div>`);$('yes').addEventListener('click',()=>{const m=S.me;S=fresh();S.me=m;save();close()})}});
 render();mood('fen',S.moods.fen);mood('luxi',S.moods.luxi);showNote('fen');showNote('luxi');petFrame();
