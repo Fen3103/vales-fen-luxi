@@ -233,12 +233,10 @@ input[type=file]{font-size:15px;width:100%}
 .letter{background:#fffdf7;color:#3a2f2a;border-radius:6px;padding:26px 24px 20px;box-shadow:0 20px 40px -18px rgba(0,0,0,.6);font:600 22px/1.35 Caveat,cursive;animation:rise .6s ease-out;background-image:repeating-linear-gradient(transparent 0 33px,rgba(120,150,200,.18) 33px 34px);max-height:86vh;overflow-y:auto}
 .letter p{margin:0 0 10px}.letter .hi{font-size:28px;color:#c2185b}.letter .ap{text-align:center;font-size:26px;color:#c2185b;margin-top:6px}.letter .fir{text-align:right;font-size:26px}
 @keyframes rise{from{transform:translateY(60px);opacity:0}}
-.hug{position:relative;height:190px;margin:6px auto 0;width:280px}
-.hug img{position:absolute;bottom:0;height:170px;width:auto}
-.hug .hl{left:132px;animation:hl 1.6s .2s ease-out forwards,bob 2.4s 1.9s ease-in-out infinite}
-.hug .hf{left:-10px;z-index:2;animation:hf 1.6s .2s cubic-bezier(.4,1.4,.6,1) forwards,bob 2.4s 1.9s ease-in-out infinite}
-@keyframes hf{0%{transform:translateX(-30px)}25%{transform:translateX(10px) translateY(-18px)}50%{transform:translateX(40px)}65%{transform:translateX(62px) rotate(10deg) scale(1.04,.96)}80%{transform:translateX(60px) rotate(9deg) scale(.97,1.03)}100%{transform:translateX(60px) rotate(9deg)}}
-@keyframes hl{0%,55%{transform:none}70%{transform:translateX(-8px) rotate(-7deg) scale(1.04,.96)}85%{transform:translateX(-8px) rotate(-6deg) scale(.97,1.03)}100%{transform:translateX(-8px) rotate(-6deg)}}
+.hug{position:relative;height:200px;margin:6px auto 0;width:220px;display:grid;place-items:end center}
+.hug img{height:180px;width:auto;transform-origin:50% 100%;animation:hin .9s .2s cubic-bezier(.4,1.5,.6,1) backwards,squeeze 2.6s 1.2s ease-in-out infinite}
+@keyframes hin{from{transform:translateY(40px) scale(.6);opacity:0}}
+@keyframes squeeze{0%,100%{transform:none}20%{transform:scale(1.1,.92)}35%{transform:scale(.96,1.05)}50%{transform:scale(1.06,.96)}65%{transform:none}}
 @keyframes bob{50%{translate:0 -3px}}
 /* combinar */
 .fusebar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--card);border-radius:14px;padding:8px 8px 8px 14px;margin:0 0 14px;font-weight:700;color:var(--soft)}
@@ -671,7 +669,7 @@ function maybeIntro(){const prev=Q.has('carta');if(introOpen||!ready||$('ov').cl
    <p class="hi">Hola, Lu:</p>
    <p>Que sepas que te agradezco mucho el tiempo que pasaste conmigo en la tristeza que me tenía.</p>
    <p>Además, te agradezco lo que viste y lo que no.</p>
-   <div class="hug" aria-label="Fen dándote un abrazo"><img class="hl" src="chibis/luxi-feliz.png" alt=""><img class="hf" src="chibis/fen-emocion.png" alt=""></div>
+   <div class="hug" aria-label="Fen dándote un abrazo"><img class="hf" src="chibis/fen-emocion.png" alt=""></div>
    <p class="ap">Un apapacho psicológico 🤗</p><p class="fir">— Fen</p>
    <div class="row" style="justify-content:center"><button type="button" class="btn" id="cok">Recibido</button></div>
   </div></div>`);
