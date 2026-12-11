@@ -406,7 +406,7 @@ select,input[type=number]{width:100%;font:16px "Baloo 2",sans-serif;padding:10px
 .coin3{position:relative;width:120px;height:120px;transform-style:preserve-3d;display:block}.coin3.mini{width:84px;height:84px}
 .cf{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff0a8,#ffd24d 45%,#e0a91c);box-shadow:inset 0 0 0 6px #c58f12,inset 0 0 0 9px #ffe27a,0 6px 14px rgba(0,0,0,.3)}
 .cf img{width:72%;height:72%;border-radius:50%;object-fit:cover;filter:sepia(.35) saturate(1.2)}
-.cf.cr{transform:rotateY(180deg);font:900 54px/1 system-ui,sans-serif;color:#9a6d0c;text-shadow:0 2px 0 #ffe9a0}
+.cf.cr{transform:rotateY(180deg)}.pki{width:24px;height:24px;border-radius:50%;vertical-align:middle;margin-right:4px}.spinc{animation:cspin 6s linear infinite}@keyframes cspin{to{transform:rotateY(360deg)}}@media (prefers-reduced-motion:reduce){.spinc{animation:none}}
 .cpk [aria-pressed=true]{background:var(--pink);color:#fff}.fres{color:var(--ink);font-size:17px;min-height:1.4em;margin:8px 0}
 .mgrip{cursor:grab;touch-action:none;color:var(--soft);font-size:18px;padding:6px 2px;user-select:none}#mini.drag{opacity:.9;cursor:grabbing}#mini.drag .mgrip{cursor:grabbing}.mpbar{display:flex;align-items:center;gap:8px;padding:8px 10px;width:100%;box-sizing:border-box;max-width:100%}.mpbar .vin{width:44px;flex:none}.mt{flex:1;min-width:0}.mt b,.mt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mt b{font-size:14px}.mt small{color:var(--soft);font-size:12px}
 .mpbar .tl{min-height:34px;padding:0 9px;flex:none}#mini.paused .vin .disc{animation-play-state:paused}
@@ -701,7 +701,7 @@ function render(){renderTop();renderTabs();renderCbtn();const m=$('main');const 
   m.innerHTML=`<h2>Tienda</h2><p class="sub">Quedan <b>${S.deck.length}</b> cartas en el mazo. Ganas monedas cumpliendo los vales que te cobran.</p>
   <div class="packs">${PACKS.map(p=>`<div class="pk">${packSVG(p.k,'bag')}<div><h3>${p.n}</h3><p>${p.desc}</p><button type="button" class="btn" data-buy="${p.k}" ${me().coins<p.p||S.deck.length<p.c?'disabled':''}>${coinI()}${p.p}</button></div></div>`).join('')}
   <div class="pk"><svg class="bag" viewBox="0 0 80 80"><circle cx="40" cy="40" r="30" fill="#e8b230"/><circle cx="40" cy="40" r="22" fill="#ffd24d" stroke="#c58f12" stroke-width="3"/><text x="40" y="49" text-anchor="middle" font-size="24" font-weight="800" fill="#7a5608" font-family="Baloo 2">+10</text></svg><div><h3>Regalo del día</h3><p>10 monedas gratis, una vez al día.</p><button type="button" class="btn alt" data-daily ${got?'disabled':''}>${got?'Ya lo cobraste hoy':'Reclamar'}</button></div></div>
-  <div class="pk"><span class="coin3 mini bag" aria-hidden="true"><span class="cf ca"><img src="chibis/${S.me}-cara.png" alt=""></span></span><div><h3>Cara o cruz</h3><p>Apuesta monedas: si aciertas, se duplican. Si fallas, solo pierdes el 5%. ${FLIPMAX} tiros al día.</p><button type="button" class="btn" data-flip ${flipsLeft()<=0||me().coins<10?'disabled':''}>${flipsLeft()<=0?'Mañana más':`Lanzar (${flipsLeft()} hoy)`}</button></div></div></div>`}
+  <div class="pk"><span class="coin3 mini bag spinc" aria-hidden="true"><span class="cf ca"><img src="chibis/fen-cara.png" alt=""></span><span class="cf cr"><img src="chibis/luxi-cara.png" alt=""></span></span><div><h3>Cara o cruz</h3><p>Apuesta monedas: si aciertas, se duplican. Si fallas, solo pierdes el 5%. ${FLIPMAX} tiros al día.</p><button type="button" class="btn" data-flip ${flipsLeft()<=0||me().coins<10?'disabled':''}>${flipsLeft()<=0?'Mañana más':`Lanzar (${flipsLeft()} hoy)`}</button></div></div></div>`}
  if(tab==='tienda')m.insertAdjacentHTML('beforeend',petShop());
  if(tab==='cobros'){const mine=pending(S.me),sent=S.reqs.filter(r=>r.from===S.me&&r.st==='pend');const hasShield=me().hand.some(c=>c.k==='escudo');
   m.innerHTML=`<h2>Cobros</h2><p class="sub">Hora de Fen (Costa Rica): <b>${tz('America/Costa_Rica')}</b> · Hora de Luxi (Andalucía): <b>${tz('Europe/Madrid')}</b></p>
@@ -875,9 +875,9 @@ function flipsLeft(){return FLIPMAX-flipToday().n}
 function coinFlip(){const P=me();if(flipsLeft()<=0||P.coins<10)return;const mx=Math.min(P.coins,200);let pick='',bet=Math.min(50,mx),busy=false;
  ov(`<div class="box" role="dialog" aria-modal="true" aria-label="Cara o cruz"><button type="button" class="x" data-close aria-label="Cerrar">×</button><h3>Cara o cruz</h3>
  <p class="sub" style="margin:0 0 10px">Si sale lo que eliges, ganas lo mismo que apostaste (x2). Si no, pierdes solo el 5% de la apuesta. Te quedan <b id="fl">${flipsLeft()}</b> tiros hoy.</p>
- <div class="cstage"><div class="coin3" id="coin"><span class="cf ca"><img src="chibis/${S.me}-cara.png" alt="Cara"></span><span class="cf cr">✚</span></div></div>
+ <div class="cstage"><div class="coin3" id="coin"><span class="cf ca"><img src="chibis/fen-cara.png" alt="Cara: Fen"></span><span class="cf cr"><img src="chibis/luxi-cara.png" alt="Cruz: Luxi"></span></div></div>
  <label class="field"><span>Apuesta: <b id="bv">${bet}</b> monedas (tienes <b id="fc">${P.coins}</b>)</span><input type="range" id="fb" min="10" max="${mx}" step="5" value="${bet}"></label>
- <div class="row cpk"><button type="button" class="btn alt" data-pk="cara" aria-pressed="false">🙂 Cara</button><button type="button" class="btn alt" data-pk="cruz" aria-pressed="false">✚ Cruz</button></div>
+ <div class="row cpk"><button type="button" class="btn alt" data-pk="cara" aria-pressed="false"><img class="pki" src="chibis/fen-cara.png" alt=""> Cara (Fen)</button><button type="button" class="btn alt" data-pk="cruz" aria-pressed="false"><img class="pki" src="chibis/luxi-cara.png" alt=""> Cruz (Luxi)</button></div>
  <p class="msg fres" id="fr" aria-live="polite"></p><div class="row"><button type="button" class="btn" id="fgo" disabled>Lanzar moneda</button></div></div>`);
  $('fb').addEventListener('input',e=>{bet=+e.target.value;$('bv').textContent=bet});
  document.querySelectorAll('[data-pk]').forEach(b=>b.addEventListener('click',()=>{if(busy)return;pick=b.dataset.pk;document.querySelectorAll('[data-pk]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('fgo').disabled=false;sfx('blip')}));
@@ -886,7 +886,7 @@ function coinFlip(){const P=me();if(flipsLeft()<=0||P.coins<10)return;const mx=M
   const res=Math.random()<.5?'cara':'cruz',win=res===pick,loss=Math.max(1,Math.ceil(bet*.05));
   flipToday().n++;if(win)P.coins+=bet;else P.coins-=loss;save();
   rot+=1800+(res==='cruz'?180:0)-(rot%360);const c=$('coin');c.style.transition=reduce?'none':'transform 1.6s cubic-bezier(.2,.7,.2,1)';c.style.transform=`rotateY(${rot}deg)`;sfx('swoosh');
-  setTimeout(()=>{if(!$('fr'))return;busy=false;$('fr').innerHTML=`Salió <b>${res}</b>. `+(win?`¡Ganaste ${bet} monedas! 🎉`:`Perdiste ${loss} moneda${loss>1?'s':''}.`);sfx(win?'win':'pop');
+  setTimeout(()=>{if(!$('fr'))return;busy=false;$('fr').innerHTML=`Salió <b>${res==='cara'?'cara (Fen)':'cruz (Luxi)'}</b>. `+(win?`¡Ganaste ${bet} monedas! 🎉`:`Perdiste ${loss} moneda${loss>1?'s':''}.`);sfx(win?'win':'pop');
    if(win)mood(S.me,'emocion',3000,`+${bet}`);else mood(S.me,'triste',2500,'Casi…');
    $('fc').textContent=P.coins;$('fl').textContent=flipsLeft();renderTop();const mx2=Math.min(P.coins,200);$('fb').max=mx2;if(bet>mx2){bet=mx2;$('fb').value=bet;$('bv').textContent=bet}
    if(flipsLeft()<=0||P.coins<10){$('fgo').disabled=true;$('fgo').textContent=flipsLeft()<=0?'Ya no quedan tiros hoy':'No te alcanzan las monedas'}else $('fgo').disabled=false},reduce?50:1700)})}
