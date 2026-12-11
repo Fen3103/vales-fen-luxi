@@ -417,7 +417,10 @@ select,input[type=number]{width:100%;font:16px "Baloo 2",sans-serif;padding:10px
 .top{padding:10px 20px}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+#boot{display:none}body.cargando #boot{display:flex;position:fixed;inset:0;z-index:999;background:var(--bg,#fbf6ee);flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--soft);font-weight:600}
+#boot img{height:110px;animation:bob 1.1s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-8px)}}
 </style></head><body>
+<script>if(new URLSearchParams(location.search).get('p'))document.body.classList.add('cargando')</script><div id="boot" aria-live="polite"><div><img src="chibis/fen-normal.png" alt=""><img src="chibis/luxi-normal.png" alt="" style="animation-delay:.5s"></div>Cargando la partida…</div>
 <header class="top">
   <div class="who" role="group" aria-label="Quién juega"><button type="button" data-p="fen">Soy Fen</button><button type="button" data-p="luxi">Soy Luxi</button></div>
   <div class="stats"><span class="pill pres" id="pres" hidden></span><button type="button" class="pill mute" id="mute" aria-label="Silenciar">🔊</button><span class="pill" title="Monedas"><svg class="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e8b230"/><circle cx="12" cy="12" r="8" fill="#ffd24d" stroke="#c58f12" stroke-width="1.5"/><path d="M9 9.5h6M9 14.5h6M12 7v10" stroke="#c58f12" stroke-width="2" stroke-linecap="round"/></svg><span id="coins">0</span></span><span class="pill" title="Puntos" style="padding-left:12px">★ <span id="pts">0</span></span></div>
@@ -513,11 +516,12 @@ async function startOnline(){ready=false;$('main').innerHTML='<p class="sub" sty
  try{await fbInit();ref=firebase.firestore().collection('partidas').doc(GID);
   const soy=Q.get('soy');ME=soy==='luxi'||soy==='fen'?soy:(localStorage.getItem('vales-me-'+GID)||'fen');try{localStorage.setItem('vales-me-'+GID,ME)}catch(e){}
   if(soy)history.replaceState(null,'',location.pathname+'?p='+GID);
-  let first=true;ref.onSnapshot(sn=>{if(!sn.exists){$('main').innerHTML='<div class="empty">No encontré esa partida. Revisa el link.</div>';return}
-   const d=sn.data();presIn(d);if(first||d.v!==baseV)onRemote(JSON.parse(d.s),d.v);if(first){first=false;online=true;ready=true;beat();if(migrate()||S._mig){delete S._mig;save()}render()}},()=>toast('Se perdió la conexión con la partida.'));
+  let first=true;ref.onSnapshot(sn=>{if(!sn.exists){booted();$('main').innerHTML='<div class="empty">No encontré esa partida. Revisa el link.</div>';return}
+   const d=sn.data();presIn(d);if(first||d.v!==baseV)onRemote(JSON.parse(d.s),d.v);if(first){first=false;online=true;ready=true;beat();if(migrate()||S._mig){delete S._mig;save()}render();booted()}},()=>{booted();toast('Se perdió la conexión con la partida.')});
   chatListen();
   ref.collection('fotos').onSnapshot(q=>{q.docChanges().forEach(ch=>{FOTOS[ch.doc.id]=ch.doc.data().img});if((tab==='album'||tab==='buzon'||tab==='juegos'||tab==='mesa')&&!$('ov').classList.contains('on'))render()})}
- catch(e){$('main').innerHTML='<div class="empty">No se pudo conectar. Revisa el internet y recarga.</div>'}}
+ catch(e){booted();$('main').innerHTML='<div class="empty">No se pudo conectar. Revisa el internet y recarga.</div>'}}
+function booted(){document.body.classList.remove('cargando')}
 if(!S.moods)S.moods={fen:'normal',luxi:'normal'};if(!S.notes)S.notes={fen:'',luxi:''};if(!S.buzon)S.buzon=[];
 if(!GID&&migrate())try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 let tab='mano';
@@ -1364,6 +1368,6 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-c],[data-b
 function fit(){const R=document.documentElement,pc=innerWidth>=900,z=pc?Math.max(.7,Math.min(1,innerHeight/900,innerWidth/1500)):1;R.style.zoom=z===1?'':String(z);R.style.setProperty('--vh',(innerHeight/z)+'px')}
 fit();addEventListener('resize',fit);
 render();mood('fen',S.moods.fen);mood('luxi',S.moods.luxi);showNote('fen');showNote('luxi');petFrame();
-if(GID){if(hasFB())startOnline();else $('main').innerHTML='<div class="empty">Esta partida en línea se abre desde la página de GitHub.</div>'}
+if(GID){if(hasFB())startOnline();else booted(),$('main').innerHTML='<div class="empty">Esta partida en línea se abre desde la página de GitHub.</div>'}
 }
 </script></body></html>
