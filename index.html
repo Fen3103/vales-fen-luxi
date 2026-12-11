@@ -285,6 +285,18 @@ select,input[type=number]{width:100%;font:16px "Baloo 2",sans-serif;padding:10px
 .emo-pop{position:absolute;right:10px;width:clamp(110px,30vw,150px);z-index:3;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4));animation:epop 4.2s both}
 .emo-pop.ot{top:8px}.emo-pop.me{bottom:80px}
 @keyframes epop{0%{transform:scale(.2) rotate(-12deg);opacity:0}8%{transform:scale(1.12) rotate(4deg);opacity:1}14%{transform:scale(1) rotate(0)}85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9) translateY(-10px)}}
+.ttt.pvp{max-width:260px;margin:0 auto}
+.wopt{display:flex;flex-direction:column;line-height:1.1;padding:8px 14px;min-height:54px}.wopt small{color:var(--soft);font-size:11px;margin:2px 0 0}
+.pimg{text-align:center}.pimg img{width:min(100%,320px);border-radius:12px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.guess{flex-wrap:nowrap}.guess input{flex:1;min-width:0;width:auto}
+.ahs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ah{text-align:center}.hang{width:90px;height:100px;display:block;margin:0 auto}
+.word{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;font:800 20px "Baloo 2",sans-serif}.word b{min-width:14px}.word .bl{color:#cfe}.word .sp{width:12px}
+.kb{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.kb button{width:36px;height:40px;border:0;border-radius:8px;background:#fff;color:#1d2340;font:800 16px "Baloo 2",sans-serif;cursor:pointer}.kb button.ok{background:#7fdca4}.kb button.no{background:#f19aa8;opacity:.7}.kb button:disabled{cursor:default}
+.nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.ngrid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;max-width:300px;margin:0 auto;background:rgba(0,40,80,.35);padding:4px;border-radius:10px}
+.nc{aspect-ratio:1;border:0;border-radius:4px;background:#3b8fd0;padding:0;position:relative}button.nc{cursor:pointer}button.nc:not(:disabled):hover{background:#6bb3ec}
+.nc.ship{background:#8a93a6;box-shadow:inset 0 0 0 2px #5d6577}.nc.miss::after{content:'';position:absolute;inset:38%;border-radius:50%;background:#fff;opacity:.85}
+.nc.hit{background:#ff8a3d}.nc.hit::after{content:'✕';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800}.nc.sunk{background:#c0283c}.nc.sunk::after{content:'✕';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800}
 .jk{height:34px;vertical-align:middle;border-radius:4px;transform:rotate(8deg)}
 
 .lvtag{font-size:13px;background:var(--pink);color:#fff;padding:2px 10px;border-radius:10px;vertical-align:middle;margin-left:6px}
@@ -472,7 +484,7 @@ async function startOnline(){ready=false;$('main').innerHTML='<p class="sub" sty
   if(soy)history.replaceState(null,'',location.pathname+'?p='+GID);
   let first=true;ref.onSnapshot(sn=>{if(!sn.exists){$('main').innerHTML='<div class="empty">No encontré esa partida. Revisa el link.</div>';return}
    const d=sn.data();presIn(d);if(first||d.v!==baseV)onRemote(JSON.parse(d.s),d.v);if(first){first=false;online=true;ready=true;beat();if(migrate()||S._mig){delete S._mig;save()}render()}},()=>toast('Se perdió la conexión con la partida.'));
-  ref.collection('fotos').onSnapshot(q=>{q.docChanges().forEach(ch=>{FOTOS[ch.doc.id]=ch.doc.data().img});if((tab==='album'||tab==='buzon')&&!$('ov').classList.contains('on'))render()})}
+  ref.collection('fotos').onSnapshot(q=>{q.docChanges().forEach(ch=>{FOTOS[ch.doc.id]=ch.doc.data().img});if((tab==='album'||tab==='buzon'||tab==='juegos')&&!$('ov').classList.contains('on'))render()})}
  catch(e){$('main').innerHTML='<div class="empty">No se pudo conectar. Revisa el internet y recarga.</div>'}}
 if(!S.moods)S.moods={fen:'normal',luxi:'normal'};if(!S.notes)S.notes={fen:'',luxi:''};if(!S.buzon)S.buzon=[];
 if(!GID&&migrate())try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
@@ -937,7 +949,7 @@ const crk=c=>c.slice(0,-1),csu=c=>c.slice(-1),rv=c=>{const r=crk(c);return r==='
 const cname=c=>`${({a:'As',j:'J',q:'Q',k:'K'})[crk(c)]||crk(c)} de ${SUN[csu(c)]}`;
 const pc=(c,cls='')=>`<img class="pc ${cls}" src="cartas/${c||'dorso'}.webp" alt="${c?cname(c):'Carta boca abajo'}">`;
 let DSEL={k:'',sel:[],wild:-1};
-function betTxt(d){const b=d.bet;if(b.t==='coins')return `${b.n} monedas cada uno`;if(b.t==='card')return `«${esc(b.c[d.by].t)}» contra «${esc(b.wt)}»`;return 'Amistoso, sin apuesta'}
+function betTxt(d){const b=d.bet;if(d.g==='ahor'&&d.st==='prop')return betTxt(Object.assign({},d,{st:'x'}))+(d.mode==='propia'?' · palabras propias':' · palabras al azar');if(b.t==='coins')return `${b.n} monedas cada uno`;if(b.t==='card')return `«${esc(b.c[d.by].t)}» contra «${esc(b.wt)}»`;return 'Amistoso, sin apuesta'}
 function resTxt(d){const n=DG[d.g][0];if(d.w==='T')return `Empate en ${n}. Cada uno recupera lo suyo.`;const b=d.bet,pr=b.t==='coins'?` y se lleva ${b.n*2} monedas`:b.t==='card'?' y se lleva las dos cartas':'';return d.w===S.me?`¡Ganaste en ${n}${pr.replace('se lleva','te llevas')}!`:`Ganó ${NAME[d.w]} en ${n}${pr}.`}
 function settle(w){const d=S.duel,b=d.bet,P=S.players;d.st='done';d.w=w;d.end=Date.now();d.seen={};
  if(b.t==='coins'){if(w==='T'){P.fen.coins+=b.n;P.luxi.coins+=b.n}else P[w].coins+=b.n*2}
@@ -1046,7 +1058,7 @@ function proposeDuel(g){const o=OTHER[S.me],P=me(),O=S.players[o],mx=Math.min(P.
   <label><input type="radio" name="bt" value="nada" checked> Nada, solo por diversión</label>
   <label><input type="radio" name="bt" value="coins" ${mx<5?'disabled':''}> Monedas${mx<5?' (alguien no tiene suficientes)':''}</label>
   <label><input type="radio" name="bt" value="card" ${!P.hand.length||!O.hand.length?'disabled':''}> Una carta de cada uno${!P.hand.length||!O.hand.length?' (alguien no tiene cartas)':''}</label></fieldset>
-  <div id="bc" hidden><label class="field"><span>Monedas que pone cada uno (máx. ${mx})</span><input type="number" id="bn" min="5" max="${mx}" step="5" value="${Math.min(20,mx)}" inputmode="numeric"></label><p class="sub" style="margin:0">Quien gane se lleva las dos partes.</p></div>
+  ${g==='ahor'?`<fieldset class="bet"><legend>Modo</legend><label><input type="radio" name="am" value="azar" checked> Palabras al azar</label><label><input type="radio" name="am" value="propia"> Cada uno escribe la palabra del otro</label></fieldset>`:''}<div id="bc" hidden><label class="field"><span>Monedas que pone cada uno (máx. ${mx})</span><input type="number" id="bn" min="5" max="${mx}" step="5" value="${Math.min(20,mx)}" inputmode="numeric"></label><p class="sub" style="margin:0">Quien gane se lleva las dos partes.</p></div>
   <div id="bk" hidden><label class="field"><span>Tu carta</span><select id="bmine">${P.hand.map(c=>`<option value="${c.id}">${ct(c)}</option>`).join('')}</select></label><label class="field"><span>La carta de ${NAME[o]} que quieres</span><select id="bth">${O.hand.map(c=>`<option value="${c.id}">${ct(c)}</option>`).join('')}</select></label><p class="sub" style="margin:0">Quien gane se queda con las dos.</p></div>
   <div class="row" style="margin-top:12px"><button type="button" class="btn" id="dgo">Retar</button></div></div>`);
  const sync=()=>{const v=document.querySelector('input[name=bt]:checked').value;$('bc').hidden=v!=='coins';$('bk').hidden=v!=='card'};
@@ -1054,12 +1066,12 @@ function proposeDuel(g){const o=OTHER[S.me],P=me(),O=S.players[o],mx=Math.min(P.
  $('dgo').addEventListener('click',()=>{const v=document.querySelector('input[name=bt]:checked').value;let bet={t:'nada'};
   if(v==='coins'){const n=Math.floor(+$('bn').value);if(!(n>=1&&n<=mx)){toast(`Pon entre 1 y ${mx} monedas.`);$('bn').focus();return}P.coins-=n;bet={t:'coins',n}}
   if(v==='card'){const i=P.hand.findIndex(c=>c.id===+$('bmine').value),w=O.hand.find(c=>c.id===+$('bth').value);if(i<0||!w)return;bet={t:'card',c:{[S.me]:P.hand.splice(i,1)[0]},want:w.id,wt:w.t}}
-  S.duel={id:Date.now(),g,by:S.me,to:o,st:'prop',at:Date.now(),bet};save();close();sfx('swoosh');toast(`Reto enviado a ${NAME[o]}.`)})}
+  S.duel={id:Date.now(),g,by:S.me,to:o,st:'prop',at:Date.now(),bet};if(g==='ahor')S.duel.mode=document.querySelector('input[name=am]:checked').value;save();close();sfx('swoosh');toast(`Reto enviado a ${NAME[o]}.`)})}
 function duelAns(ok){const d=S.duel;if(!d||d.st!=='prop')return;
  if(!ok){refund(d);S.duel=null;save();render();toast(d.by===S.me?'Reto cancelado.':'Reto rechazado.');return}
  const P=me(),b=d.bet;if(b.t==='coins'){if(P.coins<b.n){toast(`Te faltan monedas: necesitas ${b.n}.`);return}P.coins-=b.n}
  if(b.t==='card'){const i=P.hand.findIndex(c=>c.id===b.want);if(i<0){toast('Ya no tienes esa carta. Rechaza el reto.');return}b.c[S.me]=P.hand.splice(i,1)[0]}
- Object.assign(d,{st:'play',turn:d.to},INIT[d.g]());DSEL={k:'',sel:[],wild:-1};save();render();sfx('rise')}
+ Object.assign(d,{st:'play',turn:d.to},INIT[d.g](d));DSEL={k:'',sel:[],wild:-1};save();render();sfx('rise')}
 function duelSec(){const d=S.duel,o=OTHER[S.me];let h='';
  if(d&&d.st==='prop')h=`<div class="duel prop"><div class="dh"><b>${DG[d.g][2]} ${DG[d.g][0]}</b><span class="turn">${d.by===S.me?'Esperando respuesta':'¡Te retaron!'}</span></div><p style="margin:0 0 4px">${d.by===S.me?`Retaste a ${NAME[o]}.`:`${NAME[d.by]} te reta a ${DG[d.g][0]}.`} Apuesta: <b>${betTxt(d)}</b>.</p>
   <div class="row">${d.by===S.me?`<button type="button" class="btn alt" data-dans="0">Cancelar reto</button>`:`<button type="button" class="btn" data-dans="1">Aceptar</button><button type="button" class="btn alt" data-dans="0">Rechazar</button>`}</div></div>`;
@@ -1071,6 +1083,89 @@ function duelSec(){const d=S.duel,o=OTHER[S.me];let h='';
  <div class="games">${Object.entries(DG).map(([k,[n,ds,i]])=>`<div class="game"><div class="gi">${i}</div><div><h3>${n}</h3><p>${ds}</p><details class="how"><summary>Cómo se juega</summary><ul>${DGR[k].map(x=>`<li>${x}</li>`).join('')}<li>Premio: quien gana se lleva lo que apostaron los dos. En empate, cada uno recupera lo suyo.</li></ul></details><button type="button" class="tl" data-duel="${k}" ${busy?'disabled':''}>Retar a ${NAME[o]}</button></div></div>`).join('')}</div>
  ${hs.length?`<div class="hist" style="margin-top:10px">${hs.map(x=>`<div><b>${DG[x.g][0]}</b> · ${x.w==='T'?'Empate':`🏆 ${NAME[x.w]}`} · ${x.bet} · ${dt(x.at)}</div>`).join('')}</div>`:''}
  <h3 style="margin:18px 0 8px">Contra el NPC</h3>`}
+/* ---------- más duelos: gato, pinturillo, ahorcado, batalla naval ---------- */
+Object.assign(DG,{gato:['Tres en raya','Al mejor de 3 partidas. Tres en línea gana.','⭕'],pin:['Pinturillo','Uno dibuja, el otro adivina. 4 dibujos en total.','🎨'],ahor:['Ahorcado','Adivina tu palabra antes que el otro la suya.','🪢'],naval:['Batalla naval','Hunde todos los barcos del otro antes que él los tuyos.','🚢']});
+Object.assign(DGR,{gato:['Se juegan 3 partidas y se turnan para empezar.','En tu turno marca una casilla. Gana la partida quien haga 3 en línea.','Ganas si ganas más partidas que el otro. Los empates no cuentan.'],
+ pin:['Quien dibuja elige entre 3 palabras al azar: cosas normales, héroes de cómic, videojuegos o Pokémon de la primera generación.','El otro ve el dibujo y tiene 3 intentos para adivinar. Ve cuántas letras tiene y de qué tipo es.','Adivinar al 1.er intento da 3 puntos, al 2.º 2 y al 3.º 1. Quien dibujó gana 2 si se adivina.','Se dibujan 4 en total, 2 cada uno. Ganas si tienes más puntos.'],
+ ahor:['Dos modos: palabra al azar, o cada uno le escribe la palabra al otro.','Por turnos, cada uno elige una letra para SU palabra.','Con 6 fallos te ahorcan y pierdes.','Ganas si completas tu palabra antes que el otro la suya.'],
+ naval:['Cada uno coloca su flota en un tablero de 8×8: barcos de 4, 3, 3 y 2 casillas.','Por turnos disparan a una casilla del tablero del otro. Si das en un barco, vuelves a disparar.','Ganas si hundes todos los barcos del otro primero.']});
+const PW={
+ 'Cosa o animal':'casa perro gato pizza árbol sol luna estrella playa montaña coche avión barco tren bicicleta guitarra piano reloj teléfono ordenador televisión libro lápiz zapato sombrero gafas paraguas mochila llave puerta ventana cama sofá silla mesa lámpara vela regalo globo cometa pastel helado hamburguesa taco tortilla churro sandía plátano manzana fresa uva piña zanahoria huevo queso pan café té galleta palomitas pez tiburón ballena pulpo cangrejo tortuga serpiente cocodrilo león tigre elefante jirafa mono oso panda koala pingüino búho loro gallina vaca cerdo caballo conejo ratón murciélago araña abeja mariposa caracol dinosaurio dragón unicornio fantasma bruja vampiro zombi robot astronauta cohete planeta volcán arcoíris nube rayo tornado nieve muñeco de nieve castillo pirata tesoro corona espada escudo arco flecha bomba cámara auriculares micrófono mando consola dado carta moneda billete cerebro corazón ojo nariz boca diente mano pie esqueleto calavera hospital escuela iglesia faro puente semáforo gasolinera ascensor escalera tienda de campaña hoguera saco de dormir mapa brújula ancla sirena hada duende ogro gnomo princesa rey caballero mago ninja vaquero bombero policía médico cocinero payaso fiesta cumpleaños navidad calabaza tobogán columpio piscina ducha bañera inodoro cepillo de dientes espejo peine tijeras martillo destornillador sierra escoba aspiradora lavadora nevera microondas tostadora sartén cuchara tenedor cuchillo plato vaso botella taza',
+ 'Héroe o villano de cómic':'Spider-Man|Batman|Superman|Wonder Woman|Hulk|Iron Man|Capitán América|Thor|Loki|Deadpool|Wolverine|Flash|Aquaman|Joker|Harley Quinn|Venom|Thanos|Groot|Rocket|Black Panther|Doctor Strange|Viuda Negra|Robin|Catwoman|Ant-Man|Ojo de Halcón|Linterna Verde|Magneto|Tormenta|Cíclope|Bane|Pingüino|Acertijo|Daredevil|Capitana Marvel|Visión|Bruja Escarlata|Silver Surfer|Galactus|Duende Verde|Doctor Octopus|Shazam|Cyborg|Hellboy|Spawn|Mística|Profesor X|Gambito|Lex Luthor|Darkseid|Hiedra Venenosa|Dos Caras|Espantapájaros|Ultron|Nick Fury|Star-Lord|Gamora|Drax|Miles Morales|Gwen Stacy|Mr. Fantástico|La Cosa|Antorcha Humana|Mujer Invisible|Doctor Doom|Ghost Rider|Punisher|Blade|Supergirl|Batichica|Raven|Starfire|Chico Bestia|Deathstroke',
+ 'Videojuego':'Mario|Luigi|Bowser|Peach|Yoshi|Toad|Wario|Donkey Kong|Link|Zelda|Ganondorf|Kirby|Sonic|Tails|Knuckles|Pac-Man|Creeper|Steve|Enderman|Zombi de Minecraft|Pico de diamante|Master Chief|Kratos|Lara Croft|Crash Bandicoot|Spyro|Tetris|Among Us|Fall Guys|Sackboy|Mega Man|Samus|Cuphead|Rayman|Ezio|Geralt|Ellie|Solid Snake|Ratchet|Clank|Banjo|Dante|Arthur Morgan|Aloy|Cloud|Sora|Pikachu Detective|Inkling|Isabelle|Tom Nook|Villager|Shovel Knight|Hollow Knight|Madeline|Ori|Agente 47|Doomguy|Gordon Freeman|Chell|GLaDOS|Lanzacohetes|Batalla campal|Autobús de batalla|Cofre de botín|Bloque de tierra|Mesa de crafteo|Portal del Nether|Seta de Mario|Estrella de Mario|Tubería verde|Bala Bill|Cubo de compañía|Moneda de oro|Mando de consola|Partida guardada|Game over',
+ 'Pokémon':'Bulbasaur Ivysaur Venusaur Charmander Charmeleon Charizard Squirtle Wartortle Blastoise Caterpie Metapod Butterfree Weedle Kakuna Beedrill Pidgey Pidgeotto Pidgeot Rattata Raticate Spearow Fearow Ekans Arbok Pikachu Raichu Sandshrew Sandslash Nidoran Nidorina Nidoqueen Nidorino Nidoking Clefairy Clefable Vulpix Ninetales Jigglypuff Wigglytuff Zubat Golbat Oddish Gloom Vileplume Paras Parasect Venonat Venomoth Diglett Dugtrio Meowth Persian Psyduck Golduck Mankey Primeape Growlithe Arcanine Poliwag Poliwhirl Poliwrath Abra Kadabra Alakazam Machop Machoke Machamp Bellsprout Weepinbell Victreebel Tentacool Tentacruel Geodude Graveler Golem Ponyta Rapidash Slowpoke Slowbro Magnemite Magneton Farfetchd Doduo Dodrio Seel Dewgong Grimer Muk Shellder Cloyster Gastly Haunter Gengar Onix Drowzee Hypno Krabby Kingler Voltorb Electrode Exeggcute Exeggutor Cubone Marowak Hitmonlee Hitmonchan Lickitung Koffing Weezing Rhyhorn Rhydon Chansey Tangela Kangaskhan Horsea Seadra Goldeen Seaking Staryu Starmie Scyther Jynx Electabuzz Magmar Pinsir Tauros Magikarp Gyarados Lapras Ditto Eevee Vaporeon Jolteon Flareon Porygon Omanyte Omastar Kabuto Kabutops Aerodactyl Snorlax Articuno Zapdos Moltres Dratini Dragonair Dragonite Mewtwo Mew'};
+for(const k in PW)PW[k]=PW[k].includes('|')?PW[k].split('|'):k==='Cosa o animal'?PW[k].replace(/muñeco de nieve|tienda de campaña|saco de dormir|cepillo de dientes/g,m=>m.replace(/ /g,'_')).split(' ').map(w=>w.replace(/_/g,' ')):PW[k].split(' ');
+const PWK=Object.keys(PW);
+function pickWords(used){const out=[];let g=0;while(out.length<3&&g++<200){const k=PWK[Math.floor(Math.random()*PWK.length)],L=PW[k],w=L[Math.floor(Math.random()*L.length)];if(!out.some(o=>o.w===w)&&!used.includes(w))out.push({w,k})}return out}
+const nrm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+const lnorm=c=>{c=c.toLowerCase();return c==='ñ'?'ñ':c.normalize('NFD').replace(/[̀-ͯ]/g,'')};
+const isL=c=>/[a-zñáéíóúü]/i.test(c);
+const ABC='abcdefghijklmnñopqrstuvwxyz'.split('');
+const AHW=PW['Cosa o animal'].concat(PW['Pokémon'],PW['Videojuego'],PW['Héroe o villano de cómic']);
+function hang(e){const p=['<circle cx="70" cy="30" r="10"/>','<line x1="70" y1="40" x2="70" y2="72"/>','<line x1="70" y1="48" x2="56" y2="62"/>','<line x1="70" y1="48" x2="84" y2="62"/>','<line x1="70" y1="72" x2="58" y2="92"/>','<line x1="70" y1="72" x2="82" y2="92"/>'];
+ return `<svg class="hang" viewBox="0 0 100 110" aria-label="${e} de 6 fallos"><g stroke="#e9d8b0" stroke-width="4" fill="none" stroke-linecap="round"><line x1="10" y1="104" x2="60" y2="104"/><line x1="25" y1="104" x2="25" y2="6"/><line x1="25" y1="6" x2="70" y2="6"/><line x1="70" y1="6" x2="70" y2="20"/></g><g stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round">${p.slice(0,e).join('')}</g></svg>`}
+const wshow=(w,g)=>[...w].map(c=>!isL(c)?(c===' '?'<i class="sp"></i>':`<b>${esc(c)}</b>`):g.includes(lnorm(c))?`<b>${esc(c.toUpperCase())}</b>`:'<b class="bl">_</b>').join('');
+const wdone=(w,g)=>[...w].every(c=>!isL(c)||g.includes(lnorm(c)));
+/* naval */
+const NSH=[4,3,3,2],NN=8;
+function fleet(){for(let t=0;t<500;t++){const occ=new Set(),sh=[];let ok=true;for(const L of NSH){let placed=false;for(let k=0;k<200&&!placed;k++){const h=Math.random()<.5,r=Math.floor(Math.random()*(h?NN:NN-L+1)),c=Math.floor(Math.random()*(h?NN-L+1:NN));const cells=[...Array(L)].map((_,i)=>h?r*NN+c+i:(r+i)*NN+c);
+  if(cells.some(x=>{const R=Math.floor(x/NN),C=x%NN;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const rr=R+dr,cc=C+dc;if(rr>=0&&rr<NN&&cc>=0&&cc<NN&&occ.has(rr*NN+cc))return true}return false}))continue;cells.forEach(x=>occ.add(x));sh.push({c:cells,h});placed=true}if(!placed){ok=false;break}}if(ok)return sh}}
+function grid(id,cells){return `<div class="ngrid" id="${id}">${cells.join('')}</div>`}
+Object.assign(INIT,{
+ gato(d){return{b:Array(9).fill(''),mk:{[d.to]:'X',[d.by]:'O'},gn:1,wn:{fen:0,luxi:0},st0:d.to,last:''}},
+ pin(d){return{n:0,tot:4,ph:'pick',opts:pickWords([]),used:[],pts:{fen:0,luxi:0},log:[]}},
+ ahor(d){const m=d.mode||'azar';const r=()=>AHW[Math.floor(Math.random()*AHW.length)];return{mode:m,ph:m==='azar'?'play':'write',wd:m==='azar'?{fen:r(),luxi:r()}:{fen:'',luxi:''},gs:{fen:[],luxi:[]},e:{fen:0,luxi:0}}},
+ naval(d){return{ph:'setup',fl:{fen:null,luxi:null},sh:{fen:[],luxi:[]},msg:''}}});
+const GL=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+Object.assign(VIEW,{
+ gato(d){const o=OTHER[S.me],fin=d.st==='done',my=!fin&&d.turn===S.me;
+  return `<p class="msg">Partida ${Math.min(d.gn,3)} de 3 · <b>Tú ${d.wn[S.me]}</b> – <b>${NAME[o]} ${d.wn[o]}</b> · Tú eres ${d.mk[S.me]==='X'?'✕':'◯'}</p>${d.last?`<p class="msg">${esc(d.last)}</p>`:''}
+  <div class="ttt pvp">${d.b.map((c,i)=>`<button type="button" ${my&&!c?`data-da="gx" data-i="${i}"`:'disabled'} aria-label="Casilla ${i+1}${c?': '+(c==='X'?'equis':'círculo'):''}">${c==='X'?'✕':c==='O'?'◯':''}</button>`).join('')}</div>`},
+ pin(d){const o=OTHER[S.me],fin=d.st==='done',my=!fin&&d.turn===S.me,L=d.log[d.log.length-1],img=d.img||FOTOS[d.pid];
+  let h=`<p class="msg">Dibujo ${Math.min(d.n+1,d.tot)} de ${d.tot} · <b>Tú ${d.pts[S.me]}</b> – <b>${NAME[o]} ${d.pts[o]}</b></p>`;
+  if(L)h+=`<p class="msg">${L.ok?`✅ ${L.g===S.me?'Adivinaste':NAME[L.g]+' adivinó'} «${esc(L.w)}» al intento ${L.t}.`:`❌ Nadie adivinó: era «${esc(L.w)}».`}</p>`;
+  if(fin)return h;
+  if(d.ph==='pick')h+=my?`<p class="msg">Te toca dibujar. Elige una palabra:</p><div class="row">${d.opts.map((x,i)=>`<button type="button" class="btn alt wopt" data-da="pick" data-i="${i}">${esc(x.w)}<small>${esc(x.k)}</small></button>`).join('')}</div>`:`<p class="msg">${NAME[d.turn]} está dibujando…</p>`;
+  if(d.ph==='guess'){h+=`<div class="pimg">${img?`<img src="${img}" alt="Dibujo de ${NAME[o===d.turn?S.me:o]}">`:'<p class="msg">Cargando el dibujo…</p>'}</div><p class="msg">${esc(d.cat)} · ${[...d.word].map(c=>c===' '?'&nbsp;&nbsp;':isL(c)?'_':esc(c)).join(' ')} (${[...d.word].filter(isL).length} letras)${d.bad.length?` · Intentos: ${d.bad.map(esc).join(', ')}`:''}</p>`;
+   h+=my?`<div class="row guess"><input type="text" id="pg" maxlength="30" placeholder="¿Qué es? (intento ${d.bad.length+1} de 3)" aria-label="Tu respuesta" autocomplete="off"><button type="button" class="btn" data-da="guess">Adivinar</button></div>`:`<p class="msg">Esperando que ${NAME[d.turn]} adivine tu «${esc(d.word)}»…</p>`}
+  return h},
+ ahor(d){const o=OTHER[S.me],fin=d.st==='done',my=!fin&&d.turn===S.me;
+  if(d.ph==='write')return my?`<p class="msg">Escribe la palabra que tendrá que adivinar ${NAME[o]} (sin que la vea).</p><div class="row guess"><input type="text" id="aw" maxlength="20" placeholder="Ej.: murciélago" aria-label="Palabra para ${NAME[o]}" autocomplete="off"><button type="button" class="btn" data-da="aw">Listo</button></div>`:`<p class="msg">${NAME[d.turn]} está escribiendo tu palabra…</p>`;
+  const side=p=>`<div class="ah"><small>${p===S.me?'Tu palabra':`Palabra de ${NAME[p]}`} · ${d.e[p]}/6 fallos</small>${hang(d.e[p])}<div class="word">${fin?wshow(d.wd[p],ABC.concat(['á','é','í','ó','ú'])):wshow(d.wd[p],d.gs[p])}</div></div>`;
+  return `<div class="ahs">${side(S.me)}${side(o)}</div>${my?`<div class="kb">${ABC.map(c=>`<button type="button" data-da="al" data-k="${c}" ${d.gs[S.me].includes(c)?'disabled':''} class="${d.gs[S.me].includes(c)?([...d.wd[S.me]].some(x=>lnorm(x)===c)?'ok':'no'):''}">${c.toUpperCase()}</button>`).join('')}</div>`:''}`},
+ naval(d){const o=OTHER[S.me],fin=d.st==='done',my=!fin&&d.turn===S.me;
+  if(d.ph==='setup'){if(!my)return `<p class="msg">${NAME[d.turn]} está colocando su flota…</p>`;if(!DSEL.fleet)DSEL.fleet=fleet();const occ=new Map();DSEL.fleet.forEach((s,k)=>s.c.forEach((x,j)=>occ.set(x,[k,j,s])));
+   return `<p class="msg">Coloca tu flota. Toca «Otra posición» hasta que te guste.</p>${grid('nmine',[...Array(64)].map((_,i)=>`<span class="nc ${occ.has(i)?'ship':''}"></span>`))}<div class="row"><button type="button" class="btn alt" data-da="nre">Otra posición</button><button type="button" class="btn" data-da="nok">Listo</button></div>`}
+  const myF=d.fl[S.me],opF=d.fl[o],myCells=new Set(myF.flatMap(s=>s.c)),opCells=new Set(opF.flatMap(s=>s.c)),inc=d.sh[o],out=d.sh[S.me];
+  const sunk=(F,shots)=>F.filter(s=>s.c.every(x=>shots.includes(x)));const sk=new Set(sunk(opF,out).flatMap(s=>s.c));
+  const left=F=>F.length-sunk(F,F===myF?inc:out).length;
+  return `${d.msg?`<p class="msg">${esc(d.msg)}</p>`:''}<div class="nav"><div><small>Flota de ${NAME[o]} · quedan ${left(opF)} barcos${my?' · ¡dispara!':''}</small>${grid('nop',[...Array(64)].map((_,i)=>{const s=out.includes(i),h=s&&opCells.has(i),show=fin&&opCells.has(i);return `<button type="button" class="nc ${h?(sk.has(i)?'sunk':'hit'):s?'miss':''} ${show&&!s?'ship':''}" ${my&&!s?`data-da="shot" data-i="${i}"`:'disabled'} aria-label="${String.fromCharCode(65+Math.floor(i/8))}${i%8+1}${h?': tocado':s?': agua':''}"></button>`}))}</div>
+  <div><small>Tu flota · quedan ${left(myF)} barcos</small>${grid('nmine',[...Array(64)].map((_,i)=>{const s=inc.includes(i);return `<span class="nc ${myCells.has(i)?'ship':''} ${s?(myCells.has(i)?'hit':'miss'):''}"></span>`}))}</div></div>`}});
+Object.assign(ACT,{
+ gato:{gx(d,ds){const i=+ds.i;if(d.b[i])return 'local';d.b[i]=d.mk[S.me];sfx('pop');const o=OTHER[S.me];let w='';for(const [a,b,c] of GL)if(d.b[a]&&d.b[a]===d.b[b]&&d.b[a]===d.b[c])w=d.b[a];
+   const full=d.b.every(x=>x);if(!w&&!full){d.turn=o;return}if(w){d.wn[S.me]++;d.last=`${NAME[S.me]} ganó la partida ${d.gn}.`;sfx('coin')}else d.last=`La partida ${d.gn} fue empate.`;
+   if(d.gn>=3||d.wn.fen===2||d.wn.luxi===2){settle(d.wn.fen===d.wn.luxi?'T':d.wn.fen>d.wn.luxi?'fen':'luxi');return}
+   d.gn++;d.b=Array(9).fill('');d.st0=OTHER[d.st0];d.turn=d.st0}},
+ pin:{pick(d,ds){const x=d.opts[+ds.i];if(!x||d.ph!=='pick')return 'local';const id=d.id;
+   draw(`Dibuja: ${x.w}`,async url=>{const im=new Image();im.src=url;await im.decode();const c=document.createElement('canvas');c.width=c.height=360;c.getContext('2d').drawImage(im,0,0,360,360);const small=c.toDataURL('image/jpeg',.7);
+    const pid=await upImg(small);const D=S.duel;if(!D||D.id!==id||D.ph!=='pick'||D.turn!==S.me){close();return}
+    Object.assign(D,{ph:'guess',word:x.w,cat:x.k,img:online?'':small,pid,bad:[],turn:OTHER[S.me]});D.used.push(x.w);save();close();sfx('swoosh');toast(`Dibujo enviado. Ahora adivina ${NAME[OTHER[S.me]]}.`)});return 'local'},
+  guess(d){const v=($('pg')||{}).value||'';if(!v.trim()){$('pg').focus();return 'local'}const o=OTHER[S.me];
+   if(nrm(v)===nrm(d.word)){const t=d.bad.length+1;d.pts[S.me]+=4-t;d.pts[o]+=2;d.log.push({w:d.word,ok:true,t,g:S.me});sfx('win');talk(S.me,'¡Lo tengo!')}
+   else{d.bad.push(v.trim());sfx('pop');if(d.bad.length<3){toast('No es eso. Intenta otra vez.');return}d.log.push({w:d.word,ok:false,g:S.me});talk(S.me,'¿Qué era eso?')}
+   d.n++;d.img='';d.pid='';if(d.n>=d.tot){settle(d.pts.fen===d.pts.luxi?'T':d.pts.fen>d.pts.luxi?'fen':'luxi');return}
+   d.ph='pick';d.opts=pickWords(d.used);d.turn=S.me}},
+ ahor:{aw(d){const v=(($('aw')||{}).value||'').trim().replace(/\s+/g,' ');if(v.length<3||!/^[a-zñáéíóúü ]+$/i.test(v)||[...v].filter(isL).length<3){toast('Escribe una palabra de al menos 3 letras, solo letras.');return 'local'}
+   const o=OTHER[S.me];d.wd[o]=v;sfx('pop');if(d.wd[S.me]){d.ph='play';d.turn=d.to}else d.turn=o},
+  al(d,ds){const c=ds.k,o=OTHER[S.me];if(d.gs[S.me].includes(c))return 'local';d.gs[S.me].push(c);const hit=[...d.wd[S.me]].some(x=>lnorm(x)===c);
+   if(hit)sfx('coin');else{d.e[S.me]++;sfx('pop')}
+   if(wdone(d.wd[S.me],d.gs[S.me])){settle(S.me);return}if(d.e[S.me]>=6){settle(o);return}d.turn=o}},
+ naval:{nre(d){DSEL.fleet=fleet();sfx('blip');return 'local'},
+  nok(d){if(!DSEL.fleet)return 'local';d.fl[S.me]=DSEL.fleet;DSEL.fleet=null;sfx('swoosh');const o=OTHER[S.me];if(d.fl[o]){d.ph='play';d.turn=d.to}else d.turn=o},
+  shot(d,ds){const i=+ds.i,o=OTHER[S.me],out=d.sh[S.me];if(out.includes(i))return 'local';out.push(i);const s=d.fl[o].find(s=>s.c.includes(i));
+   if(!s){d.msg=`${NAME[S.me]} disparó a ${String.fromCharCode(65+Math.floor(i/8))}${i%8+1}: agua.`;sfx('swoosh');d.turn=o;return}
+   const sunk=s.c.every(x=>out.includes(x));d.msg=`${NAME[S.me]} disparó a ${String.fromCharCode(65+Math.floor(i/8))}${i%8+1}: ${sunk?`¡hundido el barco de ${s.c.length}!`:'¡tocado!'} Vuelve a disparar.`;sfx('boom');
+   if(d.fl[o].every(s=>s.c.every(x=>out.includes(x)))){d.msg=`${NAME[S.me]} hundió toda la flota.`;settle(S.me)}}}});
 /* ---------- eventos ---------- */
 document.querySelector('.who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||online)return;S.me=b.dataset.p;if(online){ME=S.me;try{localStorage.setItem('vales-me-'+GID,ME)}catch(e){}}else save();render();talk(S.me,'¡Me toca!')});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;render();if(tab==='tienda')mood(S.me,'hambre',3000,'Hambre de cartas…')});
