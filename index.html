@@ -113,9 +113,7 @@ input[type=file]{font-size:15px;width:100%}
 .prev{width:100%;max-height:220px;object-fit:contain;border-radius:10px;margin-top:8px;display:none}
 /* abrir sobre */
 .open{display:grid;justify-items:center;gap:18px;width:100%;max-width:640px}
-.bigpack{width:min(56vw,220px);cursor:pointer;animation:wig 1.6s ease-in-out infinite;border:0;background:none;padding:0}
 @keyframes wig{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) scale(1.03)}}
-.bigpack.tear{animation:tear .6s ease-in forwards}
 @keyframes tear{30%{transform:scale(1.1) rotate(-6deg)}100%{transform:translateY(-40px) scale(1.3);opacity:0}}
 .hand{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .flip{width:min(28vw,170px);aspect-ratio:5/7;perspective:900px;border:0;background:none;padding:0;animation:deal .5s backwards}
@@ -134,6 +132,45 @@ input[type=file]{font-size:15px;width:100%}
 .toast.on{transform:translateX(-50%) translateY(0)}
 .note{font-size:13px;color:var(--soft);margin-top:24px}
 @media(max-width:600px){.tabs{top:105px}.grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}.c .t{font-size:13px}.req{grid-template-columns:76px minmax(0,1fr)}.req .c{width:76px}}
+/* sobres */
+.sob{--a:#ff7fa2;--b:#ff5f8a;--c:#ffc1d3;display:flex;flex-direction:column;width:100%;aspect-ratio:5/8;position:relative;filter:drop-shadow(0 10px 14px rgba(20,30,70,.35))}
+.t-mini{--a:#7fe0c2;--b:#2fb58e;--c:#c9f5e8}.t-dorado{--a:#ffe07a;--b:#e8a317;--c:#fff1b8}.t-estelar{--a:#7a5cff;--b:#2a1f6e;--c:#c7b8ff}
+.sob .cr{height:9%;background:repeating-linear-gradient(90deg,var(--b) 0 3px,var(--a) 3px 6px);flex:none}
+.sob .cr.top{-webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50%/10px 100%;mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50%/10px 100%;border-radius:0}
+.sob .cr.bot{-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/10px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/10px 100%}
+.sob .face{flex:1;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 38%,var(--c),transparent 60%),linear-gradient(160deg,var(--a),var(--b));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2%}
+.sob .holo{position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 45%,rgba(160,220,255,.35) 50%,rgba(255,180,230,.35) 55%,transparent 65%);background-size:250% 100%;animation:shine 3.2s linear infinite;mix-blend-mode:overlay}
+.sob .stars{position:absolute;inset:0;background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff,transparent),radial-gradient(2px 2px at 80% 70%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 80%,#fff,transparent),radial-gradient(1px 1px at 55% 55%,#fff,transparent);animation:tw 2s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.4}}
+.sob .duo{display:flex;width:86%;justify-content:center;position:relative}
+.sob .duo img{width:50%;height:auto;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+.sob .duo img+img{margin-left:-8%}
+.sob .ttl{font:italic 700 1.7em/1 "Playfair Display",serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);position:relative}
+.sob .tier{position:relative;background:rgba(29,35,64,.85);color:#fff;font-weight:800;font-size:.75em;padding:1px 10px;border-radius:10px;text-transform:uppercase;letter-spacing:.06em}
+.pk .bag{width:84px;flex:none;font-size:11px}
+.sob.big{font-size:20px}
+.stagep{position:relative;display:grid;place-items:center;width:min(60vw,240px)}
+.bigpack{width:100%;position:relative;z-index:2;touch-action:pan-y;cursor:pointer;border:0;background:none;padding:0;animation:wig 1.6s ease-in-out infinite}
+.bigpack .cut{position:absolute;left:4%;right:4%;top:11%;border-top:2px dashed rgba(255,255,255,.85);pointer-events:none}
+.bigpack .cr.top{transition:transform .5s cubic-bezier(.3,1.4,.6,1),opacity .5s;transform-origin:0 100%}
+.bigpack.torn{animation:shake .35s .1s 2}
+.bigpack.torn .cr.top{transform:translate(40px,-70px) rotate(28deg);opacity:0}
+.bigpack.torn .cut{display:none}
+@keyframes shake{25%{transform:translateX(-5px) rotate(-2deg)}75%{transform:translateX(5px) rotate(2deg)}}
+.burst{position:absolute;width:190%;aspect-ratio:1;border-radius:50%;z-index:1;opacity:0;transform:scale(.2);background:conic-gradient(from 0deg,var(--g) 0 8deg,transparent 8deg 22deg,var(--g) 22deg 30deg,transparent 30deg 45deg) ,radial-gradient(circle,var(--g),transparent 60%);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);pointer-events:none}
+.b-comun{--g:rgba(255,160,190,.9)}.b-rara{--g:rgba(110,170,255,.95)}.b-legendaria{--g:rgba(255,210,77,1)}
+.boom .burst{opacity:1;transform:scale(1);transition:transform .5s,opacity .3s;animation:rot 6s linear infinite}
+@keyframes rot{to{rotate:360deg}}
+.boom .bigpack{animation:glowup .9s forwards}
+@keyframes glowup{to{transform:translateY(30px) scale(.9);filter:brightness(1.6)}}
+.gone{display:none}
+.spk{position:absolute;left:50%;top:45%;z-index:3;pointer-events:none}
+.flip{position:relative}
+.sp{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;margin:-4px;animation:spk 1.1s ease-out forwards;pointer-events:none;z-index:5}
+@keyframes spk{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.c .meta .rw{display:inline-flex;align-items:center;gap:3px;color:#a06d00}
+.mo{display:inline-block;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe58a,#e8b230 70%);box-shadow:0 0 0 1px #c58f12}
+.rwd{margin:0 0 12px;text-align:center}
 /* buzón */
 .bz{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin-top:12px}
 .bz .item{background:var(--card);border-radius:16px;padding:12px;text-align:center;border:0;color:var(--ink);font:inherit;width:100%}
@@ -204,12 +241,13 @@ function newDeck(){const d=[];let id=1;
  VALES.forEach(([r,ic,t])=>{const n=1;for(let i=0;i<n;i++)d.push({id:id++,r,ic,t})});
  COMOD.forEach(([k,t,desc])=>{for(let i=0;i<2;i++)d.push({id:id++,r:'comodin',ic:k,t,desc,k})});
  for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
-const PACKS=[{k:'normal',n:'Sobre normal',p:30,desc:'3 cartas al azar.'},{k:'dorado',n:'Sobre dorado',p:70,desc:'3 cartas, una rara o mejor asegurada.'}];
+const PACKS=[{k:'mini',n:'Sobre mini',p:15,c:1,desc:'1 carta al azar.'},{k:'normal',n:'Sobre normal',p:30,c:3,desc:'3 cartas al azar.'},{k:'dorado',n:'Sobre dorado',p:70,c:3,g:'rara',desc:'3 cartas, una rara o mejor asegurada.'},{k:'estelar',n:'Sobre estelar',p:150,c:3,g:'legendaria',desc:'3 cartas, una legendaria asegurada.'}];
 const NAME={fen:'Fen',luxi:'Luxi'},OTHER={fen:'luxi',luxi:'fen'};
 /* ---------- estado ---------- */
 const KEY='vales-fen-luxi-v1';
-function fresh(){const deck=newDeck();const S={deck,me:'fen',players:{fen:{coins:30,pts:0,hand:[],doble:false,daily:''},luxi:{coins:30,pts:0,hand:[],doble:false,daily:''}},reqs:[],album:[],log:[],moods:{fen:'normal',luxi:'normal'},notes:{fen:'',luxi:''},buzon:[]};
- for(const p of ['fen','luxi'])for(let i=0;i<3;i++)S.players[p].hand.push(S.deck.pop());return S}
+function fresh(){const deck=newDeck();const S={deck,me:'fen',players:{fen:{coins:100,pts:0,hand:[],doble:false,daily:''},luxi:{coins:100,pts:0,hand:[],doble:false,daily:''}},ini2:true,reqs:[],album:[],log:[],moods:{fen:'normal',luxi:'normal'},notes:{fen:'',luxi:''},buzon:[]};
+ return S}
+function migrate(){if(S.ini2)return false;for(const p of ['fen','luxi']){const pl=S.players[p];S.deck.push(...pl.hand);pl.hand=[];pl.coins=100}const d=S.deck;for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}S.ini2=true;return true}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.players){S=fresh();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const FBCFG={apiKey:"AIzaSyDgNVtCWSxkAilg0WP8rRWsbhfcMlnUEeA",authDomain:"vales-fen-luxi.firebaseapp.com",projectId:"vales-fen-luxi",storageBucket:"vales-fen-luxi.firebasestorage.app",messagingSenderId:"91937386956",appId:"1:91937386956:web:93a62aa8579b10581bad69"};
@@ -238,16 +276,17 @@ async function startOnline(){ready=false;$('main').innerHTML='<p class="sub" sty
   const soy=Q.get('soy');ME=soy==='luxi'||soy==='fen'?soy:(localStorage.getItem('vales-me-'+GID)||'fen');try{localStorage.setItem('vales-me-'+GID,ME)}catch(e){}
   if(soy)history.replaceState(null,'',location.pathname+'?p='+GID);
   let first=true;ref.onSnapshot(sn=>{if(!sn.exists){$('main').innerHTML='<div class="empty">No encontré esa partida. Revisa el link.</div>';return}
-   const d=sn.data();onRemote(JSON.parse(d.s),d.v);if(first){first=false;online=true;ready=true;render()}},()=>toast('Se perdió la conexión con la partida.'));
+   const d=sn.data();onRemote(JSON.parse(d.s),d.v);if(first){first=false;online=true;ready=true;if(migrate())save();render()}},()=>toast('Se perdió la conexión con la partida.'));
   ref.collection('fotos').onSnapshot(q=>{q.docChanges().forEach(ch=>{FOTOS[ch.doc.id]=ch.doc.data().img});if((tab==='album'||tab==='buzon')&&!$('ov').classList.contains('on'))render()})}
  catch(e){$('main').innerHTML='<div class="empty">No se pudo conectar. Revisa el internet y recarga.</div>'}}
 if(!S.moods)S.moods={fen:'normal',luxi:'normal'};if(!S.notes)S.notes={fen:'',luxi:''};if(!S.buzon)S.buzon=[];
+if(!GID&&migrate())try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 let tab='mano';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
 function cardHTML(c,tag='div',attrs=''){const R=RAR[c.r];
- return `<${tag} class="c ${c.r}" ${attrs}><span class="gem">${R.g}</span><span class="in"><span class="art">${ICON[c.ic]||ICON.msg}</span><span class="t">${esc(c.t)}</span><span class="meta"><span>${R.n}</span><span>${c.r==='comodin'?'Especial':'★'+R.pts}</span></span></span></${tag}>`}
+ return `<${tag} class="c ${c.r}" ${attrs}><span class="gem">${R.g}</span><span class="in"><span class="art">${ICON[c.ic]||ICON.msg}</span><span class="t">${esc(c.t)}</span><span class="meta">${c.r==='comodin'?'<span>Comodín</span><span>Especial</span>':`<span title="Puntos para quien lo cobra">★${R.pts}</span><span class="rw" title="Monedas para quien lo cumple">+${R.coins}<i class="mo"></i></span>`}</span></span></${tag}>`}
 const tz=(z)=>new Intl.DateTimeFormat('es',{timeZone:z,hour:'2-digit',minute:'2-digit'}).format(new Date());
 const dt=(ms)=>new Date(ms).toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'});
 /* ---------- chibis ---------- */
@@ -306,7 +345,7 @@ function render(){renderTop();renderTabs();const m=$('main');const o=OTHER[S.me]
   m.innerHTML=`<h2>Mis cartas</h2><p class="sub">Toca un vale para cobrárselo a ${NAME[o]}, o un comodín para usarlo.</p>`+(h.length?`<div class="grid">${h.map(c=>cardHTML(c,'button',`type="button" data-c="${c.id}"`)).join('')}</div>`:`<div class="empty">No tienes cartas. Ve a la tienda y abre un sobre.</div>`)}
  if(tab==='tienda'){const today=new Date().toDateString();const got=me().daily===today;
   m.innerHTML=`<h2>Tienda</h2><p class="sub">Quedan <b>${S.deck.length}</b> cartas en el mazo. Ganas monedas cumpliendo los vales que te cobran.</p>
-  <div class="packs">${PACKS.map(p=>`<div class="pk">${packSVG(p.k,'bag')}<div><h3>${p.n}</h3><p>${p.desc}</p><button type="button" class="btn" data-buy="${p.k}" ${me().coins<p.p||S.deck.length<3?'disabled':''}>${coinI()}${p.p}</button></div></div>`).join('')}
+  <div class="packs">${PACKS.map(p=>`<div class="pk">${packSVG(p.k,'bag')}<div><h3>${p.n}</h3><p>${p.desc}</p><button type="button" class="btn" data-buy="${p.k}" ${me().coins<p.p||S.deck.length<p.c?'disabled':''}>${coinI()}${p.p}</button></div></div>`).join('')}
   <div class="pk"><svg class="bag" viewBox="0 0 80 80"><circle cx="40" cy="40" r="30" fill="#e8b230"/><circle cx="40" cy="40" r="22" fill="#ffd24d" stroke="#c58f12" stroke-width="3"/><text x="40" y="49" text-anchor="middle" font-size="24" font-weight="800" fill="#7a5608" font-family="Baloo 2">+10</text></svg><div><h3>Regalo del día</h3><p>10 monedas gratis, una vez al día.</p><button type="button" class="btn alt" data-daily ${got?'disabled':''}>${got?'Ya lo cobraste hoy':'Reclamar'}</button></div></div></div>`}
  if(tab==='cobros'){const mine=pending(S.me),sent=S.reqs.filter(r=>r.from===S.me&&r.st==='pend');const hasShield=me().hand.some(c=>c.k==='escudo');
   m.innerHTML=`<h2>Cobros</h2><p class="sub">Hora de Fen (Costa Rica): <b>${tz('America/Costa_Rica')}</b> · Hora de Luxi (España): <b>${tz('Europe/Madrid')}</b></p>
@@ -324,7 +363,7 @@ function render(){renderTop();renderTabs();const m=$('main');const o=OTHER[S.me]
   <div class="rules"><b>Jugar en línea</b>${online?`<p style="margin:6px 0">Estás en línea como <b>${NAME[ME]}</b>. Manda este link a Luxi (solo la primera vez):</p><input type="text" readonly id="lnk" value="${esc(shareLink())}"><div class="row" style="margin-top:8px"><button type="button" class="btn" data-copy>Copiar link para Luxi</button></div>`:`<p style="margin:6px 0">Crea una partida compartida: todo lo que hagan se actualiza en los dos celulares.</p><div class="row"><button type="button" class="btn" data-online>Crear partida en línea</button></div>`}</div>`}
  m.insertAdjacentHTML('beforeend',online?`<p class="note">Partida en línea · jugando como ${NAME[ME]}.</p>`:`<p class="note">Este juego se guarda solo en este navegador. Para jugar con Luxi desde su celular, ve a Marcador → Crear partida en línea.</p>`)}
 const coinI=()=>'<svg class="coin" viewBox="0 0 24 24" style="width:20px;height:20px"><circle cx="12" cy="12" r="11" fill="#e8b230"/><circle cx="12" cy="12" r="8" fill="#ffd24d"/></svg>';
-function packSVG(k,cls){const g=k==='dorado';return `<svg class="${cls}" viewBox="0 0 100 140"><defs><linearGradient id="pg${k}${cls}" x1="0" x2="1"><stop offset="0" stop-color="${g?'#ffe07a':'#ff7fa2'}"/><stop offset=".5" stop-color="${g?'#e8a317':'#ff5f8a'}"/><stop offset="1" stop-color="${g?'#ffd24d':'#ff7fa2'}"/></linearGradient></defs><path d="M10 8h80l-4 8 4 8v100l-4 8 4 8H10l4-8-4-8V24l4-8z" fill="url(#pg${k}${cls})" stroke="#1d2340" stroke-width="3"/><path d="M10 24h80M10 124h80" stroke="#1d2340" stroke-width="2" stroke-dasharray="4 4"/><circle cx="50" cy="74" r="22" fill="#fff"/><text x="50" y="82" text-anchor="middle" font-size="22" font-weight="800" fill="#1d2340" font-family="Baloo 2">${g?'★':'✦'}</text><text x="50" y="112" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Baloo 2">VALES</text></svg>`}
+function packSVG(k,cls){const P=PACKS.find(p=>p.k===k)||PACKS[1];return `<span class="sob t-${k} ${cls}"><span class="cr top"></span><span class="face"><span class="holo"></span>${k==='estelar'?'<span class="stars"></span>':''}<span class="duo"><img src="chibis/fen-feliz.png" alt=""><img src="chibis/luxi-feliz.png" alt=""></span><span class="ttl">Vales</span><span class="tier">${P.n.replace('Sobre ','')}</span></span><span class="cr bot"></span></span>`}
 /* ---------- ventanas ---------- */
 function ov(html){const o=$('ov');o.innerHTML=html;o.classList.add('on');const f=o.querySelector('button,input,textarea');if(f)f.focus()}
 function close(){$('ov').classList.remove('on');$('ov').innerHTML='';render()}
@@ -336,18 +375,27 @@ function showCard(id){const c=me().hand.find(x=>x.id===id);if(!c)return;const o=
  else if(c.k==='doble')act=`<button type="button" class="btn" data-use="${c.id}" ${me().doble?'disabled':''}>${me().doble?'Ya está activo':'Activar'}</button>`;
  else if(c.k==='libre')act=`<label class="field"><span>Tu vale inventado</span><input type="text" id="libre" maxlength="70" placeholder="Ej.: Mandarme una foto de tu mascota"></label><button type="button" class="btn" data-use="${c.id}">Crear y cobrar</button>`;
  else act=`<p class="sub" style="margin:0">Se usa desde la pestaña Cobros cuando te cobren algo.</p>`;
- ov(`<div class="box" role="dialog" aria-modal="true" aria-label="Carta"><button type="button" class="x" data-close aria-label="Cerrar">×</button><div class="big-card">${cardHTML(c)}</div>${c.desc?`<p style="margin:0 0 12px">${esc(c.desc)}</p>`:''}<div class="row" style="justify-content:center">${act}</div></div>`)}
-function buy(k){const P=PACKS.find(p=>p.k===k);if(me().coins<P.p||S.deck.length<3)return;me().coins-=P.p;
- let cards=[S.deck.pop(),S.deck.pop(),S.deck.pop()];
- if(k==='dorado'&&!cards.some(c=>c.r==='rara'||c.r==='legendaria')){const i=S.deck.findIndex(c=>c.r==='rara'||c.r==='legendaria');if(i>=0){S.deck.push(cards[2]);cards[2]=S.deck.splice(i,1)[0]}}
- me().hand.push(...cards);save();mood(S.me,'emocion',6000,'¡Sobre nuevo!');
- ov(`<div class="open"><p class="msg">Toca el sobre para abrirlo</p><button type="button" class="bigpack" id="bp" aria-label="Abrir sobre">${packSVG(k,'bp')}</button><div class="hand" id="hd"></div><button type="button" class="btn" id="done" style="display:none">Guardar en mi mano</button></div>`);
- $('bp').addEventListener('click',()=>{$('bp').classList.add('tear');setTimeout(()=>{$('bp').style.display='none';document.querySelector('.open .msg').textContent='Toca cada carta para voltearla';
-  $('hd').innerHTML=cards.map((c,i)=>`<button type="button" class="flip ${c.r}-glow" style="animation-delay:${i*.15}s" aria-label="Voltear carta"><span class="fl"><span class="back"><span>Vales</span></span><span class="front">${cardHTML(c)}</span></span></button>`).join('');
-  let n=0;$('hd').querySelectorAll('.flip').forEach((b,i)=>b.addEventListener('click',()=>{if(b.classList.contains('up'))return;b.classList.add('up');n++;const c=cards[i];
-   if(c.r==='legendaria'){mood(S.me,'emocion',6000,'¡¡LEGENDARIA!!');mood(OTHER[S.me],'enojo',4000,'No puede ser…')}else if(c.r==='rara')talk(S.me,'¡Una rara!');
-   if(n===3)$('done').style.display=''}))},550)});
+ ov(`<div class="box" role="dialog" aria-modal="true" aria-label="Carta"><button type="button" class="x" data-close aria-label="Cerrar">×</button><div class="big-card">${cardHTML(c)}</div>${c.r!=='comodin'?`<p class="rwd"><b>${RAR[c.r].n}.</b> Si ${NAME[o]} lo cumple: tú ganas <b>★${RAR[c.r].pts}</b> y ${NAME[o]} gana <b>${RAR[c.r].coins} monedas</b>.</p>`:''}${c.desc?`<p style="margin:0 0 12px">${esc(c.desc)}</p>`:''}<div class="row" style="justify-content:center">${act}</div></div>`)}
+function buy(k){const P=PACKS.find(p=>p.k===k);if(!P||me().coins<P.p||S.deck.length<P.c)return;me().coins-=P.p;
+ const cards=[];for(let i=0;i<P.c;i++)cards.push(S.deck.pop());
+ const ok=c=>P.g==='legendaria'?c.r==='legendaria':c.r==='rara'||c.r==='legendaria';
+ if(P.g&&!cards.some(ok)){let i=S.deck.findIndex(ok);if(i<0&&P.g==='legendaria')i=S.deck.findIndex(c=>c.r==='rara');if(i>=0){S.deck.unshift(cards[P.c-1]);cards[P.c-1]=S.deck.splice(i+1,1)[0]}}
+ for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]]}
+ me().hand.push(...cards);save();renderTop();mood(S.me,'emocion',6000,'¡Sobre nuevo!');
+ const best=cards.some(c=>c.r==='legendaria')?'legendaria':cards.some(c=>c.r==='rara')?'rara':'comun';
+ ov(`<div class="open"><p class="msg">Desliza por arriba del sobre o tócalo para abrirlo</p><div class="stagep"><span class="burst b-${best}"></span><button type="button" class="bigpack" id="bp" aria-label="Abrir sobre">${packSVG(k,'big')}<span class="cut"></span></button><span class="spk" id="spk"></span></div><div class="hand" id="hd"></div><button type="button" class="btn" id="done" style="display:none">Guardar en mi mano</button></div>`);
+ const bp=$('bp');let opened=false,sx=null;
+ const openIt=()=>{if(opened)return;opened=true;bp.classList.add('torn');setTimeout(()=>{bp.closest('.stagep').classList.add('boom');sparks($('spk'),best);if(best==='legendaria')mood(S.me,'emocion',6000,'¡Brilla!')},380);
+  setTimeout(()=>{bp.closest('.stagep').classList.add('gone');document.querySelector('.open .msg').textContent=cards.length>1?'Toca cada carta para voltearla':'Toca la carta para voltearla';
+   $('hd').innerHTML=cards.map((c,i)=>`<button type="button" class="flip ${c.r}-glow" style="animation-delay:${i*.18}s" aria-label="Voltear carta"><span class="fl"><span class="back"><span>Vales</span></span><span class="front">${cardHTML(c)}</span></span></button>`).join('');
+   let n=0;$('hd').querySelectorAll('.flip').forEach((b,i)=>b.addEventListener('click',()=>{if(b.classList.contains('up'))return;b.classList.add('up');n++;const c=cards[i];
+    if(c.r==='legendaria'){sparks(b,'legendaria');mood(S.me,'emocion',6000,'¡¡LEGENDARIA!!');mood(OTHER[S.me],'enojo',4000,'No puede ser…')}else if(c.r==='rara'){sparks(b,'rara');talk(S.me,'¡Una rara!')}
+    if(n===cards.length)$('done').style.display=''}))},1500)};
+ bp.addEventListener('click',openIt);
+ bp.addEventListener('pointerdown',e=>{sx=e.clientX});bp.addEventListener('pointermove',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>50){sx=null;openIt()}});bp.addEventListener('pointerup',()=>{sx=null});
  $('done').addEventListener('click',close)}
+function sparks(el,r){if(reduce||!el)return;const col=r==='legendaria'?['#ffd24d','#fff4b0','#ff9f1c']:r==='rara'?['#8cc0ff','#ffffff','#5aa0ff']:['#ff8fb0','#ffffff','#ffd24d'];
+ for(let i=0;i<(r==='legendaria'?26:16);i++){const sp=document.createElement('i');const a=Math.random()*Math.PI*2,d=70+Math.random()*110;sp.className='sp';sp.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;background:${col[i%3]};animation-delay:${Math.random()*.15}s`;el.appendChild(sp);setTimeout(()=>sp.remove(),1300)}}
 function ask(id){const h=me().hand,i=h.findIndex(c=>c.id===id);if(i<0)return;const c=h.splice(i,1)[0];const o=OTHER[S.me];
  S.reqs.push({id:Date.now(),card:c,from:S.me,to:o,at:Date.now(),st:'pend'});save();close();
  mood(o,c.r==='legendaria'?'triste':'hambre',5000,c.r==='legendaria'?'Ay no…':'¿Otra vez?');talk(S.me,'¡Te toca!');toast(`Le cobraste «${c.t}» a ${NAME[o]}.`)}
