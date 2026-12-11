@@ -417,6 +417,7 @@ select,input[type=number]{width:100%;font:16px "Baloo 2",sans-serif;padding:10px
 .top{padding:10px 20px}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+.bzs{margin:18px 0 26px}.bzh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}.bzh h3{margin:0}.bzh small{color:var(--soft);font-weight:600}
 #boot{display:none}body.cargando #boot{display:flex;position:fixed;inset:0;z-index:999;background:var(--bg,#fbf6ee);flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--soft);font-weight:600}
 #boot img{height:110px;animation:bob 1.1s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-8px)}}
 </style></head><body>
@@ -602,7 +603,11 @@ function render(){const ci=$('cin'),cv=ci?ci.value:'',cf=ci&&document.activeElem
  if(tab==='album'){renderAlbum(m);return}
  if(tab==='juegos'){renderArcade(m);return}
  if(tab==='buzon'){try{localStorage.setItem('vales-bz-'+S.me,Date.now())}catch(e){}
-  m.innerHTML=`<h2>Buzón</h2><p class="sub">Dibujos y canciones para ${NAME[o]}. No dan puntos: son porque sí.</p><div class="row"><button type="button" class="btn" data-draw>Hacer un dibujo</button><button type="button" class="btn alt" data-song>Dedicar una canción</button></div>`+(S.buzon.length?`<div class="bz">${S.buzon.slice().reverse().map(bzItem).join('')}</div>`:`<div class="empty">Todavía está vacío. Manda el primer dibujo o la primera canción.</div>`);return}
+  const B=S.buzon.slice().reverse(),dib=B.filter(b=>b.type!=='cancion'),can=B.filter(b=>b.type==='cancion');
+  const sec=(t,ic,btn,L,vac)=>`<section class="bzs"><div class="bzh"><h3>${ic} ${t} <small>${L.length||''}</small></h3>${btn}</div>${L.length?`<div class="bz">${L.map(bzItem).join('')}</div>`:`<div class="empty">${vac}</div>`}</section>`;
+  m.innerHTML=`<h2>Buzón</h2><p class="sub">Dibujos y canciones para ${NAME[o]}. No dan puntos: son porque sí.</p>`
+   +sec('Dibujos','🎨','<button type="button" class="btn" data-draw>Hacer un dibujo</button>',dib,'Todavía no hay dibujos. Manda el primero.')
+   +sec('Canciones','🎵','<button type="button" class="btn alt" data-song>Dedicar una canción</button>',can,'Todavía no hay canciones. Dedica la primera.');return}
  if(tab==='marcador'){const F=S.players.fen,L=S.players.luxi,tot=Math.max(1,F.pts+L.pts);const over=sOver(),n=S.season.n,day=Math.min(S.season.dias,Math.floor((Date.now()-S.season.ini)/864e5)+1);
   const win=F.pts===L.pts?'¡Empate!':(F.pts>L.pts?'¡Ganó Fen!':'¡Ganó Luxi!');if(over&&!renderAlbum._w){renderAlbum._w=1;sfx('win')}
   m.innerHTML=`<h2>Marcador</h2>${over?`<div class="season end"><div class="trophy">🏆</div><b>Fin de la temporada ${n}</b><span class="wn">${win}</span><small>${F.pts} a ${L.pts} · ${S.album.filter(a=>(a.tp||1)===n).length} vales cumplidos${deckDone()?' · se acabó el mazo':''}</small><button type="button" class="btn" data-season>Empezar temporada ${n+1}</button><small>Las fotos, títulos, dibujos y canciones se quedan. Se reinician cartas, monedas y puntos.</small></div>`
