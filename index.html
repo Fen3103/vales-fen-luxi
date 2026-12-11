@@ -363,7 +363,7 @@ const NOTE=c=>`<svg width="22" height="26" viewBox="0 0 40 44"><path d="M14 4v26
 const PUFF=`<svg width="40" height="30" viewBox="0 0 44 34"><path d="M10 30a9 9 0 0 1 0-18a12 12 0 0 1 23-2a10 10 0 0 1 1 20z" fill="#fff" stroke="#3a2622" stroke-width="2"/></svg>`;
 const CLOUD=`<svg width="110" height="54" viewBox="0 0 130 64"><path d="M24 60a20 20 0 0 1 0-40a30 30 0 0 1 56-6a24 24 0 0 1 26 46z" fill="#8f9bb8" stroke="#5d6886" stroke-width="2"/></svg>`;
 const ZZ=`<span style="font:700 22px 'Baloo 2';color:#fff;-webkit-text-stroke:2px #5a6aa8">z</span>`;
-function mood(p,k,ms=0,say=''){const P=PET[p];if(P.mood!==k){P.mood=k;P.t0=performance.now()/1000;P.img.src=`chibis/${p}-${k}.png`;P.pop=1;
+function mood(p,k,ms=0,say=''){if(ms){if(say)talk(p,say);return}const P=PET[p];if(P.mood!==k){P.mood=k;P.t0=performance.now()/1000;P.img.src=`chibis/${p}-${k}.png`;P.pop=1;
   P.fx.innerHTML='';P.parts=[];const add=(h,f)=>{const d=document.createElement('div');d.innerHTML=h;P.fx.appendChild(d);P.parts.push([d,f])};
   if(k==='feliz')[0,1].forEach(i=>add(NOTE(i?'#5b6bd6':'#ff5f8a'),t=>{const p=(t*.5+i/2)%1;return[i?225:50,170+p*90,1-p,1]}));
   if(k==='emocion')[0,1,2,3,4].forEach(i=>add(STAR('#ffd23f'),t=>{const a=i/5*Math.PI*2+t*1.4;return[150+Math.cos(a)*120-12,130+Math.sin(a)*50,.5+.5*Math.abs(Math.sin(t*4+i)),.6+.5*Math.abs(Math.sin(t*4+i))]}));
@@ -380,8 +380,6 @@ for(const p of ['fen','luxi']){const b=PET[p].body;const poke=()=>{PET[p].poke=p
 function petFrame(){const nowMs=performance.now(),now=nowMs/1000;
  for(const p of ['fen','luxi']){const P=PET[p];
   if(P.until&&nowMs>P.until){P.until=0;mood(p,S.moods[p])}
-  if(!P.until&&S.moods[p]==='normal'&&P.mood==='normal'&&nowMs-lastAct>40000)mood(p,'aburrido');
-  if(P.mood==='aburrido'&&S.moods[p]!=='aburrido'&&!P.until&&nowMs-lastAct<1000)mood(p,S.moods[p]);
   const t=now-P.t0;let x=0,y=0,r=0,sx=1,sy=1;
   if(!reduce){const br=Math.sin(now*2.6+(p==='fen'?0:1))*.012;sy+=br;sx-=br;const k=P.mood;
    if(k==='normal'){r=Math.sin(t*1.2)*1.5}
