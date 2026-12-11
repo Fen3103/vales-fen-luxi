@@ -907,9 +907,113 @@ function award(base,why){const a=arcToday(),g=Math.max(0,Math.min(base,CAP-a.e))
 function renderArcade(m){const a=arcToday();
  m.innerHTML=`<h2>Juegos</h2>${duelSec()}<p class="sub">Gánale al NPC y lo que ganes va a la alcancía de los dos.</p>
  <div class="bank"><span class="pig">🐷</span><div><small>Alcancía de los dos</small><b>${S.bank||0} monedas</b></div><div class="bcap"><small>Hoy aportaste</small><b>${a.e}/${CAP}</b></div></div>
- <div class="games">${[['ttt','Tres en raya','Súper pro juega perfecto: con empatar ya ganas algo.','⭕'],['c4','Conecta 4','Junta 4 en línea antes que el NPC.','🔴'],['mines','Buscaminas','Descubre todo sin pisar una mina.','💣'],['sudoku','Sudoku','Llena el tablero. Con 3 errores pierdes.','🔢']].map(([k,n,d,i])=>`<div class="game"><div class="gi">${i}</div><div><h3>${n}</h3><p>${d}</p><div class="lv">${LV.map(([l,ln,r])=>`<button type="button" class="tl" data-game="${k}" data-lv="${l}">${ln} <small>+${r}</small></button>`).join('')}</div></div></div>`).join('')}</div>`}
+ <div class="games">${[['ttt','Tres en raya','Súper pro juega perfecto: con empatar ya ganas algo.','⭕'],['c4','Conecta 4','Junta 4 en línea antes que el NPC.','🔴'],['mines','Buscaminas','Descubre todo sin pisar una mina.','💣'],['sudoku','Sudoku','Llena el tablero. Con 3 errores pierdes.','🔢'],['nult','¡Última!','Bota todas tus cartas antes que el NPC.','🌈'],['nbj','21','Acércate a 21 sin pasarte y gánale al crupier.','🃏'],['npok','Póker','5 cartas y un cambio. Gana la mejor mano.','♠️'],['nhilo','Mayor o menor','Adivina seguidas si la carta sube o baja.','↕️'],['ndad','Dados','3 rondas de dados. Saca más puntos que el NPC.','🎲'],['nahor','Ahorcado','Adivina la palabra que eligió el NPC.','🪢']].map(([k,n,d,i])=>`<div class="game"><div class="gi">${i}</div><div><h3>${n}</h3><p>${d}</p><div class="lv">${LV.map(([l,ln,r])=>`<button type="button" class="tl" data-game="${k}" data-lv="${l}">${ln} <small>+${r}</small></button>`).join('')}</div></div></div>`).join('')}</div>`}
 function lvInfo(l){return LV.find(x=>x[0]===l)}
 function gameBox(title,l,inner){ov(`<div class="box wide game-ov" role="dialog" aria-modal="true" aria-label="${esc(title)}"><button type="button" class="x" data-close aria-label="Cerrar">×</button><h3>${title} <span class="lvtag">${lvInfo(l)[1]}</span></h3>${inner}</div>`)}
+/* ---------- juegos de duelo contra el NPC ---------- */
+function npcEnd(won,l,name,tie){const R=lvInfo(l)[2];
+ if(won){$('gs').textContent='¡Ganaste!';sfx('win');mood(S.me,'emocion',3000,'¡Gané!');award(R,name)}
+ else if(tie){$('gs').textContent='Empate.';sfx('blip')}else{$('gs').textContent='Ganó el NPC.';sfx('shield')}}
+const againBtn='<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn alt" id="again">Otra vez</button></div>';
+function npcBox(name,l,fn,intro){gameBox(name,l,`<p class="sub" id="gs" style="margin:0 0 10px">${intro}</p><div class="tbl npcg" id="gb"></div>${againBtn}`);$('again').addEventListener('click',()=>fn(l))}
+/* 21 */
+function nbj(l){const dk=pdeck(),me=[dk.pop(),dk.pop()],np=[dk.pop(),dk.pop()];let over=false;
+ npcBox('21',l,nbj,{facil:'El NPC se planta con 15.',normal:'El NPC se planta con 17.',pro:'El NPC juega después de ti y sabe tu total.',super:'El NPC sabe tu total y gana los empates.'}[l]);
+ const draw=()=>{const v=bjv(me),nv=bjv(np);$('gb').innerHTML=`<div class="dhand opp"><small>NPC${over?` · <b>${nv}</b>${nv>21?' (se pasó)':''}`:''}</small><div class="cards">${np.map((c,i)=>pc(over||i===0?c:'')).join('')}</div></div>
+  <div class="dhand"><small>Tú · <b>${v}</b>${v>21?' · ¡te pasaste!':v===21?' · ¡21!':''}</small><div class="cards">${me.map(c=>pc(c)).join('')}</div></div>
+  ${over?'':`<div class="row">${v<21?'<button type="button" class="btn" data-a="hit">Pedir carta</button>':''}<button type="button" class="btn alt" data-a="st">Plantarme</button></div>`}`};
+ const stand=()=>{over=true;const v=bjv(me);if(v<=21){const sm=l==='pro'||l==='super';while(true){const n=bjv(np);if(n>=21)break;if(sm){if(n>v||(n===v&&(l==='super'||n>=17)))break}else if(n>=(l==='facil'?15:17))break;np.push(dk.pop())}}
+  const n=bjv(np);draw();if(v>21)npcEnd(false,l);else if(n>21||v>n)npcEnd(true,l,'21');else if(v===n&&l!=='super')npcEnd(false,l,'',true);else npcEnd(false,l)};
+ $('gb').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||over)return;if(b.dataset.a==='hit'){me.push(dk.pop());sfx('flip');if(bjv(me)>=21)stand();else draw()}else stand()});draw()}
+/* Mayor o menor */
+function nhilo(l){const dk=pdeck(),T={facil:3,normal:5,pro:7,super:10}[l];let cur=dk.pop(),n=0,over=false,last='';
+ npcBox('Mayor o menor',l,nhilo,`Acierta ${T} seguidas. Si sale igual, no cuenta pero sigues. El As es la más alta.`);
+ const draw=()=>{$('gb').innerHTML=`<div class="mm">${pc(cur,'big')}${over?'':pc('','big')}</div><p class="msg">${last||'¿La siguiente será mayor o menor?'}</p><p class="msg"><b>${n} / ${T}</b> aciertos seguidos</p>
+  ${over?'':`<div class="row"><button type="button" class="btn" data-a="hi">▲ Mayor</button><button type="button" class="btn" data-a="lo">▼ Menor</button></div>`}`};
+ $('gb').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||over)return;const nx=dk.pop(),g=b.dataset.a,a=rv(cur),z=rv(nx);
+  if(a===z){last=`${cname(cur)} → ${cname(nx)}: igual, no cuenta.`;sfx('blip')}else if(g==='hi'?z>a:z<a){n++;last=`${cname(cur)} → ${cname(nx)} ✅`;sfx('coin')}else{last=`${cname(cur)} → ${cname(nx)} ❌`;over=true}
+  cur=nx;if(n>=T)over=true;draw();if(over)npcEnd(n>=T,l,'Mayor o menor')});draw()}
+/* Dados */
+function ndad(l){let my=[],np=[],dice=[0,0,0,0,0],hold=[0,0,0,0,0],rolls=0,over=false,nlast=null;
+ npcBox('Dados',l,ndad,'3 rondas de 5 dados con hasta 3 tiros. Gana quien sume más.'+(l==='super'?' El NPC tira 4 veces.':''));
+ const npcTurn=()=>{const tr=l==='facil'?2:l==='super'?4:3;let d=[0,0,0,0,0].map(()=>1+Math.floor(Math.random()*6));
+  for(let r=1;r<tr;r++){const c=[0,0,0,0,0,0,0];d.forEach(x=>c[x]++);let keep;
+   const u=[...new Set(d)].sort();const st=(l==='pro'||l==='super')&&u.length>=4&&(u.join('').includes('2345')||u.join('').includes('1234')||u.join('').includes('3456'));
+   if(dScore(d)[0]>=30)break;
+   if(st){const seq=['1234','2345','3456'].find(s=>u.join('').includes(s));const used=new Set();keep=d.map(x=>seq.includes(String(x))&&!used.has(x)?(used.add(x),1):0)}
+   else{let best=6,bc=0;for(let v=6;v>=1;v--)if(c[v]>bc){bc=c[v];best=v}keep=d.map(x=>x===best?1:0)}
+   d=d.map((x,i)=>keep[i]?x:1+Math.floor(Math.random()*6))}
+  np.push([...dScore(d),d]);nlast=d};
+ const tot=a=>a.reduce((s,x)=>s+x[0],0);
+ const draw=()=>{const row=(n,a)=>`<tr><th>${n}</th>${[0,1,2].map(i=>`<td>${a[i]?`${a[i][0]}<small>${a[i][1]}</small>`:'·'}</td>`).join('')}<td><b>${tot(a)}</b></td></tr>`;
+  $('gb').innerHTML=`<table class="dsc"><tr><th></th><th>R1</th><th>R2</th><th>R3</th><th>Total</th></tr>${row('Tú',my)}${row('NPC',np)}</table>
+  ${nlast?`<p class="msg">El NPC sacó: ${nlast.join(' · ')} → <b>${dScore(nlast).join(' ')}</b></p>`:''}
+  ${over?'':`<p class="msg">${rolls?`Tiro ${rolls} de 3${rolls<3?' · toca los dados que quieras guardar':''} · ahora: <b>${dScore(dice).join(' ')}</b>`:'Tira los dados.'}</p>
+  <div class="dice">${dice.map((n,i)=>die(n,hold[i],i,rolls>0&&rolls<3).replace('data-da="hold"','data-a="hold"')).join('')}</div>
+  <div class="row"><button type="button" class="btn" data-a="roll" ${rolls>=3?'disabled':''}>Tirar</button>${rolls?`<button type="button" class="btn alt" data-a="keep">Anotar ${dScore(dice)[0]}</button>`:''}</div>`}`};
+ $('gb').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||over)return;const a=b.dataset.a;
+  if(a==='hold'){hold[+b.dataset.i]^=1;sfx('blip')}
+  if(a==='roll'&&rolls<3){dice=dice.map((n,i)=>rolls&&hold[i]?n:1+Math.floor(Math.random()*6));rolls++;sfx('boom')}
+  if(a==='keep'&&rolls){my.push([...dScore(dice),dice]);dice=[0,0,0,0,0];hold=[0,0,0,0,0];rolls=0;sfx('coin');npcTurn();
+   if(my.length>=3){over=true;draw();const x=tot(my),y=tot(np);npcEnd(x>y,l,'Dados',x===y);return}}
+  draw()});draw()}
+/* Ahorcado */
+function nahor(l){const cats=['Cosa o animal','Pokémon','Videojuego','Héroe o villano de cómic'],cat=cats[Math.floor(Math.random()*cats.length)],L=PW[cat],w=L[Math.floor(Math.random()*L.length)];
+ const MX={facil:8,normal:6,pro:5,super:4}[l];let gs=[],e=0,over=false;
+ npcBox('Ahorcado',l,nahor,`El NPC eligió una palabra. ${l==='super'?'Sin pista.':`Pista: <b>${cat}</b>.`} Tienes ${MX} fallos.`);
+ const draw=()=>{$('gb').innerHTML=`<div class="ahs"><div class="ah"><small>${e}/${MX} fallos</small>${hang(Math.ceil(e*6/MX))}<div class="word">${over?wshow(w,ABC.concat(['á','é','í','ó','ú'])):wshow(w,gs)}</div></div></div>
+  ${over?'':`<div class="kb">${ABC.map(c=>`<button type="button" data-k="${c}" ${gs.includes(c)?'disabled':''} class="${gs.includes(c)?([...w].some(x=>lnorm(x)===c)?'ok':'no'):''}">${c.toUpperCase()}</button>`).join('')}</div>`}`};
+ $('gb').addEventListener('click',ev=>{const b=ev.target.closest('[data-k]');if(!b||over)return;const c=b.dataset.k;if(gs.includes(c))return;gs.push(c);
+  if([...w].some(x=>lnorm(x)===c))sfx('coin');else{e++;sfx('pop')}const win=wdone(w,gs);if(win||e>=MX){over=true;draw();npcEnd(win,l,'Ahorcado');if(!win)$('gs').textContent=`Ganó el NPC. Era «${w}».`}else draw()});draw()}
+/* Póker */
+function npok(l){const dk=pdeck(),me=dk.splice(-5),np=dk.splice(-5);let sel=[],over=false,info='';
+ npcBox('Póker',l,npok,'Toca las cartas que quieras cambiar (una vez). Gana la mejor mano.'+(l==='super'?' El NPC cambia dos veces.':''));
+ const npcChange=()=>{const pass=l==='super'?2:1;let ch=0;for(let k=0;k<pass;k++){const ev=pkEval(np);if(ev[0]>=4)break;let keep;
+   if(l==='facil'){keep=np.map(()=>Math.random()<.5)}
+   else{const cnt={};np.forEach(c=>cnt[rv(c)]=(cnt[rv(c)]||0)+1);keep=np.map(c=>cnt[rv(c)]>=2);
+    if(l!=='normal'&&!keep.some(x=>x)){const su={};np.forEach(c=>su[csu(c)]=(su[csu(c)]||0)+1);const fs=Object.keys(su).find(s=>su[s]===4);if(fs)keep=np.map(c=>csu(c)===fs)}
+    if(!keep.some(x=>x)){const hi=Math.max(...np.map(rv));keep=np.map(c=>rv(c)===hi)}}
+   np.forEach((c,i)=>{if(!keep[i]){np[i]=dk.pop();ch++}})}return ch};
+ const draw=()=>{$('gb').innerHTML=`<div class="dhand opp"><small>NPC${over?` · <b>${PKN[pkEval(np)[0]]}</b>${info}`:''}</small><div class="cards">${np.map(c=>pc(over?c:'')).join('')}</div></div>
+  <div class="dhand"><small>Tú · <b>${PKN[pkEval(me)[0]]}</b></small><div class="cards">${me.map((c,i)=>over?pc(c):`<button type="button" class="pcb ${sel.includes(i)?'sel':''}" data-i="${i}" aria-pressed="${sel.includes(i)}">${pc(c)}</button>`).join('')}</div></div>
+  ${over?'':`<div class="row"><button type="button" class="btn" data-a="chg">${sel.length?`Cambiar ${sel.length} carta${sel.length>1?'s':''}`:'Me quedo así'}</button></div>`}`};
+ $('gb').addEventListener('click',e=>{const b=e.target.closest('[data-i],[data-a]');if(!b||over)return;
+  if(b.dataset.i!=null){const i=+b.dataset.i;sel.includes(i)?sel.splice(sel.indexOf(i),1):sel.push(i);sfx('blip');draw();return}
+  sel.forEach(i=>{me[i]=dk.pop()});if(sel.length)sfx('flip');sel=[];const ch=npcChange();info=` · cambió ${ch}`;over=true;draw();const k=kcmp(pkEval(me),pkEval(np));npcEnd(k>0,l,'Póker',k===0)});draw()}
+/* ¡Última! */
+function nult(l){const deck=udeck();let i=deck.findIndex(c=>/^[rygb]\d$/.test(c));const pile=[deck.splice(i,1)[0]];const d={deck,pile,col:pile[0][0],h:{me:deck.splice(-(l==='super'?8:7)),npc:deck.splice(-7)}};
+ let turn='me',drew=false,wild=-1,shout=false,over=false,msg='';
+ npcBox('¡Última!',l,nult,'Bota todas tus cartas. Antes de quedarte con una, toca «¡Última!» o robas 2.'+(l==='super'?' Empiezas con 8 cartas.':''));
+ const draw1=(p,n)=>{for(let k=0;k<n;k++){if(!d.deck.length){const t=d.pile.pop();d.deck=shuf(d.pile);d.pile=[t]}if(!d.deck.length)break;d.h[p].push(d.deck.pop())}};
+ const ok=c=>uok(c,d);const top=()=>d.pile[d.pile.length-1];
+ const play=(p,i,col)=>{const h=d.h[p],c=h.splice(i,1)[0],o=p==='me'?'npc':'me',who=p==='me'?'Tú':'El NPC';d.pile.push(c);d.col=col||c[0];sfx('flip');
+  let m=`${who} ${p==='me'?'jugaste':'jugó'} ${uname(c)}${c[0]==='w'?` → ${UCN[d.col]}`:''}.`;
+  if(h.length===1){const sh=p==='me'?shout:(l==='facil'?Math.random()<.6:l==='normal'?Math.random()<.85:true);if(!sh){draw1(p,2);m+=` ¡Sin decir «Última»! +2 cartas.`}else if(p==='npc')m+=' ¡Gritó «Última»!'}
+  if(p==='me')shout=false;
+  if(!h.length){msg=m;over=true;return true}const v=uv(c);
+  if(v==='S'||v==='R'){m+=` ${o==='me'?'Pierdes':'Pierde'} el turno.`;turn=p}else if(v==='+'||(c[0]==='w'&&v==='4')){const n=v==='+'?2:4;draw1(o,n);m+=` ${o==='me'?'Robas':'Roba'} ${n} y ${o==='me'?'pierdes':'pierde'} el turno.`;sfx('boom');turn=p}else turn=o;msg=m;return false};
+ const npcPick=()=>{const h=d.h.npc,P=h.map((c,i)=>[c,i]).filter(([c])=>ok(c));if(!P.length)return null;
+  if(l==='facil')return P[Math.floor(Math.random()*P.length)];
+  const act=c=>['S','R','+'].includes(uv(c))||c==='w4',few=d.h.me.length<=3;
+  const sc=([c])=>{let s=0;if(c[0]==='w')s-=few&&l!=='normal'?-5:10;if(act(c))s+=few&&l!=='normal'?8:1;if(c[0]===d.col)s+=2;s+=h.filter(x=>x[0]===c[0]).length;return s};
+  return P.sort((a,b)=>sc(b)-sc(a))[0]};
+ const bestCol=()=>{const c={r:0,y:0,g:0,b:0};d.h.npc.forEach(x=>{if(c[x[0]]!=null)c[x[0]]++});return l==='facil'?'rygb'[Math.floor(Math.random()*4)]:Object.keys(c).sort((a,b)=>c[b]-c[a])[0]};
+ const npcTurn=()=>{if(over||turn!=='npc')return;let p=npcPick();if(!p){draw1('npc',1);const c=d.h.npc[d.h.npc.length-1];if(ok(c))p=[c,d.h.npc.length-1];else{msg='El NPC robó y pasó.';turn='me';draw();return}}
+  const fin=play('npc',p[1],p[0][0]==='w'?bestCol():'');draw();if(fin){npcEnd(false,l);return}if(turn==='npc')setTimeout(npcTurn,800)};
+ const draw=()=>{const my=d.h.me,t=!over&&turn==='me';
+  $('gb').innerHTML=`<div class="dhand opp"><small>NPC · ${d.h.npc.length} carta${d.h.npc.length===1?'':'s'}</small><div class="cards uo">${d.h.npc.map(c=>ucard(over?c:'')).join('')}</div></div>
+  <div class="mid">${t&&!drew?`<button type="button" class="ubtn" data-a="draw" aria-label="Robar una carta">${ucard('','big')}</button>`:ucard('','big')}${ucard(top(),'big')}<span class="ucol" style="--c:${UC[d.col]}">Color: ${UCN[d.col]}</span></div>
+  ${msg?`<p class="msg">${esc(msg)}</p>`:''}
+  <div class="dhand"><small>Tú · ${my.length} carta${my.length===1?'':'s'}${t?(drew?' · juega la que robaste o pasa':' · juega o roba del mazo'):over?'':' · turno del NPC…'}</small><div class="cards uh">${my.map((c,i)=>t&&ok(c)?ucard(c,wild===i?'sel':'',`data-a="play" data-i="${i}"`):ucard(c,'off')).join('')}</div></div>
+  ${t&&wild>=0?`<div class="row cpick">${'rygb'.split('').map(k=>`<button type="button" class="btn" style="background:${UC[k]}" data-a="col" data-k="${k}">${UCN[k]}</button>`).join('')}</div>`:''}
+  ${t?`<div class="row">${my.length===2&&!shout?'<button type="button" class="btn ulb" data-a="ult">¡Última!</button>':''}${shout?'<span class="msg">Ya gritaste ¡Última!</span>':''}${drew?'<button type="button" class="btn alt" data-a="pass">Pasar</button>':''}</div>`:''}`};
+ const after=fin=>{wild=-1;drew=false;draw();if(fin){npcEnd(true,l,'¡Última!');return}if(turn==='npc')setTimeout(npcTurn,800)};
+ $('gb').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||over||turn!=='me')return;const a=b.dataset.a;
+  if(a==='play'){const i=+b.dataset.i,c=d.h.me[i];if(!c||!ok(c))return;if(c[0]==='w'){wild=wild===i?-1:i;sfx('blip');draw();return}after(play('me',i))}
+  if(a==='col'&&wild>=0)after(play('me',wild,b.dataset.k));
+  if(a==='draw'&&!drew){draw1('me',1);sfx('flip');const c=d.h.me[d.h.me.length-1];if(ok(c)){drew=true;msg='Robaste una carta.';draw()}else{msg='Robaste y pasaste.';turn='npc';after(false)}}
+  if(a==='pass'){msg='Pasaste.';turn='npc';after(false)}
+  if(a==='ult'){shout=true;sfx('hi');talk(S.me,'¡Última!');draw()}});draw()}
 /* Tres en raya */
 function ttt(l){let b=Array(9).fill(''),over=false;const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
  const win=(B)=>{for(const [x,y,z] of L)if(B[x]&&B[x]===B[y]&&B[x]===B[z])return B[x];return B.every(c=>c)?'T':''};
@@ -1432,7 +1536,7 @@ $('nform').addEventListener('submit',e=>{e.preventDefault();S.notes[S.me]=$('not
 $('mute').addEventListener('click',()=>{MUTE=!MUTE;try{localStorage.setItem('vales-mute',MUTE?'1':'0')}catch(e){}renderMute();if(!MUTE){ac();sfx('blip')}});
 $('emo').addEventListener('click',e=>{const b=e.target.closest('[data-mood]');if(!b)return;S.moods[S.me]=b.dataset.mood;sfx('blip');save();PET[S.me].until=0;mood(S.me,b.dataset.mood);renderEmo()});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-c],[data-buy],[data-daily],[data-ask],[data-use],[data-ful],[data-shield],[data-close],[data-reset],[data-online],[data-copy],[data-draw],[data-song],[data-play],[data-fdraw],[data-fuse],[data-alb],[data-apg],[data-adl],[data-season],[data-t2],[data-game],[data-padopt],[data-paccept],[data-preject],[data-pcancel],[data-da],[data-duel],[data-dans],[data-emo]');if(!t)return;const d=t.dataset;
- if(d.c)showCard(+d.c);if(d.buy)buy(d.buy);if(d.ask)ask(+d.ask);if(d.use)use(+d.use);if(d.ful)fulfil(+d.ful);if(d.shield)shield(+d.shield);if('close' in d)close();if('online' in d)createOnline();if('draw' in d)newDrawing();if('fuse' in d)fuse();if(d.alb)albView(+d.alb);if('adl' in d)albDownload();if(d.apg)turn(+d.apg);if('season' in d)newSeason();if(d.t2){tab=d.t2;render()}if(d.padopt)proposePet(d.padopt);if('paccept' in d)acceptPet();if('preject' in d||'pcancel' in d){const r='preject' in d;S.petProp=null;save();render();toast(r?'Propuesta rechazada.':'Propuesta cancelada.')}if(d.game&&!d.c){({ttt,c4,mines,sudoku})[d.game](d.lv)}if(d.da)dact(d.da,d);if(d.emo)sendEmo(d.emo);if(d.duel)proposeDuel(d.duel);if(d.dans)duelAns(d.dans==='1');if('song' in d)newSong();if(d.play)play(+d.play);if('copy' in d){const l=$('lnk');l.select();(navigator.clipboard?navigator.clipboard.writeText(l.value):Promise.reject()).then(()=>toast('Link copiado. Mándaselo por WhatsApp.'),()=>toast('Mantén presionado el link para copiarlo.'))}
+ if(d.c)showCard(+d.c);if(d.buy)buy(d.buy);if(d.ask)ask(+d.ask);if(d.use)use(+d.use);if(d.ful)fulfil(+d.ful);if(d.shield)shield(+d.shield);if('close' in d)close();if('online' in d)createOnline();if('draw' in d)newDrawing();if('fuse' in d)fuse();if(d.alb)albView(+d.alb);if('adl' in d)albDownload();if(d.apg)turn(+d.apg);if('season' in d)newSeason();if(d.t2){tab=d.t2;render()}if(d.padopt)proposePet(d.padopt);if('paccept' in d)acceptPet();if('preject' in d||'pcancel' in d){const r='preject' in d;S.petProp=null;save();render();toast(r?'Propuesta rechazada.':'Propuesta cancelada.')}if(d.game&&!d.c){({ttt,c4,mines,sudoku,nult,nbj,npok,nhilo,ndad,nahor})[d.game](d.lv)}if(d.da)dact(d.da,d);if(d.emo)sendEmo(d.emo);if(d.duel)proposeDuel(d.duel);if(d.dans)duelAns(d.dans==='1');if('song' in d)newSong();if(d.play)play(+d.play);if('copy' in d){const l=$('lnk');l.select();(navigator.clipboard?navigator.clipboard.writeText(l.value):Promise.reject()).then(()=>toast('Link copiado. Mándaselo por WhatsApp.'),()=>toast('Mantén presionado el link para copiarlo.'))}
  if('daily' in d){const today=new Date().toDateString();if(me().daily!==today){me().daily=today;me().coins+=10;sfx('coin');save();render();mood(S.me,'feliz',3000,'+10 monedas')}}
  if('reset' in d){ov(`<div class="box" role="dialog" aria-modal="true"><h3>¿Empezar de nuevo?</h3><p class="sub" style="margin:0 0 12px">Se borran las cartas, monedas, cobros y el álbum.</p><div class="row"><button type="button" class="btn" id="yes">Sí, empezar</button><button type="button" class="btn alt" data-close>Cancelar</button></div></div>`);$('yes').addEventListener('click',()=>{const m=S.me;S=fresh();S.me=m;save();close()})}});
 function fit(){const R=document.documentElement,pc=innerWidth>=900,z=pc?Math.max(.7,Math.min(1,innerHeight/900,innerWidth/1500)):1;R.style.zoom=z===1?'':String(z);R.style.setProperty('--vh',(innerHeight/z)+'px')}
