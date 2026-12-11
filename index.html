@@ -266,6 +266,12 @@ input[type=file]{font-size:15px;width:100%}
 .mines button{aspect-ratio:1;border:0;border-radius:5px;background:#8fa0d8;font:800 15px/1 "Baloo 2",sans-serif;padding:0;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);color:#1d2340}
 .mines button.o{background:var(--card);box-shadow:none;color:var(--ink)}.mines .boom{background:#ff8a8a!important}
 .mines .n1{color:#2b6cde}.mines .n2{color:#2a9d5c}.mines .n3{color:#e23b3b}.mines .n4{color:#7a3ad9}.mines .n5{color:#b8860b}.mines .n6{color:#138a8a}
+.sdk{display:grid;grid-template-columns:repeat(9,1fr);width:min(100%,430px);margin:0 auto;border:3px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--ink);gap:1px}
+.sdk button{aspect-ratio:1;border:0;background:var(--card);color:#3d5adb;font:700 clamp(15px,4.5vw,22px)/1 "Baloo 2",sans-serif;padding:0}
+.sdk .fix{color:var(--ink);font-weight:800}.sdk .rel{background:color-mix(in srgb,var(--card) 82%,#5aa0ff)}.sdk .same{background:color-mix(in srgb,var(--card) 65%,#5aa0ff)}.sdk .sel{background:#ffd6e2;color:#1d2340}.sdk .bad{color:#e23b3b;background:#ffe0e0}
+.sdk .br{border-right:2px solid var(--ink)}.sdk .bb{border-bottom:2px solid var(--ink)}
+.npad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(100%,430px);margin:10px auto 0}
+.npad button{min-height:44px;border:0;border-radius:12px;background:var(--card);color:var(--ink);font:800 20px "Baloo 2",sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.1)}.npad button:disabled{opacity:.3}
 /* combinar */
 .fusebar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--card);border-radius:14px;padding:8px 8px 8px 14px;margin:0 0 14px;font-weight:700;color:var(--soft)}
 .box.wide{width:min(100%,640px)}
@@ -716,7 +722,7 @@ function award(base,why){const a=arcToday(),g=Math.max(0,Math.min(base,CAP-a.e))
 function renderArcade(m){const a=arcToday();
  m.innerHTML=`<h2>Juegos</h2><p class="sub">Gánale al NPC y lo que ganes va a la alcancía de los dos.</p>
  <div class="bank"><span class="pig">🐷</span><div><small>Alcancía de los dos</small><b>${S.bank||0} monedas</b></div><div class="bcap"><small>Hoy aportaste</small><b>${a.e}/${CAP}</b></div></div>
- <div class="games">${[['ttt','Tres en raya','Súper pro juega perfecto: con empatar ya ganas algo.','⭕'],['c4','Conecta 4','Junta 4 en línea antes que el NPC.','🔴'],['mines','Buscaminas','Descubre todo sin pisar una mina.','💣']].map(([k,n,d,i])=>`<div class="game"><div class="gi">${i}</div><div><h3>${n}</h3><p>${d}</p><div class="lv">${LV.map(([l,ln,r])=>`<button type="button" class="tl" data-game="${k}" data-lv="${l}">${ln} <small>+${r}</small></button>`).join('')}</div></div></div>`).join('')}
+ <div class="games">${[['ttt','Tres en raya','Súper pro juega perfecto: con empatar ya ganas algo.','⭕'],['c4','Conecta 4','Junta 4 en línea antes que el NPC.','🔴'],['mines','Buscaminas','Descubre todo sin pisar una mina.','💣'],['sudoku','Sudoku','Llena el tablero. Con 3 errores pierdes.','🔢']].map(([k,n,d,i])=>`<div class="game"><div class="gi">${i}</div><div><h3>${n}</h3><p>${d}</p><div class="lv">${LV.map(([l,ln,r])=>`<button type="button" class="tl" data-game="${k}" data-lv="${l}">${ln} <small>+${r}</small></button>`).join('')}</div></div></div>`).join('')}
  <div class="game soon"><div class="gi">🃏</div><div><h3>Duelos entre ustedes</h3><p>¡Última!, 21, Póker, Mayor o menor y Dados, apostando monedas o cartas. Muy pronto.</p></div></div></div>`}
 function lvInfo(l){return LV.find(x=>x[0]===l)}
 function gameBox(title,l,inner){ov(`<div class="box wide game-ov" role="dialog" aria-modal="true" aria-label="${esc(title)}"><button type="button" class="x" data-close aria-label="Cerrar">×</button><h3>${title} <span class="lvtag">${lvInfo(l)[1]}</span></h3>${inner}</div>`)}
@@ -783,6 +789,26 @@ function mines(l){const CFG={facil:[8,8,8],normal:[9,9,12],pro:[10,12,20],super:
  $('gb').addEventListener('contextmenu',e=>{const t=e.target.closest('[data-i]');if(!t||over)return;e.preventDefault();const c=g[+t.dataset.i];if(!c.o){c.f^=1;draw()}});
  $('fm').addEventListener('click',()=>{flagMode=!flagMode;$('fm').setAttribute('aria-pressed',flagMode)});
  $('again').addEventListener('click',()=>{stop();mines(l)});draw()}
+
+/* Sudoku */
+function sdkGen(clues){const g=Array(81).fill(0);
+ const ok=(B,i,v)=>{const r=(i/9)|0,c=i%9,br=r-r%3,bc=c-c%3;for(let k=0;k<9;k++){if(B[r*9+k]===v||B[k*9+c]===v)return false}for(let y=0;y<3;y++)for(let x=0;x<3;x++)if(B[(br+y)*9+bc+x]===v)return false;return true};
+ const fill=B=>{const i=B.indexOf(0);if(i<0)return true;const ns=[1,2,3,4,5,6,7,8,9].sort(()=>Math.random()-.5);for(const v of ns)if(ok(B,i,v)){B[i]=v;if(fill(B))return true;B[i]=0}return false};
+ const count=(B,lim)=>{let best=-1,bc=10;for(let i=0;i<81;i++)if(!B[i]){let c=0;for(let v=1;v<=9;v++)if(ok(B,i,v))c++;if(c<bc){bc=c;best=i;if(!c)return 0}}if(best<0)return 1;let n=0;
+  for(let v=1;v<=9&&n<lim;v++)if(ok(B,best,v)){B[best]=v;n+=count(B,lim-n);B[best]=0}return n};
+ fill(g);const sol=g.slice(),puz=g.slice();const order=[...Array(81).keys()].sort(()=>Math.random()-.5);let filled=81;
+ for(const i of order){if(filled<=clues)break;const v=puz[i];puz[i]=0;if(count(puz.slice(),2)!==1)puz[i]=v;else filled--}return {sol,puz}}
+function sudoku(l){const clues={facil:40,normal:33,pro:28,super:25}[l];const {sol,puz}=sdkGen(clues);let cur=puz.slice(),sel=-1,errs=0,over=false,t0=Date.now(),tick;
+ gameBox('Sudoku',l,`<div class="mbar"><span id="gs">❌ 0/3 · ⏱ 0 s</span><span class="sub" style="margin:0;font-size:13px">Toca una casilla y luego un número</span></div><div class="sdk" id="gb"></div><div class="npad" id="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('')}<button type="button" data-n="0" aria-label="Borrar">⌫</button></div><div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn alt" id="again">Otra vez</button></div>`);
+ const st=()=>{if($('gs')&&!over)$('gs').textContent=`❌ ${errs}/3 · ⏱ ${Math.floor((Date.now()-t0)/1000)} s`};tick=setInterval(()=>{if(!$('gb'))return clearInterval(tick);st()},1000);
+ const draw=()=>{const sv=sel>=0?cur[sel]:0,sr=(sel/9)|0,sc=sel%9;$('gb').innerHTML=cur.map((v,i)=>{const r=(i/9)|0,c=i%9;const rel=sel>=0&&(r===sr||c===sc||((r/3|0)===(sr/3|0)&&(c/3|0)===(sc/3|0)));
+  return `<button type="button" data-i="${i}" class="${puz[i]?'fix':''} ${i===sel?'sel':''} ${rel?'rel':''} ${v&&v===sv?'same':''} ${v&&!puz[i]&&v!==sol[i]?'bad':''} ${c%3===2&&c<8?'br':''} ${r%3===2&&r<8?'bb':''}" aria-label="Fila ${r+1} columna ${c+1}">${v||''}</button>`}).join('');
+  $('pad').querySelectorAll('[data-n]').forEach(b=>{const n=+b.dataset.n;b.disabled=over||(n&&cur.filter(x=>x===n).length>=9)})};
+ $('gb').addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(!t||over)return;sel=+t.dataset.i;sfx('blip');draw()});
+ $('pad').addEventListener('click',e=>{const t=e.target.closest('[data-n]');if(!t||over||sel<0||puz[sel])return;const n=+t.dataset.n;cur[sel]=n;
+  if(n&&n!==sol[sel]){errs++;sfx('shield');if(errs>=3){over=true;clearInterval(tick);draw();$('gs').textContent='❌ 3 errores. Perdiste esta.';return}}else if(n)sfx('flip');
+  draw();st();if(cur.every((v,i)=>v===sol[i])){over=true;clearInterval(tick);const s=Math.floor((Date.now()-t0)/1000);draw();$('gs').textContent=`¡Resuelto en ${Math.floor(s/60)} min ${s%60} s!`;sfx('win');mood(S.me,'emocion',3000,'¡Gané!');award(lvInfo(l)[2],'Sudoku')}});
+ $('again').addEventListener('click',()=>{clearInterval(tick);sudoku(l)});draw()}
 /* ---------- combinar cartas ---------- */
 const FUSE=[{from:'comun',to:'rara'},{from:'rara',to:'legendaria'}];
 function fuse(){const h=me().hand;let sel=[];
@@ -817,7 +843,7 @@ $('nform').addEventListener('submit',e=>{e.preventDefault();S.notes[S.me]=$('not
 $('mute').addEventListener('click',()=>{MUTE=!MUTE;try{localStorage.setItem('vales-mute',MUTE?'1':'0')}catch(e){}renderMute();if(!MUTE){ac();sfx('blip')}});
 $('emo').addEventListener('click',e=>{const b=e.target.closest('[data-mood]');if(!b)return;S.moods[S.me]=b.dataset.mood;sfx('blip');save();PET[S.me].until=0;mood(S.me,b.dataset.mood);renderEmo()});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-c],[data-buy],[data-daily],[data-ask],[data-use],[data-ful],[data-shield],[data-close],[data-reset],[data-online],[data-copy],[data-draw],[data-song],[data-play],[data-fdraw],[data-fuse],[data-alb],[data-apg],[data-season],[data-t2],[data-game]');if(!t)return;const d=t.dataset;
- if(d.c)showCard(+d.c);if(d.buy)buy(d.buy);if(d.ask)ask(+d.ask);if(d.use)use(+d.use);if(d.ful)fulfil(+d.ful);if(d.shield)shield(+d.shield);if('close' in d)close();if('online' in d)createOnline();if('draw' in d)newDrawing();if('fuse' in d)fuse();if(d.alb)albView(+d.alb);if(d.apg)turn(+d.apg);if('season' in d)newSeason();if(d.t2){tab=d.t2;render()}if(d.game&&!d.c){({ttt,c4,mines})[d.game](d.lv)}if('song' in d)newSong();if(d.play)play(+d.play);if('copy' in d){const l=$('lnk');l.select();(navigator.clipboard?navigator.clipboard.writeText(l.value):Promise.reject()).then(()=>toast('Link copiado. Mándaselo por WhatsApp.'),()=>toast('Mantén presionado el link para copiarlo.'))}
+ if(d.c)showCard(+d.c);if(d.buy)buy(d.buy);if(d.ask)ask(+d.ask);if(d.use)use(+d.use);if(d.ful)fulfil(+d.ful);if(d.shield)shield(+d.shield);if('close' in d)close();if('online' in d)createOnline();if('draw' in d)newDrawing();if('fuse' in d)fuse();if(d.alb)albView(+d.alb);if(d.apg)turn(+d.apg);if('season' in d)newSeason();if(d.t2){tab=d.t2;render()}if(d.game&&!d.c){({ttt,c4,mines,sudoku})[d.game](d.lv)}if('song' in d)newSong();if(d.play)play(+d.play);if('copy' in d){const l=$('lnk');l.select();(navigator.clipboard?navigator.clipboard.writeText(l.value):Promise.reject()).then(()=>toast('Link copiado. Mándaselo por WhatsApp.'),()=>toast('Mantén presionado el link para copiarlo.'))}
  if('daily' in d){const today=new Date().toDateString();if(me().daily!==today){me().daily=today;me().coins+=10;sfx('coin');save();render();mood(S.me,'feliz',3000,'+10 monedas')}}
  if('reset' in d){ov(`<div class="box" role="dialog" aria-modal="true"><h3>¿Empezar de nuevo?</h3><p class="sub" style="margin:0 0 12px">Se borran las cartas, monedas, cobros y el álbum.</p><div class="row"><button type="button" class="btn" id="yes">Sí, empezar</button><button type="button" class="btn alt" data-close>Cancelar</button></div></div>`);$('yes').addEventListener('click',()=>{const m=S.me;S=fresh();S.me=m;save();close()})}});
 render();mood('fen',S.moods.fen);mood('luxi',S.moods.luxi);showNote('fen');showNote('luxi');petFrame();
