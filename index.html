@@ -398,6 +398,13 @@ select,input[type=number]{width:100%;font:16px "Baloo 2",sans-serif;padding:10px
 .vin::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 20%,rgba(255,255,255,.13) 25%,transparent 30% 70%,rgba(255,255,255,.1) 75%,transparent 80%);pointer-events:none}
 .vin.slow .disc{animation-duration:9s}.vin.paused .disc{animation-play-state:paused}
 @keyframes spin{to{transform:rotate(360deg)}}
+#mini{display:none;position:fixed;left:18px;bottom:18px;z-index:44;width:min(330px,calc(100vw - 100px));background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 26px rgba(0,0,0,.35);overflow:hidden}
+#mini.on{display:block}.mbar{display:flex;align-items:center;gap:8px;padding:8px 10px}.mbar .vin{width:44px;flex:none}.mt{flex:1;min-width:0}.mt b,.mt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mt b{font-size:14px}.mt small{color:var(--soft);font-size:12px}
+.mbar .tl{min-height:34px;padding:0 9px;flex:none}#mini.paused .vin .disc{animation-play-state:paused}
+.mvid{position:absolute;width:200px;height:113px;left:0;top:0;opacity:0;pointer-events:none}.mvid iframe{width:100%;height:100%;border:0}
+#mini.vid .mvid{position:static;width:100%;height:auto;aspect-ratio:16/9;opacity:1;pointer-events:auto}
+@media (max-width:600px){#mini{left:10px;bottom:10px;width:calc(100vw - 84px)}body.chat-on #mini{display:none}}
+.fs #mini{bottom:10px;left:10px}
 .player{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:12px;background:#000}
 .pad{width:100%;aspect-ratio:1;background:#fff;border-radius:12px;touch-action:none;display:block;cursor:crosshair;box-shadow:inset 0 0 0 1px var(--line)}
 .tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
@@ -448,6 +455,7 @@ select,input[type=number]{width:100%;font:16px "Baloo 2",sans-serif;padding:10px
 <main id="main"></main></div></div>
 <div class="ov" id="ov"></div>
 <div class="toast" id="toast" role="status"></div>
+<div id="mini" aria-label="Reproductor"></div>
 <button type="button" id="cbtn" aria-label="Abrir chat"></button><section id="cpanel" role="dialog" aria-label="Chat"></section>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -781,9 +789,20 @@ function play(id){const b=S.buzon.find(x=>x.id===id);if(!b)return;
  const open=b.yt?`https://music.youtube.com/watch?v=${b.yt}`:b.url;
  ov(`<div class="box" role="dialog" aria-modal="true" aria-label="Canción"><button type="button" class="x" data-close aria-label="Cerrar">×</button>
  <div style="width:min(240px,70%);margin:6px auto 12px">${vinyl(cover(b))}</div><h3 style="text-align:center">${esc(b.title||'Una canción')}</h3><p class="sub" style="text-align:center;margin:0">De ${NAME[b.from]} para ${NAME[OTHER[b.from]]}${b.note?` · “${esc(b.note)}”`:''}</p>
- ${b.yt?`<iframe class="player" src="https://www.youtube-nocookie.com/embed/${b.yt}?autoplay=1&rel=0" title="Reproductor" allow="autoplay; encrypted-media" allowfullscreen></iframe>`:''}
+ ${b.yt?`<p class="sub" style="text-align:center;margin:12px 0 0">🎧 Suena en el reproductor de abajo. Puedes cerrar esto y seguir escuchando.</p>`:''}
  ${open?`<div class="row" style="justify-content:center"><a class="btn alt" href="${esc(open)}" target="_blank" rel="noopener">${b.yt?'Abrir en YouTube Music':'Abrir canción'}</a></div>`:''}</div>`);
- if(b.from!==S.me)mood(S.me,'feliz',4000,'♪')}
+ if(b.yt)miniPlay(b);if(b.from!==S.me)mood(S.me,'feliz',4000,'♪')}
+/* mini reproductor que sigue sonando aunque cierres la ventana */
+let MINI=null;
+function miniPlay(b){const m=$('mini');if(MINI&&MINI.yt===b.yt){m.classList.add('on');return}
+ MINI={yt:b.yt,playing:true};m.className='on';
+ m.innerHTML=`<div class="mvid"><iframe id="mframe" src="https://www.youtube-nocookie.com/embed/${b.yt}?autoplay=1&rel=0&enablejsapi=1&playsinline=1" title="Reproductor" allow="autoplay; encrypted-media" allowfullscreen></iframe></div>
+ <div class="mbar">${vinyl(cover(b),'spin')}<div class="mt"><b>${esc(b.title||'Una canción')}</b><small>De ${NAME[b.from]}</small></div>
+ <button type="button" class="tl" id="mpp" aria-label="Pausar">⏸</button><button type="button" class="tl" id="mvv" aria-label="Ver video" aria-pressed="false">🎬</button><button type="button" class="tl" id="mx" aria-label="Cerrar reproductor">✕</button></div>`;
+ const cmd=f=>{const fr=$('mframe');if(fr)fr.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:[]}),'*')};
+ $('mpp').addEventListener('click',()=>{MINI.playing=!MINI.playing;cmd(MINI.playing?'playVideo':'pauseVideo');$('mpp').textContent=MINI.playing?'⏸':'▶';$('mpp').setAttribute('aria-label',MINI.playing?'Pausar':'Reproducir');m.classList.toggle('paused',!MINI.playing)});
+ $('mvv').addEventListener('click',()=>{const v=m.classList.toggle('vid');$('mvv').setAttribute('aria-pressed',v)});
+ $('mx').addEventListener('click',()=>{MINI=null;m.className='';m.innerHTML=''})}
 
 
 function renderJbox(){const e=$('jbox');if(!e)return;const songs=(S.buzon||[]).filter(b=>b.type==='cancion');const l=songs[songs.length-1];
