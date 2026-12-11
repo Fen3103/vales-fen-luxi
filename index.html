@@ -141,8 +141,8 @@ input[type=file]{font-size:15px;width:100%}
   <div class="stats"><span class="pill" title="Monedas"><svg class="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e8b230"/><circle cx="12" cy="12" r="8" fill="#ffd24d" stroke="#c58f12" stroke-width="1.5"/><path d="M9 9.5h6M9 14.5h6M12 7v10" stroke="#c58f12" stroke-width="2" stroke-linecap="round"/></svg><span id="coins">0</span></span><span class="pill" title="Puntos" style="padding-left:12px">★ <span id="pts">0</span></span></div>
 </header>
 <section class="stage" id="stage" aria-label="Fen y Luxi">
-  <div class="pet" id="pet-fen" style="left:28%"><div class="sh"></div><div class="fx"></div><div class="body" role="button" tabindex="0" aria-label="Tocar a Fen"><img alt="Fen" src="chibis/fen-feliz.png"></div><div class="tag">Fen</div></div>
-  <div class="pet" id="pet-luxi" style="left:72%"><div class="sh"></div><div class="fx"></div><div class="body" role="button" tabindex="0" aria-label="Tocar a Luxi"><img alt="Luxi" src="chibis/luxi-feliz.png"></div><div class="tag"><span class="luxi-name">×𝑳𝒖𝒙𝒊 𝑾𝒐𝒍𝒇×</span></div></div>
+  <div class="pet" id="pet-fen" style="left:28%"><div class="sh"></div><div class="fx"></div><div class="body" role="button" tabindex="0" aria-label="Tocar a Fen"><img alt="Fen" src="chibis/fen-normal.png"></div><div class="tag">Fen</div></div>
+  <div class="pet" id="pet-luxi" style="left:72%"><div class="sh"></div><div class="fx"></div><div class="body" role="button" tabindex="0" aria-label="Tocar a Luxi"><img alt="Luxi" src="chibis/luxi-normal.png"></div><div class="tag"><span class="luxi-name">×𝑳𝒖𝒙𝒊 𝑾𝒐𝒍𝒇×</span></div></div>
   <div class="say" id="say-fen" style="left:28%"></div><div class="say" id="say-luxi" style="left:72%"></div>
 </section>
 <div class="emo" id="emo" role="group" aria-label="Cómo me siento"></div>
@@ -187,12 +187,12 @@ const PACKS=[{k:'normal',n:'Sobre normal',p:30,desc:'3 cartas al azar.'},{k:'dor
 const NAME={fen:'Fen',luxi:'Luxi'},OTHER={fen:'luxi',luxi:'fen'};
 /* ---------- estado ---------- */
 const KEY='vales-fen-luxi-v1';
-function fresh(){const deck=newDeck();const S={deck,me:'fen',players:{fen:{coins:30,pts:0,hand:[],doble:false,daily:''},luxi:{coins:30,pts:0,hand:[],doble:false,daily:''}},reqs:[],album:[],log:[],moods:{fen:'feliz',luxi:'feliz'},notes:{fen:'',luxi:''}};
+function fresh(){const deck=newDeck();const S={deck,me:'fen',players:{fen:{coins:30,pts:0,hand:[],doble:false,daily:''},luxi:{coins:30,pts:0,hand:[],doble:false,daily:''}},reqs:[],album:[],log:[],moods:{fen:'normal',luxi:'normal'},notes:{fen:'',luxi:''}};
  for(const p of ['fen','luxi'])for(let i=0;i<3;i++)S.players[p].hand.push(S.deck.pop());return S}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.players){S=fresh();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('No se pudo guardar: la memoria del navegador está llena.')}}
-if(!S.moods)S.moods={fen:'feliz',luxi:'feliz'};if(!S.notes)S.notes={fen:'',luxi:''};
+if(!S.moods)S.moods={fen:'normal',luxi:'normal'};if(!S.notes)S.notes={fen:'',luxi:''};
 let tab='mano';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -203,7 +203,7 @@ const tz=(z)=>new Intl.DateTimeFormat('es',{timeZone:z,hour:'2-digit',minute:'2-
 const dt=(ms)=>new Date(ms).toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'});
 /* ---------- chibis ---------- */
 const PET={};
-for(const p of ['fen','luxi']){const el=$('pet-'+p);PET[p]={el,body:el.querySelector('.body'),img:el.querySelector('img'),fx:el.querySelector('.fx'),sh:el.querySelector('.sh'),mood:'feliz',t0:0,parts:[],pop:0,poke:-9,until:0}}
+for(const p of ['fen','luxi']){const el=$('pet-'+p);PET[p]={el,body:el.querySelector('.body'),img:el.querySelector('img'),fx:el.querySelector('.fx'),sh:el.querySelector('.sh'),mood:'',t0:0,parts:[],pop:0,poke:-9,until:0}}
 const DROP=c=>`<svg width="10" height="15" viewBox="0 0 10 16"><path d="M5 0C8 6 10 9 10 11a5 5 0 0 1-10 0C0 9 2 6 5 0z" fill="${c}"/></svg>`;
 const STAR=c=>`<svg width="24" height="24" viewBox="0 0 36 36"><path d="M18 0C20 12 24 16 36 18C24 20 20 24 18 36C16 24 12 20 0 18C12 16 16 12 18 0Z" fill="${c}"/></svg>`;
 const NOTE=c=>`<svg width="22" height="26" viewBox="0 0 40 44"><path d="M14 4v26a7 7 0 1 1-4-6V8l22-4v20a7 7 0 1 1-4-6V8z" fill="${c}"/></svg>`;
@@ -227,10 +227,11 @@ for(const p of ['fen','luxi']){const b=PET[p].body;const poke=()=>{PET[p].poke=p
 function petFrame(){const nowMs=performance.now(),now=nowMs/1000;
  for(const p of ['fen','luxi']){const P=PET[p];
   if(P.until&&nowMs>P.until){P.until=0;mood(p,S.moods[p])}
-  if(!P.until&&S.moods[p]==='feliz'&&P.mood==='feliz'&&nowMs-lastAct>40000)mood(p,'aburrido');
+  if(!P.until&&S.moods[p]==='normal'&&P.mood==='normal'&&nowMs-lastAct>40000)mood(p,'aburrido');
   if(P.mood==='aburrido'&&S.moods[p]!=='aburrido'&&!P.until&&nowMs-lastAct<1000)mood(p,S.moods[p]);
   const t=now-P.t0;let x=0,y=0,r=0,sx=1,sy=1;
   if(!reduce){const br=Math.sin(now*2.6+(p==='fen'?0:1))*.012;sy+=br;sx-=br;const k=P.mood;
+   if(k==='normal'){r=Math.sin(t*1.2)*1.5}
    if(k==='feliz'){r=Math.sin(t*3)*3;y=-Math.abs(Math.sin(t*6))*6;x=Math.sin(t*3)*5}
    if(k==='emocion'){const q=(t*1.5)%1;y=-Math.sin(q*Math.PI)*70;const s=q<.12||q>.88?.1:0;sy-=s;sx+=s}
    if(k==='enojo'){const st=Math.sin(t*9);x=Math.sin(t*40)*2.5;y=st>0?-st*9:0;const h=st<-.85?.08:0;sy-=h;sx+=h}
@@ -246,7 +247,7 @@ function petFrame(){const nowMs=performance.now(),now=nowMs/1000;
 /* ---------- interfaz ---------- */
 function me(){return S.players[S.me]}
 function pending(p){return S.reqs.filter(r=>r.to===p&&r.st==='pend')}
-const EMO=[['feliz','😊 Feliz'],['emocion','🤩 Emocionado'],['enojo','😠 Enojado'],['hambre','🤤 Con hambre'],['aburrido','🥱 Aburrido'],['triste','😢 Triste']];
+const EMO=[['normal','🙂 Normal'],['feliz','😊 Feliz'],['emocion','🤩 Emocionado'],['enojo','😠 Enojado'],['hambre','🤤 Con hambre'],['aburrido','🥱 Aburrido'],['triste','😢 Triste']];
 function renderEmo(){const f=S.me==='luxi';$('emo').innerHTML=`<b>Cómo me siento:</b>`+EMO.map(([k,n])=>`<button type="button" data-mood="${k}" aria-pressed="${S.moods[S.me]===k}">${f?n.replace(/o$/,'a').replace('Emocionada','Emocionada'):n}</button>`).join('')}
 function renderTop(){renderEmo();if(document.activeElement!==$('note'))$('note').value=S.notes[S.me]||'';for(const b of document.querySelectorAll('.who button'))b.setAttribute('aria-pressed',b.dataset.p===S.me);$('coins').textContent=me().coins;$('pts').textContent=me().pts}
 function renderTabs(){const T=[['mano','Mis cartas',me().hand.length],['tienda','Tienda',0],['cobros','Cobros',pending(S.me).length],['album','Álbum',S.album.length],['marcador','Marcador',0]];
@@ -297,7 +298,7 @@ function buy(k){const P=PACKS.find(p=>p.k===k);if(me().coins<P.p||S.deck.length<
  $('done').addEventListener('click',close)}
 function ask(id){const h=me().hand,i=h.findIndex(c=>c.id===id);if(i<0)return;const c=h.splice(i,1)[0];const o=OTHER[S.me];
  S.reqs.push({id:Date.now(),card:c,from:S.me,to:o,at:Date.now(),st:'pend'});save();close();
- mood(o,c.r==='legendaria'?'triste':'hambre',5000,c.r==='legendaria'?'Ay no…':'¿Otra vez?');mood(S.me,'feliz',0,'¡Te toca!');toast(`Le cobraste «${c.t}» a ${NAME[o]}.`)}
+ mood(o,c.r==='legendaria'?'triste':'hambre',5000,c.r==='legendaria'?'Ay no…':'¿Otra vez?');talk(S.me,'¡Te toca!');toast(`Le cobraste «${c.t}» a ${NAME[o]}.`)}
 function use(id){const h=me().hand,i=h.findIndex(c=>c.id===id);if(i<0)return;const c=h[i];const o=OTHER[S.me];
  if(c.k==='robo'){const oh=S.players[o].hand;if(!oh.length)return;h.splice(i,1);const j=Math.floor(Math.random()*oh.length);const st=oh.splice(j,1)[0];h.push(st);save();close();mood(o,'enojo',5000,'¡Ladrón!');mood(S.me,'emocion',3000,'Jeje');toast(`Le robaste «${st.t}».`)}
  if(c.k==='doble'){h.splice(i,1);me().doble=true;save();close();toast('El próximo vale que cumplas te da monedas dobles.')}
