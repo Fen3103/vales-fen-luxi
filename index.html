@@ -1325,7 +1325,7 @@ function chatList(){const l=$('clist');if(!l)return;const atEnd=l.scrollHeight-l
 function renderChat(m,val,foc){const o=OTHER[S.me];
  m.innerHTML=`<h2>Chat</h2><p class="sub">Solo para ti y ${NAME[o]}.${online&&isOn(o)?` <b style="color:#2fa36b">${NAME[o]} está aquí ahora.</b>`:''}</p>
  <div class="chat"><div class="clist" id="clist" aria-live="polite"></div>
- <div class="cqk">${['😂','🤗','🥺','😴','😤','👍','✨','🐾'].map(e=>`<button type="button" class="tl" data-cq="${e}" aria-label="Añadir ${e}">${e}</button>`).join('')}</div>
+ <div class="cqk">${['😂','🤗','🥺','😴','😤','👍','✨','😺'].map(e=>`<button type="button" class="tl" data-cq="${e}" aria-label="Añadir ${e}">${e}</button>`).join('')}</div>
  <form class="cform" id="cform"><input type="text" id="cin" maxlength="1000" placeholder="Escríbele a ${NAME[o]}…" aria-label="Mensaje" autocomplete="off"><button type="submit" class="btn">Enviar</button></form></div>`;
  $('cin').value=val||CDRAFT;$('cin').addEventListener('input',e=>{CDRAFT=e.target.value});chatList();if(foc||matchMedia('(min-width:900px)').matches)$('cin').focus();
  $('cform').addEventListener('submit',async e=>{e.preventDefault();const t=$('cin').value.trim();if(!t)return;$('cin').value='';CDRAFT='';
