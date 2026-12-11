@@ -278,6 +278,7 @@ input[type=file]{font-size:15px;width:100%}
 .res{font-size:20px;font-weight:800;text-align:center;margin:10px 0}
 .bet{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 6px}.bet legend{font-weight:700;padding:0 4px}.bet label{display:block;padding:4px 0}
 select,input[type=number]{width:100%;font:16px "Baloo 2",sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.how{margin:0 0 8px;font-size:14px;color:var(--soft)}.how summary{cursor:pointer;font-weight:700;color:var(--ink)}.how ul,.how2{margin:6px 0 0;padding-left:18px}.how li,.how2 li{margin:3px 0}.how2{font-size:14px;color:var(--soft);margin:0 0 10px}
 .jk{height:34px;vertical-align:middle;border-radius:4px;transform:rotate(8deg)}
 
 .lvtag{font-size:13px;background:var(--pink);color:#fff;padding:2px 10px;border-radius:10px;vertical-align:middle;margin-left:6px}
@@ -916,6 +917,12 @@ function fuseAnim(used,nc){
  $('done').addEventListener('click',close)}
 /* ---------- duelos entre los dos (apuestas) ---------- */
 const DG={ult:['¡Última!','Bota todas tus cartas. Cuando te quede una, ¡grita «Última»!','🌈'],u21:['21','Acércate a 21 sin pasarte. La mano del otro se ve al final.','🃏'],pok:['Póker','5 cartas y un cambio. Gana la mejor mano.','♠️'],may:['Mayor o menor','5 turnos cada uno: ¿la siguiente carta es mayor o menor?','↕️'],dad:['Dados','3 rondas de 5 dados con 3 tiros. Generala, póker, full…','🎲']};
+const DGR={
+ ult:['Cada uno empieza con 7 cartas. En tu turno juega una carta del mismo color o del mismo número o símbolo que la de la mesa. Si no puedes, roba una del mazo.','+2 y +4: el otro roba esas cartas y pierde su turno. Salta y Reversa: el otro pierde su turno. Cambio de color: eliges el color que sigue.','Cuando te queden 2 cartas, toca «¡Última!» antes de jugar. Si se te olvida, robas 2.','Ganas si te quedas sin cartas primero.'],
+ u21:['Cada uno recibe 2 cartas. Del otro solo ves la primera.','Pide cartas para acercarte a 21 o plántate cuando quieras. El As vale 1 u 11; J, Q y K valen 10.','Si pasas de 21, pierdes.','Ganas si al final estás más cerca de 21 que el otro sin pasarte. Si tienen lo mismo, es empate.'],
+ pok:['Cada uno recibe 5 cartas. Solo ves las tuyas.','Toca las cartas que quieras cambiar y pide nuevas. Solo puedes cambiar una vez.','De menor a mayor: carta alta, pareja, doble pareja, trío, escalera, color, full, póker y escalera de color.','Ganas si tu mano es mejor que la del otro al mostrar las cartas.'],
+ may:['Hay una carta boca arriba. Adivina si la siguiente será mayor o menor.','Se turnan: 5 intentos cada uno. El As es la más alta y el 2 la más baja. Si sale igual, cuenta como fallo.','Ganas si aciertas más veces que el otro.'],
+ dad:['Son 3 rondas. En tu turno tiras 5 dados hasta 3 veces y guardas los que te sirvan tocándolos.','Puntos: Generala (5 iguales) 50, Póker (4 iguales) 40, Full (3 + 2) 35, Escalera 30. Si no sale nada, sumas los dados.','Ganas si al final de las 3 rondas tienes más puntos.']};
 const SU='shdc',RK=['a','2','3','4','5','6','7','8','9','10','j','q','k'],SUN={s:'picas',h:'corazones',d:'diamantes',c:'tréboles'};
 function shuf(d){for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
 function pdeck(){const d=[];for(const s of SU)for(const r of RK)d.push(r+s);return shuf(d)}
@@ -1021,7 +1028,7 @@ function dact(a,ds){const d=S.duel;if(!d)return;
 function refund(d){const P=S.players[d.by];if(d.bet.t==='coins')P.coins+=d.bet.n;if(d.bet.t==='card')P.hand.push(d.bet.c[d.by])}
 function proposeDuel(g){const o=OTHER[S.me],P=me(),O=S.players[o],mx=Math.min(P.coins,O.coins);const ct=c=>esc(`${c.t} (${RAR[c.r].n})`);
  if(S.duel&&S.duel.st!=='done'){toast('Ya hay un duelo en marcha.');return}
- ov(`<div class="box" role="dialog" aria-modal="true" aria-label="Retar"><button type="button" class="x" data-close aria-label="Cerrar">×</button><h3>${DG[g][2]} Retar a ${NAME[o]}: ${DG[g][0]}</h3><p class="sub" style="margin:0 0 8px">${DG[g][1]}</p>
+ ov(`<div class="box" role="dialog" aria-modal="true" aria-label="Retar"><button type="button" class="x" data-close aria-label="Cerrar">×</button><h3>${DG[g][2]} Retar a ${NAME[o]}: ${DG[g][0]}</h3><ul class="how2">${DGR[g].map(x=>`<li>${x}</li>`).join('')}</ul>
   <fieldset class="bet"><legend>¿Qué se apuestan?</legend>
   <label><input type="radio" name="bt" value="nada" checked> Nada, solo por diversión</label>
   <label><input type="radio" name="bt" value="coins" ${mx<5?'disabled':''}> Monedas${mx<5?' (alguien no tiene suficientes)':''}</label>
@@ -1048,7 +1055,7 @@ function duelSec(){const d=S.duel,o=OTHER[S.me];let h='';
   <div class="tbl">${VIEW[d.g](d)}</div>${d.st==='done'?`<p class="res">${resTxt(d)}</p><div class="row" style="justify-content:center"><button type="button" class="btn" data-da="seen">Listo</button></div>`:`<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="tl" data-da="rend">Rendirme</button></div>`}</div>`}
  const busy=d&&d.st!=='done',hs=(S.dhist||[]).slice(-4).reverse();
  return h+`<h3 style="margin:4px 0 8px">Duelos entre ustedes <img src="cartas/joker1.webp" alt="" class="jk"></h3><p class="sub" style="margin:0 0 10px">Reta a ${NAME[o]} apostando monedas o una carta. Se juega por turnos: no hace falta estar a la vez.</p>
- <div class="games">${Object.entries(DG).map(([k,[n,ds,i]])=>`<div class="game"><div class="gi">${i}</div><div><h3>${n}</h3><p>${ds}</p><button type="button" class="tl" data-duel="${k}" ${busy?'disabled':''}>Retar a ${NAME[o]}</button></div></div>`).join('')}</div>
+ <div class="games">${Object.entries(DG).map(([k,[n,ds,i]])=>`<div class="game"><div class="gi">${i}</div><div><h3>${n}</h3><p>${ds}</p><details class="how"><summary>Cómo se juega</summary><ul>${DGR[k].map(x=>`<li>${x}</li>`).join('')}<li>Premio: quien gana se lleva lo que apostaron los dos. En empate, cada uno recupera lo suyo.</li></ul></details><button type="button" class="tl" data-duel="${k}" ${busy?'disabled':''}>Retar a ${NAME[o]}</button></div></div>`).join('')}</div>
  ${hs.length?`<div class="hist" style="margin-top:10px">${hs.map(x=>`<div><b>${DG[x.g][0]}</b> · ${x.w==='T'?'Empate':`🏆 ${NAME[x.w]}`} · ${x.bet} · ${dt(x.at)}</div>`).join('')}</div>`:''}
  <h3 style="margin:18px 0 8px">Contra el NPC</h3>`}
 /* ---------- eventos ---------- */
