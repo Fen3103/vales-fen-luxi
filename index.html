@@ -261,7 +261,7 @@ function newDeck(){const d=[];let id=1;
  VALES.forEach(([r,ic,t])=>{const n=1;for(let i=0;i<n;i++)d.push({id:id++,r,ic,t})});
  COMOD.forEach(([k,t,desc])=>{for(let i=0;i<2;i++)d.push({id:id++,r:'comodin',ic:k,t,desc,k})});
  for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
-const PACKS=[{k:'mini',n:'Sobre mini',p:15,c:1,desc:'1 carta al azar.'},{k:'normal',n:'Sobre normal',p:30,c:3,desc:'3 cartas al azar.'},{k:'dorado',n:'Sobre dorado',p:70,c:3,g:'rara',desc:'3 cartas, una rara o mejor asegurada.'},{k:'estelar',n:'Sobre estelar',p:150,c:3,g:'legendaria',desc:'3 cartas, una legendaria asegurada.'}];
+const PACKS=[{k:'mini',n:'Sobre mini',p:40,c:1,desc:'1 carta al azar.'},{k:'normal',n:'Sobre normal',p:100,c:3,desc:'3 cartas al azar.'},{k:'dorado',n:'Sobre dorado',p:200,c:3,g:'rara',desc:'3 cartas, una rara o mejor asegurada.'},{k:'estelar',n:'Sobre estelar',p:350,c:3,g:'legendaria',desc:'3 cartas, una legendaria asegurada.'}];
 const NAME={fen:'Fen',luxi:'Luxi'},OTHER={fen:'luxi',luxi:'fen'};
 /* ---------- estado ---------- */
 const KEY='vales-fen-luxi-v1';
