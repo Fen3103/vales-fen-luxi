@@ -401,7 +401,7 @@ select,input[type=number]{width:100%;font:16px "Baloo 2",sans-serif;padding:10px
 .vin.slow .disc{animation-duration:9s}.vin.paused .disc{animation-play-state:paused}
 @keyframes spin{to{transform:rotate(360deg)}}
 #mini{display:none;position:fixed;left:18px;bottom:18px;z-index:44;width:min(330px,calc(100vw - 100px));background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 26px rgba(0,0,0,.35);overflow:hidden}
-#mini.on{display:block}#mini:not(.open){width:auto;background:none;border:0;box-shadow:none;overflow:visible}#mini:not(.open) .mpbar>:not(.mdisc){display:none}#mini:not(.open) .mpbar{padding:0}#mini:not(.open) .mpbar .vin{width:64px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}.mdisc{background:none;border:0;padding:0;cursor:pointer;display:block;flex:none}.mpbar{display:flex;align-items:center;gap:8px;padding:8px 10px;width:100%;box-sizing:border-box;max-width:100%}.mpbar .vin{width:44px;flex:none}.mt{flex:1;min-width:0}.mt b,.mt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mt b{font-size:14px}.mt small{color:var(--soft);font-size:12px}
+#mini.on{display:block}.mgrip{cursor:grab;touch-action:none;color:var(--soft);font-size:18px;padding:6px 2px;user-select:none}#mini.drag{opacity:.9;cursor:grabbing}#mini.drag .mgrip{cursor:grabbing}.mpbar{display:flex;align-items:center;gap:8px;padding:8px 10px;width:100%;box-sizing:border-box;max-width:100%}.mpbar .vin{width:44px;flex:none}.mt{flex:1;min-width:0}.mt b,.mt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mt b{font-size:14px}.mt small{color:var(--soft);font-size:12px}
 .mpbar .tl{min-height:34px;padding:0 9px;flex:none}#mini.paused .vin .disc{animation-play-state:paused}
 .mvid{position:absolute;width:200px;height:113px;left:0;top:0;opacity:0;pointer-events:none}.mvid iframe{width:100%;height:100%;border:0}
 #mini.vid .mvid{position:static;width:100%;height:auto;aspect-ratio:16/9;opacity:1;pointer-events:auto}
@@ -833,21 +833,31 @@ function play(id){const b=S.buzon.find(x=>x.id===id);if(!b)return;
  ${open?`<div class="row" style="justify-content:center"><a class="btn alt" href="${esc(open)}" target="_blank" rel="noopener">${b.yt?'Abrir en YouTube Music':'Abrir canción'}</a></div>`:''}</div>`);
  if(b.yt)miniPlay(b);if(b.from!==S.me)mood(S.me,'feliz',4000,'♪')}
 /* mini reproductor que sigue sonando aunque cierres la ventana */
+function miniPos(m){let p=null;try{p=JSON.parse(localStorage.getItem('vales-minipos'))}catch(e){}if(!p)return;const r=m.getBoundingClientRect(),z=parseFloat(document.documentElement.style.zoom)||1,W=innerWidth/z,H=innerHeight/z;
+ const x=Math.max(4,Math.min(W-r.width/z-4,p.x*W)),y=Math.max(4,Math.min(H-r.height/z-4,p.y*H));Object.assign(m.style,{left:x+'px',top:y+'px',bottom:'auto',right:'auto'})}
+function miniDrag(m){const g=$('mgrip');let st=null;const z=()=>parseFloat(document.documentElement.style.zoom)||1;
+ const start=e=>{e.preventDefault();const r=m.getBoundingClientRect();st={dx:e.clientX-r.left,dy:e.clientY-r.top};m.classList.add('drag');try{g.setPointerCapture(e.pointerId)}catch(_){}};
+ g.addEventListener('pointerdown',start);
+ g.addEventListener('pointermove',e=>{if(!st)return;const k=z(),W=innerWidth/k,H=innerHeight/k,r=m.getBoundingClientRect();
+  const x=Math.max(4,Math.min(W-r.width/k-4,(e.clientX-st.dx)/k)),y=Math.max(4,Math.min(H-r.height/k-4,(e.clientY-st.dy)/k));Object.assign(m.style,{left:x+'px',top:y+'px',bottom:'auto',right:'auto'})});
+ const end=()=>{if(!st)return;st=null;m.classList.remove('drag');const k=z();try{localStorage.setItem('vales-minipos',JSON.stringify({x:parseFloat(m.style.left)/(innerWidth/k),y:parseFloat(m.style.top)/(innerHeight/k)}))}catch(_){}};
+ g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);requestAnimationFrame(()=>miniPos(m))}
+addEventListener('resize',()=>{const m=$('mini');if(m&&MINI)miniPos(m)});
 let MINI=null;
 function miniPlay(b){const m=$('mini');if(MINI&&MINI.yt===b.yt){m.classList.add('on');return}
- MINI={yt:b.yt,playing:true};m.className='on';
+ MINI={yt:b.yt,playing:true};m.className='on';setTimeout(renderJbox,0);
  m.innerHTML=`<div class="mvid"><iframe id="mframe" src="https://www.youtube-nocookie.com/embed/${b.yt}?autoplay=1&rel=0&enablejsapi=1&playsinline=1" title="Reproductor" allow="autoplay; encrypted-media" allowfullscreen></iframe></div>
- <div class="mpbar"><button type="button" class="mdisc" id="mdisc" aria-label="Mostrar u ocultar controles de la música" aria-expanded="false">${vinyl(cover(b),'spin')}</button><div class="mt"><b>${esc(b.title||'Una canción')}</b><small>De ${NAME[b.from]}</small></div>
+ <div class="mpbar"><span class="mgrip" id="mgrip" title="Arrastra para moverlo" aria-hidden="true">⠿</span>${vinyl(cover(b),'spin')}<div class="mt"><b>${esc(b.title||'Una canción')}</b><small>De ${NAME[b.from]}</small></div>
  <button type="button" class="tl" id="mpp" aria-label="Pausar">⏸</button><button type="button" class="tl" id="mvv" aria-label="Ver video" aria-pressed="false">🎬</button><button type="button" class="tl" id="mx" aria-label="Cerrar reproductor">✕</button></div>`;
  const cmd=f=>{const fr=$('mframe');if(fr)fr.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:[]}),'*')};
  $('mpp').addEventListener('click',()=>{MINI.playing=!MINI.playing;cmd(MINI.playing?'playVideo':'pauseVideo');$('mpp').textContent=MINI.playing?'⏸':'▶';$('mpp').setAttribute('aria-label',MINI.playing?'Pausar':'Reproducir');m.classList.toggle('paused',!MINI.playing)});
  $('mvv').addEventListener('click',()=>{const v=m.classList.toggle('vid');$('mvv').setAttribute('aria-pressed',v)});
- $('mdisc').addEventListener('click',()=>{const o=m.classList.toggle('open');$('mdisc').setAttribute('aria-expanded',o);if(!o)m.classList.remove('vid')});
- $('mx').addEventListener('click',()=>{MINI=null;m.className='';m.innerHTML=''})}
+ miniDrag(m);
+ $('mx').addEventListener('click',()=>{MINI=null;m.className='';m.innerHTML='';m.removeAttribute('style');renderJbox()})}
 
 
 function renderJbox(){const e=$('jbox');if(!e)return;const songs=(S.buzon||[]).filter(b=>b.type==='cancion');const l=songs[songs.length-1];
- e.innerHTML=`<b>Música y dibujos</b>${l?`<button type="button" class="now" data-play="${l.id}" aria-label="Escuchar ${esc(l.title||'canción')}">${vinyl(cover(l),'slow')}<span><small>Última canción · de ${NAME[l.from]}</small><span class="tt">${esc(l.title||'Una canción')}</span></span><span class="pl">▶</span></button>`:`<p class="sub" style="margin:0">Todavía no hay canciones. Comparte la primera.</p>`}
+ e.innerHTML=`<b>Música y dibujos</b>${l&&MINI&&MINI.yt===l.yt?`<p class="sub" style="margin:0">🎧 Sonando ahora en el reproductor.</p>`:l?`<button type="button" class="now" data-play="${l.id}" aria-label="Escuchar ${esc(l.title||'canción')}">${vinyl(cover(l),'slow')}<span><small>Última canción · de ${NAME[l.from]}</small><span class="tt">${esc(l.title||'Una canción')}</span></span><span class="pl">▶</span></button>`:`<p class="sub" style="margin:0">Todavía no hay canciones. Comparte la primera.</p>`}
  <div class="row"><button type="button" class="btn" data-song>Compartir canción</button><button type="button" class="btn alt" data-draw>Dibujar</button></div>`}
 
 /* ---------- álbum tipo libro ---------- */
