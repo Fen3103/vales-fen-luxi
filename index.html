@@ -373,7 +373,7 @@ select,input[type=number]{width:100%;font:16px "Baloo 2",sans-serif;padding:10px
 /* interfaz de PC */
 @media(min-width:900px){
 .lay{display:grid;grid-template-columns:clamp(420px,34vw,500px) 1fr;align-items:start}
-.side{position:sticky;top:61px;height:calc(100vh - 61px);display:flex;flex-direction:column;background:var(--floor);border-right:1px solid var(--line);overflow-y:auto;scrollbar-width:thin}
+.side{position:sticky;top:61px;height:calc(var(--vh,100vh) - 61px);display:flex;flex-direction:column;background:var(--floor);border-right:1px solid var(--line);overflow-y:auto;scrollbar-width:thin}
 .side .stage{flex:1;height:auto;min-height:250px}
 .side .say{top:max(8px,calc(88% - min(220px,26vh) - 72px))}
 .side .pet img{height:min(220px,26vh)}
@@ -1214,6 +1214,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-c],[data-b
  if(d.c)showCard(+d.c);if(d.buy)buy(d.buy);if(d.ask)ask(+d.ask);if(d.use)use(+d.use);if(d.ful)fulfil(+d.ful);if(d.shield)shield(+d.shield);if('close' in d)close();if('online' in d)createOnline();if('draw' in d)newDrawing();if('fuse' in d)fuse();if(d.alb)albView(+d.alb);if(d.apg)turn(+d.apg);if('season' in d)newSeason();if(d.t2){tab=d.t2;render()}if(d.padopt)proposePet(d.padopt);if('paccept' in d)acceptPet();if('preject' in d||'pcancel' in d){const r='preject' in d;S.petProp=null;save();render();toast(r?'Propuesta rechazada.':'Propuesta cancelada.')}if(d.game&&!d.c){({ttt,c4,mines,sudoku})[d.game](d.lv)}if(d.da)dact(d.da,d);if(d.emo)sendEmo(d.emo);if(d.duel)proposeDuel(d.duel);if(d.dans)duelAns(d.dans==='1');if('song' in d)newSong();if(d.play)play(+d.play);if('copy' in d){const l=$('lnk');l.select();(navigator.clipboard?navigator.clipboard.writeText(l.value):Promise.reject()).then(()=>toast('Link copiado. Mándaselo por WhatsApp.'),()=>toast('Mantén presionado el link para copiarlo.'))}
  if('daily' in d){const today=new Date().toDateString();if(me().daily!==today){me().daily=today;me().coins+=10;sfx('coin');save();render();mood(S.me,'feliz',3000,'+10 monedas')}}
  if('reset' in d){ov(`<div class="box" role="dialog" aria-modal="true"><h3>¿Empezar de nuevo?</h3><p class="sub" style="margin:0 0 12px">Se borran las cartas, monedas, cobros y el álbum.</p><div class="row"><button type="button" class="btn" id="yes">Sí, empezar</button><button type="button" class="btn alt" data-close>Cancelar</button></div></div>`);$('yes').addEventListener('click',()=>{const m=S.me;S=fresh();S.me=m;save();close()})}});
+function fit(){const R=document.documentElement,pc=innerWidth>=900,z=pc?Math.max(.7,Math.min(1,innerHeight/900,innerWidth/1500)):1;R.style.zoom=z===1?'':String(z);R.style.setProperty('--vh',(innerHeight/z)+'px')}
+fit();addEventListener('resize',fit);
 render();mood('fen',S.moods.fen);mood('luxi',S.moods.luxi);showNote('fen');showNote('luxi');petFrame();
 if(GID){if(hasFB())startOnline();else $('main').innerHTML='<div class="empty">Esta partida en línea se abre desde la página de GitHub.</div>'}
 }
