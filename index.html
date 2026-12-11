@@ -192,6 +192,14 @@ input[type=file]{font-size:15px;width:100%}
 .sw[aria-pressed=true]{border-color:var(--ink)}
 .tl{min-height:36px;padding:0 10px;border-radius:18px;border:0;background:var(--card);color:var(--ink);font:inherit;font-weight:700;box-shadow:0 0 0 1px var(--line)}
 .tl[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+/* PC: mismo aspecto que en el teléfono */
+@media(min-width:600px){
+html{background:radial-gradient(circle at 1px 1px,rgba(29,35,64,.12) 1px,transparent 0) 0 0/22px 22px,var(--bg)}
+body{max-width:500px;margin:0 auto;min-height:100vh;box-shadow:0 0 0 1px var(--line),0 30px 80px -30px rgba(20,30,70,.5)}
+.top,.emo,.notebar,.tabs,main{padding-left:16px;padding-right:16px}
+.stage{height:280px}.pet img{height:195px}.say{max-width:210px}.sc .big{font-size:52px}
+.top{top:0}
+}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
 </style></head><body>
 <header class="top">
