@@ -331,18 +331,30 @@ select,input[type=number]{width:100%;font:16px "Baloo 2",sans-serif;padding:10px
 .nc{aspect-ratio:1;border:0;background:transparent;padding:0;position:relative;z-index:1;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18)}button.nc{cursor:pointer}button.nc:not(:disabled):hover{background:rgba(255,255,255,.3)}
 .nc.miss::after{content:'';position:absolute;inset:36%;border-radius:50%;background:#fff;opacity:.9}
 .nc.hit::after,.nc.sunk::after{content:"✕";position:absolute;inset:18%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:clamp(10px,3vw,16px);border-radius:50%;background:rgba(255,110,40,.85)}.nc.sunk::after{background:rgba(192,40,60,.9)}
-.mboard{display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);gap:2px;width:min(100%,620px);aspect-ratio:1;margin:0 auto;background:#14402f;padding:3px;border-radius:10px}
-.mc{position:relative;border:0;border-radius:4px;background:#f6f1e4;color:#1d2340;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;cursor:pointer;font:700 clamp(6.5px,1.5vw,10.5px)/1.05 "Baloo 2",sans-serif;box-shadow:inset 0 -4px 0 var(--ow,transparent)}
-.mc.on{outline:3px solid #ffd24d;z-index:2}.mc .band{display:block;width:100%;height:22%;flex:none}.mc .ico{font-style:normal;font-size:clamp(10px,2.6vw,18px);line-height:1.2}
-.mc .mn{padding:1px 2px;text-align:center;overflow-wrap:anywhere}.mc .pr{font-size:.9em;color:#6b6b80;font-weight:600}.mc .hs{font-size:.85em;letter-spacing:-2px}
-.mc .tks{position:absolute;bottom:3px;left:0;right:0;height:46%;display:flex;justify-content:center}.mc .tks img{height:100%;margin:0 -3px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
-.mc.go,.mc.jail,.mc.rest,.mc.gojail{background:#ffe9a8}
-.mcen{grid-area:2/2/8/8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:6px;overflow:auto}
-.mcen .mt{font:800 clamp(14px,3.6vw,26px)/1 "Baloo 2",sans-serif;color:#ffd24d;transform:rotate(-6deg);text-shadow:0 2px 0 #0b2a1e}
-.mcash{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.mcash span{background:#fff;color:#1d2340;border-radius:12px;padding:0 10px;font-weight:800;box-shadow:inset 0 -3px 0 var(--ow)}
-.mcen .msg{font-size:clamp(11px,2.4vw,15px);margin:0}.mcen .row{gap:6px;justify-content:center}.mcen .btn{min-height:36px;padding:0 12px;font-size:14px}
+.mwrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:flex-start;width:100%}
+.mbd{position:relative;width:min(100%,560px);aspect-ratio:1;background:url(juegos/cra-tablero.webp) center/100% 100% no-repeat;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.25);flex:0 0 auto;container-type:inline-size}
+.fs .mbd{width:min(100%,calc(var(--vh,100vh) - 150px),780px)}
+.mc{position:absolute;border:0;background:transparent;padding:0;cursor:pointer;border-radius:6px}
+.mc[style*="--ow"]{box-shadow:inset 0 0 0 3px var(--ow)}
+.mc.on{outline:3px solid #ffd24d;outline-offset:-3px;z-index:2;background:rgba(255,210,77,.15)}
+.mc.fly{animation:mfl 1s infinite}@keyframes mfl{50%{background:rgba(255,210,77,.45)}}
+.mc .own{position:absolute;top:4%;right:4%;width:24%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid var(--ow);background:#fff;display:grid;place-items:center;font-style:normal}
+.mc .own img{width:100%;height:100%;object-fit:cover}.mc .own .bot{font-size:clamp(8px,2.2cqw,15px)}
+.mc .hs{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);background:rgba(255,255,255,.92);border-radius:8px;padding:0 3px;font-size:clamp(7px,1.7cqw,12px);white-space:nowrap;letter-spacing:-2px}
+.mtk{position:absolute;width:8.5%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:3px solid var(--c);background:#fff;box-shadow:0 3px 6px rgba(0,0,0,.4);z-index:3;transition:left .16s,top .16s;display:grid;place-items:center;overflow:hidden;pointer-events:none}
+.mtk img{width:100%;height:100%;object-fit:cover}.mtk.tp{transition:left .7s ease-in-out,top .7s ease-in-out}.mtk .bot{font-size:clamp(12px,4.6cqw,30px)}
+.mcard{position:absolute;width:38%;transform:translate(-50%,-50%) rotate(-3deg);background:#fff;color:#1d2340;border-radius:12px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.35);z-index:4;font-size:clamp(10px,2.6cqw,15px);text-align:center;border:3px solid #3fb27f;animation:mcin .4s;pointer-events:none}
+.mcard.t{border-color:#e74c3c}.mcard b{display:block;margin-bottom:3px}.mcard p{margin:0;line-height:1.25}.mcard.wait{visibility:hidden;animation:none}
+@keyframes mcin{from{transform:translate(-50%,-50%) scale(.3) rotate(-20deg);opacity:0}}
+.mpan{flex:1 1 260px;max-width:440px;display:flex;flex-direction:column;gap:8px;color:#fff}
+.mcash{display:flex;gap:8px}.mcash>span{flex:1;background:var(--card);color:var(--ink);border-radius:12px;padding:6px 10px;border-left:5px solid var(--ow);display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.1}
+.mcash b{font-size:18px}.mcash img,.mcash .bot{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:22px}
+.mst{display:flex;align-items:center;justify-content:space-between;gap:8px}.mst small{margin:0}
+.mmsg{margin:0;font-size:14px;line-height:1.35}.mmsg.sub2{opacity:.75}.mpan .row{gap:8px}
+.minfo{background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45}.minfo small{color:var(--soft)}.minfo .row{margin-top:8px}
+.gdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.tbl.mnpc{padding:12px}
 .mdice .die{width:34px;height:34px;padding:4px;border-radius:8px}
-.minfo{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.4}.minfo small{color:#dff7ea}.minfo .row{margin-top:6px}
 .chat{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;padding:8px 10px 10px}
 #cbtn{position:fixed;right:18px;bottom:18px;z-index:45;width:62px;height:62px;border-radius:50%;border:3px solid var(--pink);background:var(--card);padding:0;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 #cbtn img{width:100%;height:100%;border-radius:50%;object-fit:cover}#cbtn .ic{position:absolute;left:-4px;bottom:-4px;background:var(--pink);color:#fff;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:13px}
@@ -1142,7 +1154,7 @@ function award(base,why){ach('npc');const a=arcToday(),g=Math.max(0,Math.min(bas
 function renderArcade(m){const a=arcToday();
  m.innerHTML=`<h2>Juegos</h2>${duelSec()}<p class="sub">Gánale al NPC y lo que ganes va a la alcancía de los dos.</p>
  <div class="bank"><span class="pig">🐷</span><div><small>Alcancía de los dos</small><b>${S.bank||0} monedas</b></div><div class="bcap"><small>Hoy aportaste</small><b>${a.e}/${CAP}</b></div></div>
- <div class="games">${[['ttt','Tres en raya','Súper pro juega perfecto: con empatar ya ganas algo.','⭕'],['c4','Conecta 4','Junta 4 en línea antes que el NPC.','🔴'],['mines','Buscaminas','Descubre todo sin pisar una mina.','💣'],['sudoku','Sudoku','Llena el tablero. Con 3 errores pierdes.','🔢'],['nult','¡Última!','Bota todas tus cartas antes que el NPC.','🌈'],['nbj','21','Acércate a 21 sin pasarte y gánale al crupier.','🃏'],['npok','Póker','5 cartas y un cambio. Gana la mejor mano.','♠️'],['nhilo','Mayor o menor','Adivina seguidas si la carta sube o baja.','↕️'],['ndad','Dados','3 rondas de dados. Saca más puntos que el NPC.','🎲'],['nahor','Ahorcado','Adivina la palabra que eligió el NPC.','🪢']].map(([k,n,d,i])=>`<div class="game"><div class="gi">${i}</div><div><h3>${n}</h3><p>${d}</p><div class="lv">${LV.map(([l,ln,r])=>`<button type="button" class="tl" data-game="${k}" data-lv="${l}">${ln} <small>+${r}</small></button>`).join('')}</div></div></div>`).join('')}</div>`}
+ <div class="games">${[['ttt','Tres en raya','Súper pro juega perfecto: con empatar ya ganas algo.','⭕'],['nmono','Costa Rica × Andalucía','Compra lugares y cobra renta contra el NPC.','🗺️'],['c4','Conecta 4','Junta 4 en línea antes que el NPC.','🔴'],['mines','Buscaminas','Descubre todo sin pisar una mina.','💣'],['sudoku','Sudoku','Llena el tablero. Con 3 errores pierdes.','🔢'],['nult','¡Última!','Bota todas tus cartas antes que el NPC.','🌈'],['nbj','21','Acércate a 21 sin pasarte y gánale al crupier.','🃏'],['npok','Póker','5 cartas y un cambio. Gana la mejor mano.','♠️'],['nhilo','Mayor o menor','Adivina seguidas si la carta sube o baja.','↕️'],['ndad','Dados','3 rondas de dados. Saca más puntos que el NPC.','🎲'],['nahor','Ahorcado','Adivina la palabra que eligió el NPC.','🪢']].map(([k,n,d,i])=>`<div class="game"><div class="gi">${i}</div><div><h3>${n}</h3><p>${d}</p><div class="lv">${LV.map(([l,ln,r])=>`<button type="button" class="tl" data-game="${k}" data-lv="${l}">${ln} <small>+${r}</small></button>`).join('')}</div></div></div>`).join('')}</div>`}
 function lvInfo(l){return LV.find(x=>x[0]===l)}
 function gameBox(title,l,inner){ov(`<div class="box wide game-ov" role="dialog" aria-modal="true" aria-label="${esc(title)}"><button type="button" class="x" data-close aria-label="Cerrar">×</button><h3>${title} <span class="lvtag">${lvInfo(l)[1]}</span></h3>${inner}</div>`)}
 /* ---------- juegos de duelo contra el NPC ---------- */
@@ -1498,6 +1510,7 @@ const ACT={
   uult(d){d.ult[S.me]=true;sfx('hi');talk(S.me,'¡Última!');d.msg=`${NAME[S.me]} gritó ¡Última!`}}};
 function dact(a,ds){const d=S.duel;if(!d)return;
  if(a==='seen'){d.seen=Object.assign({},d.seen,{[S.me]:1});tab='juegos';save();render();return}
+ if(a==='mi'&&d.g==='mono'){ACT.mono.mi(d,ds);render();return}
  if(d.st!=='play')return;
  if(a==='rend'){ov(`<div class="box" role="dialog" aria-modal="true"><h3>¿Rendirte?</h3><p class="sub" style="margin:0 0 12px">${NAME[OTHER[S.me]]} gana el duelo${d.bet.t!=='nada'?' y se lleva la apuesta':''}.</p><div class="row"><button type="button" class="btn" id="ryes">Sí, me rindo</button><button type="button" class="btn alt" data-close>Seguir jugando</button></div></div>`);
   $('ryes').addEventListener('click',()=>{if(S.duel&&S.duel.st==='play'){settle(OTHER[S.me]);save()}close()});return}
@@ -1657,74 +1670,117 @@ Object.assign(ACT,{ases:{talk(d,ds){const t=ds.t,role=d.roles[S.me];if(d.pick[S.
  acc(d,ds){const t=ds.t;ov(`<div class="box" role="dialog" aria-modal="true"><h3>¿Acusar a ${esc(tname(t))}?</h3><p class="sub" style="margin:0 0 12px">Solo puedes acusar una vez. Si aciertas ganas; si te equivocas, pierdes el duelo.</p><div class="row"><button type="button" class="btn" id="ayes">Acusar</button><button type="button" class="btn alt" data-close>Mejor no</button></div></div>`);
   $('ayes').addEventListener('click',()=>{const D=S.duel;if(!D||D.st!=='play'||D.turn!==S.me){close();return}const ok=t===D.killer;D.pub.push(`${NAME[S.me]} acusó a ${tname(t)}… ${ok?'¡y acertó!':'y se equivocó.'}`);settle(ok?S.me:OTHER[S.me]);save();close()});return 'local'}}});
 /* ---------- De Madrid a San José (comprar lugares) ---------- */
-Object.assign(DG,{mono:['De Madrid a San José','Compra lugares de España y Costa Rica, cobra alquiler y construye.','🗺️']});
-Object.assign(DGR,{mono:['Tiras 2 dados y avanzas por el tablero. Al pasar por la Salida cobras 150.','Si caes en un lugar libre lo puedes comprar. Si es del otro, le pagas el alquiler.','Con los 2 lugares de un mismo color el alquiler se duplica y puedes construir hasta 4 casas y un hotel.','Si sacas dobles vuelves a tirar; con 3 dobles seguidos vas a la cárcel. Para salir pagas 50 o sacas dobles.','Ganas si el otro se queda sin dinero, o si al terminar las 25 rondas tienes más (dinero + lugares + casas).']});
+Object.assign(DG,{mono:['Costa Rica × Andalucía','Compra lugares de los dos lados, cobra renta y construye.','🗺️']});
+Object.assign(DGR,{mono:['Tiras 2 dados y avanzas por el tablero. Al pasar por la Salida cobras 200.','Si caes en un lugar libre lo puedes comprar. Si es del otro, le pagas la renta.','Con todos los lugares de un color la renta se duplica y puedes construir hasta 4 casitas y un hotelito.','Con dobles vuelves a tirar; con 3 dobles seguidos te vas a la Hamaca.','Hamaca: pierdes el próximo turno. Sorpresa: sacas una carta buena (Sorpresa) o mala (Trampa). Avión: por 50 vuelas a la casilla que quieras.','Ganas si el otro se queda sin dinero, o si al terminar las 20 rondas tienes más (dinero + lugares + casas).']});
 const MG={1:'#8b5a2b',2:'#5bc0eb',3:'#d63fa0',4:'#f39c12',5:'#e74c3c',6:'#f1c40f',7:'#27ae60',8:'#2d5bd7'},MHC=[0,50,50,100,100,150,150,200,200];
-const MB=[{t:'go',n:'Salida'},{t:'prop',n:'Puerto Viejo',g:1,p:60,c:'CR'},{t:'luck',n:'Sorpresa'},{t:'prop',n:'Cahuita',g:1,p:60,c:'CR'},{t:'air',n:'Aeropuerto SJO',p:200,c:'CR'},{t:'prop',n:'Tamarindo',g:2,p:100,c:'CR'},{t:'prop',n:'Santa Teresa',g:2,p:120,c:'CR'},
- {t:'jail',n:'Cárcel'},{t:'prop',n:'Monteverde',g:3,p:140,c:'CR'},{t:'prop',n:'Volcán Arenal',g:3,p:160,c:'CR'},{t:'tax',n:'Cuenta del súper',a:60},{t:'prop',n:'Manuel Antonio',g:4,p:180,c:'CR'},{t:'prop',n:'San José',g:4,p:200,c:'CR'},{t:'luck',n:'Sorpresa'},
- {t:'rest',n:'Hamaca'},{t:'prop',n:'Granada',g:5,p:220,c:'ES'},{t:'prop',n:'Sevilla',g:5,p:240,c:'ES'},{t:'air',n:'Aeropuerto Barajas',p:200,c:'ES'},{t:'prop',n:'Valencia',g:6,p:260,c:'ES'},{t:'luck',n:'Sorpresa'},{t:'prop',n:'Bilbao',g:6,p:280,c:'ES'},
- {t:'gojail',n:'¡A la cárcel!'},{t:'prop',n:'Ibiza',g:7,p:300,c:'ES'},{t:'prop',n:'Tenerife',g:7,p:320,c:'ES'},{t:'tax',n:'Multa de tráfico',a:100},{t:'prop',n:'Barcelona',g:8,p:350,c:'ES'},{t:'luck',n:'Sorpresa'},{t:'prop',n:'Madrid',g:8,p:400,c:'ES'}];
-const MICO={go:'🏁',luck:'❓',jail:'🚔',rest:'🏖️',gojail:'👮',tax:'💸',air:'✈️'},MCOL={fen:'#3d7bff',luxi:'#ff5f8a'};
-const mpos=i=>i<=7?[7,7-i]:i<=14?[7-(i-7),0]:i<=21?[0,i-14]:[i-21,7];
+const MP=(n,g,p,c)=>({t:'prop',n,g,p,c});
+const MB=[{t:'go',n:'Salida'},MP('Mezquita de Córdoba',3,160,'ES'),MP('Parque Corcovado',3,180,'CR'),MP('La Giralda · Sevilla',4,200,'ES'),MP('Río Celeste',4,220,'CR'),MP('Plaza de España',4,240,'ES'),
+ {t:'rest',n:'Hamaca'},MP('Playa Conchal',5,260,'CR'),MP('Tajo de Ronda',5,280,'ES'),MP('Valle de Tarrazú',6,300,'CR'),MP('Caminito del Rey',6,320,'ES'),MP('Tortuguero',6,340,'CR'),
+ {t:'luck',n:'Sorpresa'},MP('Catedral de Cádiz',7,350,'ES'),MP('Cerro Chirripó',7,360,'CR'),MP('Parque de Doñana',8,370,'ES'),MP('Teatro Nacional',8,390,'CR'),MP('La Alhambra · Granada',8,400,'ES'),
+ {t:'air',n:'Avión'},MP('Monteverde',2,140,'CR'),MP('Costa del Sol',2,120,'ES'),MP('Manuel Antonio',1,100,'CR'),MP('Pueblos Blancos',1,80,'ES'),MP('Volcán Arenal',1,60,'CR')];
+const MN=MB.length,MCOL={fen:'#3d7bff',luxi:'#ff5f8a'},MAIR=18,MREST=6;
+function mrect(i){const sg=k=>[185+129*(k-1),185+129*k],A=[25,185],Z=[830,1000];let x,y;
+ if(i===0){x=A;y=Z}else if(i<6){x=A;y=sg(6-i)}else if(i===6){x=A;y=A}else if(i<12){y=A;x=sg(i-6)}else if(i===12){x=Z;y=A}else if(i<18){x=Z;y=sg(i-12)}else if(i===18){x=Z;y=Z}else{y=Z;x=sg(24-i)}
+ return {l:x[0]/10.24,t:y[0]/10.24,w:(x[1]-x[0])/10.24,h:(y[1]-y[0])/10.24}}
+function mxy(i,p){const r=mrect(i),o=p==='fen'?-1:1;return [r.l+r.w/2+o*r.w*.2,r.t+r.h/2+o*r.h*.12]}
 const mgrp=g=>MB.map((s,i)=>s.g===g?i:-1).filter(i=>i>=0);
-const mfull=(d,i)=>{const s=MB[i];return s.t==='prop'&&mgrp(s.g).every(j=>d.own[j]===d.own[i])};
-function mrent(d,i){const s=MB[i],o=d.own[i];if(s.t==='air')return 25*MB.filter((x,j)=>x.t==='air'&&d.own[j]===o).length;const b=Math.round(s.p/10),lv=d.lv[i]||0;return lv?b*[0,4,10,25,40,55][lv]:(mfull(d,i)?b*2:b)}
+const mfull=(d,i)=>{const s=MB[i];return s.t==='prop'&&d.own[i]!=null&&mgrp(s.g).every(j=>d.own[j]===d.own[i])};
+function mrent(d,i){const s=MB[i],b=Math.round(s.p/10),lv=d.lv[i]||0;return lv?b*[0,4,10,25,40,55][lv]:(mfull(d,i)?b*2:b)}
 function mworth(d,p){let w=d.cash[p];MB.forEach((s,i)=>{if(d.own[i]===p)w+=s.p+(d.lv[i]||0)*MHC[s.g||0]});return w}
-const MCARDS=[['¡Te tocó la lotería de Navidad! Cobras 100.',(d,p)=>mpay(d,p,-100)],['Se te cayó el café en el teclado. Pagas 50.',(d,p)=>mpay(d,p,50)],['Pura vida: vas a la Salida y cobras 150.',(d,p)=>mgo(d,p,0,true)],
- ['Vuelo directo: vas al aeropuerto más cercano.',(d,p)=>{let i=d.pos[p];do{i=(i+1)%28}while(MB[i].t!=='air');mgo(d,p,i,true)}],['Te pillaron haciendo trampa en ¡Última!: vas a la cárcel.',(d,p)=>mjail(d,p)],
- ['¡Es tu cumpleaños! El otro te paga 30.',(d,p)=>{mpay(d,OTHER[p],30,p)}],['Le debes un helado al otro: le pagas 30.',(d,p)=>mpay(d,p,30,OTHER[p])],['Tormenta tropical en Guanacaste: retrocedes 3 casillas.',(d,p)=>mgo(d,p,(d.pos[p]+25)%28,false)],
- ['Siesta larga. No pasa nada… zzz.',()=>{}],['Encontraste 20 en un abrigo viejo. Cobras 20.',(d,p)=>mpay(d,p,-20)],['Reparaciones: pagas 25 por cada casa que tengas.',(d,p)=>{let n=0;MB.forEach((s,i)=>{if(d.own[i]===p)n+=d.lv[i]||0});mpay(d,p,25*n)}],
- ['Viaje a Madrid: avanzas hasta Madrid.',(d,p)=>mgo(d,p,27,true)],['Escapada a San José: avanzas hasta San José.',(d,p)=>mgo(d,p,12,true)],['Multa por gritar «¡Última!» a destiempo: pagas 40.',(d,p)=>mpay(d,p,40)],['Vendiste un dibujo del buzón. Cobras 50.',(d,p)=>mpay(d,p,-50)]];
+const Mn=(d,p)=>d.npc&&p!==S.me?'El NPC':NAME[p],mn=(d,p)=>d.npc&&p!==S.me?'el NPC':NAME[p];
+const MSORP=[['¡Te tocó la lotería de Navidad! Cobras 100.',(d,p)=>mpay(d,p,-100)],['Pura vida: vas a la Salida y cobras 200.',(d,p)=>mgo(d,p,0,'f')],['Vuelo gratis: vas al Avión y vuelas sin pagar.',(d,p)=>{mgo(d,p,MAIR,'f');d.free=1}],
+ ['¡Es tu cumpleaños! El otro te paga 30.',(d,p)=>mpay(d,OTHER[p],30,p)],['Encontraste 20 en un abrigo viejo. Cobras 20.',(d,p)=>mpay(d,p,-20)],['Escapada a la Alhambra: avanzas hasta Granada.',(d,p)=>mgo(d,p,17,'f')],
+ ['Escapada a Manuel Antonio: avanzas hasta allí.',(d,p)=>mgo(d,p,21,'f')],['Vendiste un dibujo del buzón. Cobras 50.',(d,p)=>mpay(d,p,-50)],['Te pagan un vale atrasado. Cobras 80.',(d,p)=>mpay(d,p,-80)]];
+const MTRAMPA=[['Se te cayó el café en el teclado. Pagas 50.',(d,p)=>mpay(d,p,50)],['Te quedaste dormido: vas a la Hamaca y pierdes un turno.',(d,p)=>mgo(d,p,MREST,'t')],['Le debes un helado al otro: le pagas 30.',(d,p)=>mpay(d,p,30,OTHER[p])],
+ ['Tormenta tropical: retrocedes 3 casillas.',(d,p)=>mgo(d,p,(d.pos[p]+MN-3)%MN,'b')],['Multa por gritar «¡Última!» a destiempo: pagas 40.',(d,p)=>mpay(d,p,40)],['Reparaciones: pagas 25 por cada casa que tengas.',(d,p)=>{let n=0;MB.forEach((s,i)=>{if(d.own[i]===p)n+=d.lv[i]||0});mpay(d,p,25*n)}],
+ ['Pagas la cena de los dos: 60 para el otro.',(d,p)=>mpay(d,p,60,OTHER[p])],['Se te rompió la maleta. Pagas 60.',(d,p)=>mpay(d,p,60)]];
 function mlog(d,t){d.msg=t;d.log.push(t);if(d.log.length>8)d.log.shift()}
 function mpay(d,p,a,to){d.cash[p]-=a;if(to)d.cash[to]+=a;if(d.cash[p]<0)mliq(d,p)}
 function mliq(d,p){const mine=MB.map((s,i)=>i).filter(i=>d.own[i]===p);
  for(const i of mine.sort((a,b)=>(d.lv[b]||0)-(d.lv[a]||0)))while(d.cash[p]<0&&(d.lv[i]||0)>0){d.lv[i]--;d.cash[p]+=MHC[MB[i].g]/2}
- for(const i of mine.sort((a,b)=>MB[a].p-MB[b].p)){if(d.cash[p]>=0)break;delete d.own[i];delete d.lv[i];d.cash[p]+=MB[i].p/2;mlog(d,`${NAME[p]} vendió ${MB[i].n} al banco para pagar.`)}
+ for(const i of mine.sort((a,b)=>MB[a].p-MB[b].p)){if(d.cash[p]>=0)break;delete d.own[i];delete d.lv[i];d.cash[p]+=MB[i].p/2;mlog(d,`${Mn(d,p)} vendió ${MB[i].n} al banco para pagar.`)}
  if(d.cash[p]<0)d.broke=p}
-function mjail(d,p){d.pos[p]=7;d.jail[p]=1;d.dbl=0;d.stop=true;sfx('pop')}
-function mgo(d,p,to,fwd){if(fwd&&(to<d.pos[p]||to===0&&d.pos[p]!==0)){d.cash[p]+=150;mlog(d,`${NAME[p]} pasó por la Salida y cobró 150.`)}d.pos[p]=to;mland(d,p,true)}
+function mpath(d,p,to,mode){let m=d.mv;if(!m||m.p!==p)m=d.mv={id:Date.now()+'-'+Math.random().toString(36).slice(2,6),p,path:[d.pos[p]]};let i=d.pos[p];
+ if(mode==='t')m.path.push('t'+to);else while(i!==to){i=(i+(mode==='b'?MN-1:1))%MN;m.path.push(i)}d.pos[p]=to}
+function mgo(d,p,to,mode){if(mode==='f'&&(to<d.pos[p]||to===0&&d.pos[p]!==0)){d.cash[p]+=200;mlog(d,`${Mn(d,p)} pasó por la Salida y cobró 200.`)}mpath(d,p,to,mode);mland(d,p,true)}
 function mland(d,p,fromCard){const i=d.pos[p],s=MB[i],o=OTHER[p];
- if(s.t==='prop'||s.t==='air'){const ow=d.own[i];if(ow==null){if(d.cash[p]>=s.p)d.ph='buy';else mlog(d,`${NAME[p]} cayó en ${s.n} pero no le alcanza para comprarlo.`)}
-  else if(ow===o){const r=mrent(d,i);mpay(d,p,r,o);mlog(d,`${NAME[p]} cayó en ${s.n} y le paga ${r} de alquiler a ${NAME[o]}.`);sfx('coin')}}
- else if(s.t==='tax'){mpay(d,p,s.a);mlog(d,`${NAME[p]} pagó ${s.a}: ${s.n}.`)}
- else if(s.t==='gojail'){mjail(d,p);mlog(d,`${NAME[p]} va a la cárcel.`)}
- else if(s.t==='luck'&&!fromCard){const c=MCARDS[Math.floor(Math.random()*MCARDS.length)];d.card=c[0];mlog(d,`Sorpresa para ${NAME[p]}: ${c[0]}`);c[1](d,p);sfx('bell')}}
-function mafter(d,again){if(d.broke)return;if(d.ph==='buy'){d.again=again;return}d.ph=again&&!d.stop?'roll':'end'}
-function mcheck(d){if(d.broke){mlog(d,`${NAME[d.broke]} se quedó sin dinero.`);settle(OTHER[d.broke]);return true}return false}
-Object.assign(INIT,{mono(d){return{pos:{fen:0,luxi:0},cash:{fen:1000,luxi:1000},own:{},lv:{},jail:{fen:0,luxi:0},ph:'roll',dice:[0,0],dbl:0,rd:1,max:25,log:[],msg:'¡Buen viaje! Empieza '+NAME[d.to]+'.',card:''}}});
-Object.assign(VIEW,{mono(d){const o=OTHER[S.me],fin=d.st==='done',my=!fin&&d.turn===S.me,mi=DSEL.mi;
- const cells=MB.map((s,i)=>{const [r,c]=mpos(i),ow=d.own[i],lv=d.lv[i]||0,tk=['fen','luxi'].filter(p=>d.pos[p]===i);
-  return `<button type="button" class="mc ${s.t} ${mi===i?'on':''}" style="grid-area:${r+1}/${c+1};${ow?`--ow:${MCOL[ow]}`:''}" data-da="mi" data-i="${i}" aria-label="${esc(s.n)}${ow?', de '+NAME[ow]:''}">${s.g?`<i class="band" style="background:${MG[s.g]}"></i>`:`<i class="ico">${MICO[s.t]}</i>`}<span class="mn">${esc(s.n)}</span>${lv?`<span class="hs">${lv===5?'🏨':'🏠'.repeat(lv)}</span>`:s.p&&!ow?`<span class="pr">${s.p}</span>`:''}${tk.length?`<span class="tks">${tk.map(p=>`<img src="chibis/${p}-normal.png" alt="${NAME[p]}">`).join('')}</span>`:''}</button>`}).join('');
- let info='';if(mi!=null){const s=MB[mi],ow=d.own[mi],lv=d.lv[mi]||0;info=`<div class="minfo"><b>${esc(s.n)}</b>${s.c?` <small>${s.c==='CR'?'Costa Rica':'España'}</small>`:''}<br>`;
-  if(s.t==='prop'){const b=Math.round(s.p/10);info+=`Precio ${s.p} · Alquiler ${b} (${b*2} con los 2 del color) · Casa ${MHC[s.g]}<br>Con casas: ${[1,2,3,4].map(n=>b*[0,4,10,25,40][n]).join(' / ')} · Hotel ${b*55}<br>${ow?`Dueño: ${NAME[ow]} · ${lv===5?'hotel':lv+' casa'+(lv===1?'':'s')}`:'Sin dueño'}`;
-   if(my&&ow===S.me&&mfull(d,mi)&&lv<5&&d.ph!=='buy')info+=`<div class="row"><button type="button" class="btn" data-da="build" data-i="${mi}" ${d.cash[S.me]<MHC[s.g]?'disabled':''}>Construir ${lv===4?'hotel':'casa'} (${MHC[s.g]})</button></div>`}
-  else if(s.t==='air')info+=`Precio 200 · Alquiler 25, o 50 si tiene los 2 aeropuertos${ow?` · Dueño: ${NAME[ow]}`:''}`;
-  else info+={go:'Cobras 150 cada vez que pasas.',luck:'Sacas una carta de sorpresa.',jail:'Si solo estás de visita, no pasa nada.',rest:'Descansas en la hamaca. No pasa nada.',gojail:'Vas directo a la cárcel.',tax:`Pagas ${s.a}.`}[s.t];info+='</div>'}
- const jailed=d.jail[S.me]>0;let act='';
- if(my){if(d.ph==='roll')act=`<button type="button" class="btn" data-da="mroll">🎲 Tirar dados</button>${jailed&&d.cash[S.me]>=50?`<button type="button" class="btn alt" data-da="mbail">Pagar 50 y salir</button>`:''}`;
-  else if(d.ph==='buy'){const s=MB[d.pos[S.me]];act=`<button type="button" class="btn" data-da="mbuy">Comprar ${esc(s.n)} (${s.p})</button><button type="button" class="btn alt" data-da="mskip">No comprar</button>`}
-  else if(d.ph==='end')act=`<button type="button" class="btn" data-da="mend">Terminar turno</button>`}
- return `<div class="mboard">${cells}<div class="mcen"><b class="mt">De Madrid<br>a San José</b>
-  <div class="mcash"><span style="--ow:${MCOL[S.me]}">Tú ${d.cash[S.me]}</span><span style="--ow:${MCOL[o]}">${NAME[o]} ${d.cash[o]}</span></div>
-  <small>Ronda ${Math.min(d.rd,d.max)} de ${d.max}${jailed?' · estás en la cárcel':''}</small>
-  ${d.dice[0]?`<div class="dice mdice">${die(d.dice[0],false,0,false)}${die(d.dice[1],false,1,false)}</div>`:''}
-  <p class="msg">${esc(d.msg||'')}</p>${act?`<div class="row">${act}</div>`:(!fin?`<p class="msg">Turno de ${NAME[d.turn]}…</p>`:'')}</div></div>${info||'<p class="msg">Toca una casilla para ver sus datos y construir.</p>'}
-  ${fin?`<p class="msg">Patrimonio final: Tú ${mworth(d,S.me)} · ${NAME[o]} ${mworth(d,o)}</p>`:''}`}});
-Object.assign(ACT,{mono:{
- mi(d,ds){DSEL.mi=DSEL.mi===+ds.i?null:+ds.i;return 'local'},
- mroll(d){if(d.ph!=='roll')return 'local';const p=S.me,a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);d.dice=[a,b];d.card='';d.stop=false;sfx('boom');
-  if(d.jail[p]>0){if(a===b){d.jail[p]=0;mlog(d,`${NAME[p]} sacó dobles y sale de la cárcel.`)}else if(d.jail[p]>=3){d.jail[p]=0;mpay(d,p,50);mlog(d,`${NAME[p]} pagó 50 y sale de la cárcel.`);if(mcheck(d))return}else{d.jail[p]++;mlog(d,`${NAME[p]} sacó ${a} y ${b}: sigue en la cárcel.`);d.ph='end';return}
-   const from=d.pos[p];d.pos[p]=(from+a+b)%28;if(d.pos[p]<from){d.cash[p]+=150}mlog(d,`${NAME[p]} sacó ${a} y ${b} y cayó en ${MB[d.pos[p]].n}.`);mland(d,p);if(mcheck(d))return;mafter(d,false);return}
-  d.dbl=a===b?d.dbl+1:0;if(d.dbl>=3){mjail(d,p);mlog(d,`${NAME[p]} sacó 3 dobles seguidos: ¡a la cárcel!`);d.ph='end';return}
-  const from=d.pos[p];d.pos[p]=(from+a+b)%28;const passed=d.pos[p]<from;if(passed)d.cash[p]+=150;
-  mlog(d,`${NAME[p]} sacó ${a} y ${b} y cayó en ${MB[d.pos[p]].n}.${passed?' Pasó por la Salida: +150.':''}${a===b?' ¡Dobles!':''}`);mland(d,p);if(mcheck(d))return;mafter(d,a===b)},
- mbail(d){const p=S.me;if(!d.jail[p]||d.cash[p]<50)return 'local';d.cash[p]-=50;d.jail[p]=0;mlog(d,`${NAME[p]} pagó 50 y sale de la cárcel.`);sfx('coin')},
- mbuy(d){const p=S.me,i=d.pos[p],s=MB[i];if(d.ph!=='buy'||d.cash[p]<s.p)return 'local';d.cash[p]-=s.p;d.own[i]=p;mlog(d,`${NAME[p]} compró ${s.n} por ${s.p}.${mfull(d,i)?' ¡Ya tiene todo el color!':''}`);sfx('coin');d.ph='x';mafter(d,d.again)},
- mskip(d){if(d.ph!=='buy')return 'local';mlog(d,`${NAME[S.me]} no compró ${MB[d.pos[S.me]].n}.`);d.ph='x';mafter(d,d.again)},
- build(d,ds){const i=+ds.i,p=S.me,s=MB[i],lv=d.lv[i]||0;if(d.own[i]!==p||!mfull(d,i)||lv>=5||d.cash[p]<MHC[s.g]||d.ph==='buy')return 'local';d.cash[p]-=MHC[s.g];d.lv[i]=lv+1;mlog(d,`${NAME[p]} construyó ${lv===4?'un hotel':'una casa'} en ${s.n}.`);sfx('rise')},
- mend(d){if(d.ph!=='end')return 'local';const o=OTHER[S.me];d.dbl=0;d.ph='roll';d.dice=[0,0];d.turn=o;if(o===d.to)d.rd++;
-  if(d.rd>d.max){const a=mworth(d,'fen'),b=mworth(d,'luxi');mlog(d,`Se acabaron las rondas. Fen ${a} · Luxi ${b}.`);settle(a===b?'T':a>b?'fen':'luxi');return}
-  mlog(d,`Le toca a ${NAME[o]}.`)}}});
+ if(s.t==='prop'){const ow=d.own[i];if(ow==null){if(d.cash[p]>=s.p)d.ph='buy';else mlog(d,`${Mn(d,p)} cayó en ${s.n} pero no le alcanza para comprarlo.`)}
+  else if(ow===o){const r=mrent(d,i);mpay(d,p,r,o);mlog(d,`${Mn(d,p)} cayó en ${s.n} y le paga ${r} de renta a ${mn(d,o)}.`);d.ev={id:Date.now()+'-'+Math.random().toString(36).slice(2,6),k:'rent',p,o,r};sfx('coin')}}
+ else if(s.t==='rest'){d.skip[p]=1;d.stop=true;mlog(d,`${Mn(d,p)} se tumbó en la Hamaca: pierde el próximo turno 💤`)}
+ else if(s.t==='air'){d.ph='fly';d.free=0}
+ else if(s.t==='luck'&&!fromCard){const good=Math.random()<.5,L=good?MSORP:MTRAMPA,c=L[Math.floor(Math.random()*L.length)];d.card={k:good?'s':'t',t:c[0]};mlog(d,`${good?'Sorpresa':'Trampa'} para ${mn(d,p)}: ${c[0]}`);c[1](d,p);sfx(good?'bell':'shield')}}
+function mafter(d,again){if(d.broke)return;if(d.ph==='buy'||d.ph==='fly'){d.again=again;return}d.ph=again&&!d.stop?'roll':'end'}
+function mfin(d,w){if(d.npc){d.st='done';d.w=w}else settle(w)}
+function mcheck(d){if(d.broke){mlog(d,`${Mn(d,d.broke)} se quedó sin dinero.`);mfin(d,OTHER[d.broke]);return true}return false}
+function mRoll(d,p){if(d.ph!=='roll')return false;const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);d.dice=[a,b];d.card=null;d.stop=false;d.mv=null;sfx('boom');
+ d.dbl=a===b?d.dbl+1:0;if(d.dbl>=3){mpath(d,p,MREST,'t');d.skip[p]=1;d.dbl=0;mlog(d,`${Mn(d,p)} sacó 3 dobles seguidos: ¡a la Hamaca! Pierde el próximo turno.`);d.ph='end';return true}
+ const from=d.pos[p],to=(from+a+b)%MN,passed=to<from;mpath(d,p,to,'f');if(passed)d.cash[p]+=200;
+ mlog(d,`${Mn(d,p)} sacó ${a} y ${b} y cayó en ${MB[to].n}.${passed?' Pasó por la Salida: +200.':''}${a===b?' ¡Dobles!':''}`);mland(d,p);if(mcheck(d))return true;mafter(d,a===b);return true}
+function mBuy(d,p){const i=d.pos[p],s=MB[i];if(d.ph!=='buy'||d.cash[p]<s.p)return false;d.cash[p]-=s.p;d.own[i]=p;mlog(d,`${Mn(d,p)} compró ${s.n} por ${s.p}.${mfull(d,i)?' ¡Ya tiene todo el color!':''}`);sfx('coin');d.ph='x';mafter(d,d.again);return true}
+function mSkip(d,p){if(d.ph!=='buy')return false;mlog(d,`${Mn(d,p)} no compró ${MB[d.pos[p]].n}.`);d.ph='x';mafter(d,d.again);return true}
+function mFly(d,p,i){if(d.ph!=='fly'||!(i>=0&&i<MN)||i===MAIR)return false;const c=d.free?0:50;if(d.cash[p]<c)return false;d.cash[p]-=c;d.free=0;d.mv=null;const passed=i<d.pos[p];if(passed)d.cash[p]+=200;
+ mpath(d,p,i,'t');mlog(d,`${Mn(d,p)} voló a ${MB[i].n}${c?' por 50':' gratis'}.${passed?' Pasó por la Salida: +200.':''}`);sfx('swoosh');d.ph='x';mland(d,p);if(mcheck(d))return true;mafter(d,d.again);return true}
+function mNoFly(d,p){if(d.ph!=='fly')return false;mlog(d,`${Mn(d,p)} prefirió no volar.`);d.ph='x';d.free=0;mafter(d,d.again);return true}
+function mBuild(d,p,i){const s=MB[i],lv=d.lv[i]||0;if(!s||d.own[i]!==p||!mfull(d,i)||lv>=5||d.cash[p]<MHC[s.g]||d.ph==='buy'||d.ph==='fly')return false;d.cash[p]-=MHC[s.g];d.lv[i]=lv+1;mlog(d,`${Mn(d,p)} construyó ${lv===4?'un hotelito':'una casita'} en ${s.n}.`);sfx('rise');return true}
+function mEnd(d,p){if(d.ph!=='end')return false;d.dbl=0;d.ph='roll';d.dice=[0,0];d.card=null;let nx=OTHER[p],msg=`Le toca a ${mn(d,nx)}.`;
+ for(let k=0;k<2;k++){if(nx===d.to)d.rd++;if(d.rd>d.max||!d.skip[nx])break;d.skip[nx]=0;msg=`${Mn(d,nx)} sigue en la Hamaca 💤 Vuelve a tirar ${mn(d,OTHER[nx])}.`;nx=OTHER[nx]}
+ d.turn=nx;if(d.rd>d.max){const a=mworth(d,'fen'),b=mworth(d,'luxi');mlog(d,`Se acabaron las rondas. ${mn(d,'fen')} ${a} · ${mn(d,'luxi')} ${b}.`);mfin(d,a===b?'T':a>b?'fen':'luxi');return true}
+ mlog(d,msg);return true}
+const MRX={get:{fen:['¡Paga, paga! 🤑','Gracias por tu donación 😏','Pasa por caja','Esto me lo gasto en tu honor','Así me gusta, puntual'],luxi:['¡Gracias! 💸','Pasa por caja 😊','Qué bien me viene esto','¡A pagar!']},
+ pay:{fen:['Esto es un robo 😤','Me las vas a pagar…','Qué cara está la vida aquí','Te lo devuelvo con intereses, ya verás'],luxi:['Ay, mi dinerito 😢','Vale, vale…','Qué caro 😅']}};
+const MSEEN=new Set();
+function mtok(d,p){return d.npc&&p!==S.me?'<b class="bot" aria-hidden="true">🤖</b>':`<img src="chibis/${p}-cara.png" alt="">`}
+function mtime(d){return d.mv?d.mv.path.reduce((t,x)=>t+(typeof x==='string'?750:170),0)+250:0}
+function mpost(d){const R=document.querySelector('.mbd');if(!R)return;let wait=0;
+ if(d.mv&&!MSEEN.has(d.mv.id)){MSEEN.add(d.mv.id);const el=R.querySelector(`.mtk[data-p="${d.mv.p}"]`);const card=R.querySelector('.mcard');
+  if(el&&!reduce){const P=d.mv.path,set=(i,tp)=>{const [x,y]=mxy(i,d.mv.p);el.classList.toggle('tp',!!tp);el.style.left=x+'%';el.style.top=y+'%'};
+   el.style.transition='none';set(P[0]);void el.offsetWidth;el.style.transition='';let t=60;
+   for(let k=1;k<P.length;k++){const x=P[k],tp=typeof x==='string';setTimeout(()=>{set(tp?+x.slice(1):x,tp);if(!tp)sfx('blip')},t);t+=tp?750:170}
+   wait=t+100;if(card){card.classList.add('wait');setTimeout(()=>card.classList.remove('wait'),wait)}}}
+ if(d.ev&&!MSEEN.has(d.ev.id)&&d.st!=='done'){MSEEN.add(d.ev.id);const e=d.ev,pick=a=>a[Math.floor(Math.random()*a.length)],real=p=>!d.npc||p===S.me;
+  setTimeout(()=>{if(real(e.o)){talk(e.o,pick(MRX.get[e.o]));mood(e.o,'feliz');PET[e.o].until=performance.now()+3000}
+   if(real(e.p))setTimeout(()=>{talk(e.p,pick(MRX.pay[e.p]));mood(e.p,'triste');PET[e.p].until=performance.now()+3000},1300)},wait)}}
+function mview(d,A){const me=S.me,o=OTHER[me],fin=d.st==='done',my=!fin&&d.turn===me,mi=DSEL.mi,fly=my&&d.ph==='fly',canFly=fly&&(d.free||d.cash[me]>=50);
+ const cells=MB.map((s,i)=>{const r=mrect(i),ow=d.own[i],lv=d.lv[i]||0,f=canFly&&i!==MAIR;
+  return `<button type="button" class="mc ${mi===i?'on':''} ${f?'fly':''}" style="left:${r.l}%;top:${r.t}%;width:${r.w}%;height:${r.h}%;${ow?`--ow:${MCOL[ow]}`:''}" ${A}="${f?'mfly':'mi'}" data-i="${i}" aria-label="${esc(s.n)}${ow?', de '+mn(d,ow):''}${f?': volar aquí':''}">${ow?`<i class="own">${mtok(d,ow)}</i>`:''}${lv?`<span class="hs">${lv===5?'🏨':'🏠'.repeat(lv)}</span>`:''}</button>`}).join('');
+ const tks=['fen','luxi'].map(p=>{const [x,y]=mxy(d.pos[p],p);return `<span class="mtk" data-p="${p}" style="left:${x}%;top:${y}%;--c:${MCOL[p]}">${mtok(d,p)}</span>`}).join('');
+ const card=d.card?`<div class="mcard ${d.card.k}" role="status" style="left:${d.card.k==='s'?31.5:68.5}%;top:${d.card.k==='s'?32:68.5}%"><b>${d.card.k==='s'?'🎁 Sorpresa':'⚠️ Trampa'}</b><p>${esc(d.card.t)}</p></div>`:'';
+ let info='';if(mi!=null&&MB[mi]){const s=MB[mi],ow=d.own[mi],lv=d.lv[mi]||0;info=`<div class="minfo"><b>${esc(s.n)}</b>${s.c?` <small>${s.c==='CR'?'🇨🇷 Costa Rica':'🇪🇸 Andalucía'}</small>`:''}<br>`;
+  if(s.t==='prop'){const b=Math.round(s.p/10);info+=`<i class="gdot" style="background:${MG[s.g]}"></i>Grupo: ${mgrp(s.g).map(j=>esc(MB[j].n)).join(', ')}<br>Precio ${s.p} · Renta ${b} (${b*2} con todo el color) · Casita ${MHC[s.g]}<br>Con casitas: ${[1,2,3,4].map(n=>b*[0,4,10,25,40][n]).join(' / ')} · Hotelito ${b*55}<br>${ow?`Dueño: ${mn(d,ow)} · ${lv===5?'hotelito':lv+' casita'+(lv===1?'':'s')}`:'Sin dueño'}`;
+   if(my&&ow===me&&mfull(d,mi)&&lv<5&&d.ph!=='buy'&&d.ph!=='fly')info+=`<div class="row"><button type="button" class="btn" ${A}="build" data-i="${mi}" ${d.cash[me]<MHC[s.g]?'disabled':''}>Construir ${lv===4?'hotelito':'casita'} (${MHC[s.g]})</button></div>`}
+  else info+={go:'Cobras 200 cada vez que pasas.',luck:'Sacas una carta: Sorpresa (buena) o Trampa (mala).',rest:'Te tumbas en la hamaca y pierdes el próximo turno.',air:'Por 50 vuelas a la casilla que quieras.'}[s.t];info+='</div>'}
+ let act='';if(my){if(d.ph==='roll')act=`<button type="button" class="btn" ${A}="mroll">🎲 Tirar dados</button>`;
+  else if(d.ph==='buy'){const s=MB[d.pos[me]];act=`<button type="button" class="btn" ${A}="mbuy">Comprar ${esc(s.n)} (${s.p})</button><button type="button" class="btn alt" ${A}="mskip">No comprar</button>`}
+  else if(fly)act=`<p class="mmsg">${canFly?`Toca la casilla a la que quieres volar${d.free?' (gratis)':' (50)'}.`:'No te alcanza para volar.'}</p><button type="button" class="btn alt" ${A}="mnofly">No volar</button>`;
+  else if(d.ph==='end')act=`<button type="button" class="btn" ${A}="mend">Terminar turno</button>`}
+ setTimeout(()=>mpost(d),0);
+ return `<div class="mwrap"><div class="mbd">${cells}${tks}${card}</div><div class="mpan">
+  <div class="mcash">${[me,o].map(p=>`<span style="--ow:${MCOL[p]}">${mtok(d,p)}<span>${p===me?'Tú':esc(Mn(d,p))}<br><b>${d.cash[p]}</b></span>${d.skip[p]?' 💤':''}</span>`).join('')}</div>
+  <div class="mst"><small>Ronda ${Math.min(d.rd,d.max)} de ${d.max}</small>${d.dice[0]?`<div class="dice mdice">${die(d.dice[0],false,0,false)}${die(d.dice[1],false,1,false)}</div>`:''}</div>
+  <p class="mmsg">${esc(d.msg||'')}</p>${act?`<div class="row">${act}</div>`:(!fin?`<p class="mmsg">Turno de ${mn(d,d.turn)}…</p>`:'')}
+  ${info||'<p class="mmsg sub2">Toca una casilla para ver sus datos y construir.</p>'}
+  ${fin?`<p class="mmsg">Patrimonio final: Tú ${mworth(d,me)} · ${esc(Mn(d,o))} ${mworth(d,o)}</p>`:''}</div></div>`}
+Object.assign(INIT,{mono(d){return{pos:{fen:0,luxi:0},cash:{fen:1500,luxi:1500},own:{},lv:{},skip:{fen:0,luxi:0},ph:'roll',dice:[0,0],dbl:0,rd:1,max:20,log:[],msg:'¡Buen viaje! Empieza '+NAME[d.to]+'.',card:null}}});
+Object.assign(VIEW,{mono:d=>mview(d,'data-da')});
+const mw=f=>(d,ds)=>f(d,S.me,ds&&+ds.i)?undefined:'local';
+Object.assign(ACT,{mono:{mi(d,ds){DSEL.mi=DSEL.mi===+ds.i?null:+ds.i;return 'local'},mroll:mw(mRoll),mbuy:mw(mBuy),mskip:mw(mSkip),mfly:mw(mFly),mnofly:mw(mNoFly),build:mw(mBuild),mend:mw(mEnd)}});
+/* contra el NPC */
+function nmono(l){const o=OTHER[S.me],T='Costa Rica × Andalucía';const G=Object.assign({npc:true,g:'mono',by:S.me,to:S.me,turn:S.me,st:'play'},INIT.mono({to:S.me}));G.msg='¡Buen viaje! Empiezas tú.';if(l==='super')G.cash[o]+=300;DSEL.mi=null;
+ npcBox(T,l,nmono,{facil:'El NPC compra a lo loco y no construye.',normal:'El NPC compra con cabeza y construye a veces.',pro:'El NPC va a por los colores completos y construye mucho.',super:'El NPC empieza con 300 más y no perdona.'}[l]);
+ const box=$('gb');box.classList.add('mnpc');const draw=()=>{if(box.isConnected)box.innerHTML=mview(G,'data-a')};
+ const fin=()=>{const w=G.w;setTimeout(()=>{if(box.isConnected)npcEnd(w===S.me,l,T,w==='T')},mtime(G))};
+ const res={facil:1e9,normal:300,pro:150,super:80}[l];
+ const npc=()=>{if(!box.isConnected||G.st==='done'||G.turn!==o)return;const id0=G.mv&&G.mv.id;
+  if(G.ph==='roll')mRoll(G,o);
+  else if(G.ph==='buy'){const s=MB[G.pos[o]],c=G.cash[o],comp=mgrp(s.g).every(j=>j===G.pos[o]||G.own[j]===o);const yes=l==='facil'?Math.random()<.6:l==='normal'?c-s.p>=120:(c-s.p>=60||comp&&c>=s.p);yes?mBuy(G,o):mSkip(G,o)}
+  else if(G.ph==='fly'){let best=-1;if(l!=='facil'){const fee=G.free?0:50,cand=MB.map((s,i)=>i).filter(i=>MB[i].t==='prop'&&G.own[i]==null&&G.cash[o]-fee-MB[i].p>=100);if(cand.length)best=cand.sort((a,b)=>MB[b].p-MB[a].p)[0]}best>=0?mFly(G,o,best):mNoFly(G,o)}
+  else if(G.ph==='end'){for(let k=0;k<3;k++){const c=MB.map((s,i)=>i).filter(i=>G.own[i]===o&&mfull(G,i)&&(G.lv[i]||0)<5&&G.cash[o]-MHC[MB[i].g]>=res).sort((a,b)=>(G.lv[a]||0)-(G.lv[b]||0));if(!c.length)break;mBuild(G,o,c[0])}mEnd(G,o)}
+  draw();if(G.st==='done')return fin();const moved=G.mv&&G.mv.id!==id0;setTimeout(npc,(moved?mtime(G):0)+800)};
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||G.st==='done')return;const a=b.dataset.a,i=+b.dataset.i;
+  if(a==='mi'){DSEL.mi=DSEL.mi===i?null:i;draw();return}if(G.turn!==S.me)return;
+  const F={mroll:mRoll,mbuy:mBuy,mskip:mSkip,mfly:mFly,mnofly:mNoFly,build:mBuild,mend:mEnd}[a];if(!F||!F(G,S.me,i))return;draw();
+  if(G.st==='done')return fin();if(G.turn===o)setTimeout(npc,900)});
+ draw()}
 /* ---------- chat ---------- */
 let CHAT=[],CHATERR=false,chatFirst=true,CDRAFT='';
 const chatSeen=()=>{try{return +localStorage.getItem('vales-chat-'+S.me)||0}catch(e){return 0}};
@@ -1881,7 +1937,7 @@ $('nform').addEventListener('submit',e=>{e.preventDefault();S.notes[S.me]=$('not
 $('mute').addEventListener('click',()=>{MUTE=!MUTE;try{localStorage.setItem('vales-mute',MUTE?'1':'0')}catch(e){}renderMute();if(!MUTE){ac();sfx('blip')}});
 $('emo').addEventListener('click',e=>{const b=e.target.closest('[data-mood]');if(!b)return;S.moods[S.me]=b.dataset.mood;sfx('blip');save();PET[S.me].until=0;mood(S.me,b.dataset.mood);renderEmo()});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-c],[data-buy],[data-daily],[data-ask],[data-use],[data-ful],[data-shield],[data-close],[data-reset],[data-online],[data-copy],[data-draw],[data-song],[data-play],[data-fdraw],[data-fuse],[data-alb],[data-apg],[data-adl],[data-flip],[data-rasc],[data-rul],[data-season],[data-t2],[data-game],[data-padopt],[data-paccept],[data-preject],[data-pcancel],[data-da],[data-duel],[data-dans],[data-emo]');if(!t)return;const d=t.dataset;
- if(d.c)showCard(+d.c);if(d.buy)buy(d.buy);if(d.ask)ask(+d.ask);if(d.use)use(+d.use);if(d.ful)fulfil(+d.ful);if(d.shield)shield(+d.shield);if('close' in d)close();if('online' in d)createOnline();if('draw' in d)newDrawing();if('fuse' in d)fuse();if(d.alb)albView(+d.alb);if('adl' in d)albDownload();if('flip' in d)coinFlip();if(d.rasc)rasca(+d.rasc);if('rul' in d)ruleta();if(d.apg)turn(+d.apg);if('season' in d)newSeason();if(d.t2){tab=d.t2;render()}if(d.padopt)proposePet(d.padopt);if('paccept' in d)acceptPet();if('preject' in d||'pcancel' in d){const r='preject' in d;S.petProp=null;save();render();toast(r?'Propuesta rechazada.':'Propuesta cancelada.')}if(d.game&&!d.c){({ttt,c4,mines,sudoku,nult,nbj,npok,nhilo,ndad,nahor})[d.game](d.lv)}if(d.da)dact(d.da,d);if(d.emo)sendEmo(d.emo);if(d.duel)proposeDuel(d.duel);if(d.dans)duelAns(d.dans==='1');if('song' in d)newSong();if(d.play)play(+d.play);if('copy' in d){const l=$('lnk');l.select();(navigator.clipboard?navigator.clipboard.writeText(l.value):Promise.reject()).then(()=>toast('Link copiado. Mándaselo por WhatsApp.'),()=>toast('Mantén presionado el link para copiarlo.'))}
+ if(d.c)showCard(+d.c);if(d.buy)buy(d.buy);if(d.ask)ask(+d.ask);if(d.use)use(+d.use);if(d.ful)fulfil(+d.ful);if(d.shield)shield(+d.shield);if('close' in d)close();if('online' in d)createOnline();if('draw' in d)newDrawing();if('fuse' in d)fuse();if(d.alb)albView(+d.alb);if('adl' in d)albDownload();if('flip' in d)coinFlip();if(d.rasc)rasca(+d.rasc);if('rul' in d)ruleta();if(d.apg)turn(+d.apg);if('season' in d)newSeason();if(d.t2){tab=d.t2;render()}if(d.padopt)proposePet(d.padopt);if('paccept' in d)acceptPet();if('preject' in d||'pcancel' in d){const r='preject' in d;S.petProp=null;save();render();toast(r?'Propuesta rechazada.':'Propuesta cancelada.')}if(d.game&&!d.c){({ttt,c4,mines,sudoku,nult,nbj,npok,nhilo,ndad,nahor,nmono})[d.game](d.lv)}if(d.da)dact(d.da,d);if(d.emo)sendEmo(d.emo);if(d.duel)proposeDuel(d.duel);if(d.dans)duelAns(d.dans==='1');if('song' in d)newSong();if(d.play)play(+d.play);if('copy' in d){const l=$('lnk');l.select();(navigator.clipboard?navigator.clipboard.writeText(l.value):Promise.reject()).then(()=>toast('Link copiado. Mándaselo por WhatsApp.'),()=>toast('Mantén presionado el link para copiarlo.'))}
  if('daily' in d){const today=new Date().toDateString();if(me().daily!==today){me().daily=today;me().coins+=10;sfx('coin');save();render();mood(S.me,'feliz',3000,'+10 monedas')}}
  if('reset' in d){ov(`<div class="box" role="dialog" aria-modal="true"><h3>¿Empezar de nuevo?</h3><p class="sub" style="margin:0 0 12px">Se borran las cartas, monedas, cobros y el álbum.</p><div class="row"><button type="button" class="btn" id="yes">Sí, empezar</button><button type="button" class="btn alt" data-close>Cancelar</button></div></div>`);$('yes').addEventListener('click',()=>{const m=S.me;S=fresh();S.me=m;save();close()})}});
 function fit(){const R=document.documentElement,pc=innerWidth>=900,z=pc?Math.max(.7,Math.min(1,innerHeight/900,innerWidth/1500)):1;R.style.zoom=z===1?'':String(z);R.style.setProperty('--vh',(innerHeight/z)+'px')}
