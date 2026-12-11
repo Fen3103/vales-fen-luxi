@@ -1852,7 +1852,7 @@ const CHARLAS=[[['fen','Oye Luxi…'],['luxi','¿Qué?'],['fen','Nada, nada 😏
  [['luxi','¿Qué haces?'],['fen','Pensando en ti'],['luxi','¿Cosas buenas?'],['fen','Buenas no… mejores 😏'],['luxi','No quiero saber 🙈']],
  [['fen','¿Te digo un secreto?'],['luxi','Dime'],['fen','Mejor te lo enseño en persona 😏'],['luxi','Qué misterioso…']],
  [['luxi', 'Ayúdame, que no me cabe en la maleta 😩'], ['fen', 'Casi digo una animalada… se nota que no he dormido 😅'], ['luxi', 'Te jodes, dime qué es'], ['fen', 'No, porque me da gueguencha 🙈']],
- [['luxi', 'Uf, es que es muy grande, no sé si me va a entrar 😩'], ['fen', 'Casi digo una animalada… se nota que no he dormido 😅'], ['luxi', 'Te jodes, dime qué es'], ['fen', 'No, porque me da gueguencha 🙈']],
+ [['luxi', 'Este bote está durísimo, no hay manera de abrirlo 😩'], ['fen', 'Casi digo una animalada… se nota que no he dormido 😅'], ['luxi', 'Te jodes, dime qué es'], ['fen', 'No, porque me da gueguencha 🙈']],
  [['luxi', 'Se me ha puesto dura la masa del pan… 😩'], ['fen', 'Casi digo una animalada… se nota que no he dormido 😅'], ['luxi', 'Te jodes, dime qué es'], ['fen', 'No, porque me da gueguencha 🙈']]];
 function charla(){if($('ov').classList.contains('on')||document.hidden||sleepy('fen')||sleepy('luxi'))return;let i;do{i=Math.floor(Math.random()*CHARLAS.length)}while(CHARLAS.length>1&&(charla.u||[]).includes(i));charla.u=[i,...(charla.u||[])].slice(0,15);const c=CHARLAS[i];
  c.forEach(([p,t],j)=>setTimeout(()=>talk(p,typeof t==='function'?t():t),j*2800))}
