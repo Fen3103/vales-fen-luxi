@@ -203,10 +203,10 @@ function save(){if(!online){try{localStorage.setItem(KEY,JSON.stringify(S))}catc
   .then(v=>{baseV=v}).catch(e=>{toast(e.message==='conflict'?`${NAME[OTHER[ME]]} hizo algo al mismo tiempo. Revisa y vuelve a intentarlo.`:'Sin conexión: no se guardó. Revisa el internet.')}))}
 function hasFB(){return !!(window.firebase&&firebase.firestore)}
 function fbInit(){if(!firebase.apps.length)firebase.initializeApp(FBCFG);return firebase.auth().currentUser?Promise.resolve():firebase.auth().signInAnonymously()}
-function rid(){const a=new Uint8Array(18);crypto.getRandomValues(a);return Array.from(a,b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('')}
+function rid(){const a=new Uint8Array(24);crypto.getRandomValues(a);return Array.from(a,b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('')}
 async function createOnline(){if(!hasFB()){toast('El juego en línea funciona desde la página de GitHub.');return}
  try{await fbInit();const id=rid();const st=fresh();delete st.me;await firebase.firestore().collection('partidas').doc(id).set({s:JSON.stringify(st),v:1,at:Date.now()});
-  try{localStorage.setItem('vales-me-'+id,'fen')}catch(e){}location.href=location.pathname+'?p='+id}catch(e){toast('No se pudo crear la partida en línea.')}}
+  try{localStorage.setItem('vales-me-'+id,'fen')}catch(e){}location.href=location.pathname+'?p='+id}catch(e){toast('No se pudo crear la partida en línea ('+(e.code||e.message)+').')}}
 function shareLink(){return location.origin+location.pathname+'?p='+GID+'&soy=luxi'}
 function onRemote(st,v){const old=S;S=st;S.me=ME;baseV=v;if(!S.moods)S.moods={fen:'normal',luxi:'normal'};if(!S.notes)S.notes={fen:'',luxi:''};
  if(old&&old.reqs&&ready){const nw=S.reqs.filter(r=>r.to===ME&&r.st==='pend'&&!old.reqs.some(o=>o.id===r.id));
