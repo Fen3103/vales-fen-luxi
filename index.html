@@ -658,7 +658,7 @@ function render(){renderTop();renderTabs();renderCbtn();const m=$('main');const 
   const sec=(t,ic,btn,L,vac)=>`<section class="bzs"><div class="bzh"><h3>${ic} ${t} <small>${L.length||''}</small></h3>${btn}</div>${L.length?`<div class="bz">${L.map(bzItem).join('')}</div>`:`<div class="empty">${vac}</div>`}</section>`;
   m.innerHTML=`<h2>Buzón</h2><p class="sub">Dibujos y canciones para ${NAME[o]}. No dan puntos: son porque sí.</p>`
    +sec('Dibujos','🎨','<button type="button" class="btn" data-draw>Hacer un dibujo</button>',dib,'Todavía no hay dibujos. Manda el primero.')
-   +sec('Canciones','🎵','<button type="button" class="btn alt" data-song>Dedicar una canción</button>',can,'Todavía no hay canciones. Dedica la primera.');return}
+   +sec('Canciones','🎵','<button type="button" class="btn alt" data-song>Compartir una canción</button>',can,'Todavía no hay canciones. Comparte la primera.');return}
  if(tab==='marcador'){const F=S.players.fen,L=S.players.luxi,tot=Math.max(1,F.pts+L.pts);const over=sOver(),n=S.season.n,day=Math.min(S.season.dias,Math.floor((Date.now()-S.season.ini)/864e5)+1);
   const win=F.pts===L.pts?'¡Empate!':(F.pts>L.pts?'¡Ganó Fen!':'¡Ganó Luxi!');if(over&&!renderAlbum._w){renderAlbum._w=1;sfx('win')}
   m.innerHTML=`<h2>Marcador</h2>${over?`<div class="season end"><div class="trophy">🏆</div><b>Fin de la temporada ${n}</b><span class="wn">${win}</span><small>${F.pts} a ${L.pts} · ${S.album.filter(a=>(a.tp||1)===n).length} vales cumplidos${deckDone()?' · se acabó el mazo':''}</small><button type="button" class="btn" data-season>Empezar temporada ${n+1}</button><small>Las fotos, títulos, dibujos y canciones se quedan. Se reinician cartas, monedas y puntos.</small></div>`
@@ -763,19 +763,19 @@ function newDrawing(){draw(`Dibujo para ${NAME[OTHER[S.me]]}`,async d=>{
  $('dsend').addEventListener('click',async()=>{$('dsend').disabled=true;$('dsend').textContent='Enviando…';let pid='';try{pid=await upImg(d)}catch(e){$('dsend').disabled=false;$('dsend').textContent='Mandar al buzón';toast('No se pudo enviar. Revisa el internet.');return}
   S.buzon.push({id:Date.now(),type:'dibujo',from:S.me,at:Date.now(),img:online?'':d,pid,note:($('dt').value||'').trim()});save();close();mood(S.me,'feliz',3500,'¡Mira lo que hice!');toast('Dibujo enviado.');sfx('pop')})})}
 function newSong(){
- ov(`<div class="box" role="dialog" aria-modal="true" aria-label="Dedicar canción"><button type="button" class="x" data-close aria-label="Cerrar">×</button><h3>Dedicar una canción</h3>
+ ov(`<div class="box" role="dialog" aria-modal="true" aria-label="Compartir canción"><button type="button" class="x" data-close aria-label="Cerrar">×</button><h3>Compartir una canción</h3>
  <div style="width:150px;margin:4px auto 10px" id="sv">${vinyl('')}</div>
  <label class="field"><span>Link de YouTube Music o YouTube</span><input id="su" inputmode="url" placeholder="Pega el link de la canción"></label>
  <label class="field"><span>Nombre de la canción</span><input id="st" maxlength="80" placeholder="Canción — artista"></label>
  <label class="field"><span>Portada (opcional si es de YouTube)</span><input type="file" id="sc" accept="image/*"></label>
  <label class="field"><span>Por qué esta canción (opcional)</span><textarea id="sn" rows="2" maxlength="140"></textarea></label>
- <div class="row"><button type="button" class="btn" id="sok">Dedicar</button></div></div>`);
+ <div class="row"><button type="button" class="btn" id="sok">Compartir</button></div></div>`);
  let img='';const prev=()=>{const id=ytId($('su').value);$('sv').innerHTML=vinyl(img||(id?`https://i.ytimg.com/vi/${id}/hqdefault.jpg`:''))};
  $('su').addEventListener('input',async()=>{prev();const u=$('su').value.trim();if(ytId(u)&&!$('st').value){try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+ytId(u)));const j=await r.json();if(j.title&&!$('st').value)$('st').value=j.title.slice(0,80)}catch(e){}}});
  $('sc').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;img=await shrink(f);prev()});
  $('sok').addEventListener('click',async()=>{const u=$('su').value.trim(),t=$('st').value.trim();if(!u&&!t){toast('Pega el link o escribe el nombre de la canción.');$('su').focus();return}
   if(u&&!/^https?:\/\//i.test(u)){toast('El link debe empezar con https://');return}
-  $('sok').disabled=true;$('sok').textContent='Enviando…';let pid='';try{pid=await upImg(img)}catch(e){$('sok').disabled=false;$('sok').textContent='Dedicar';toast('No se pudo enviar. Revisa el internet.');return}
+  $('sok').disabled=true;$('sok').textContent='Enviando…';let pid='';try{pid=await upImg(img)}catch(e){$('sok').disabled=false;$('sok').textContent='Compartir';toast('No se pudo enviar. Revisa el internet.');return}
   S.buzon.push({id:Date.now(),type:'cancion',from:S.me,at:Date.now(),url:u,yt:ytId(u),title:t,img:online?'':img,pid,note:($('sn').value||'').trim()});save();close();mood(S.me,'feliz',3500,'♪ ♫');toast('Canción dedicada.');sfx('pop')})}
 function play(id){const b=S.buzon.find(x=>x.id===id);if(!b)return;
  const open=b.yt?`https://music.youtube.com/watch?v=${b.yt}`:b.url;
@@ -787,8 +787,8 @@ function play(id){const b=S.buzon.find(x=>x.id===id);if(!b)return;
 
 
 function renderJbox(){const e=$('jbox');if(!e)return;const songs=(S.buzon||[]).filter(b=>b.type==='cancion');const l=songs[songs.length-1];
- e.innerHTML=`<b>Música y dibujos</b>${l?`<button type="button" class="now" data-play="${l.id}" aria-label="Escuchar ${esc(l.title||'canción')}">${vinyl(cover(l),'slow')}<span><small>Última canción · de ${NAME[l.from]}</small><span class="tt">${esc(l.title||'Una canción')}</span></span><span class="pl">▶</span></button>`:`<p class="sub" style="margin:0">Todavía no hay canciones. Dedica la primera.</p>`}
- <div class="row"><button type="button" class="btn" data-song>Dedicar canción</button><button type="button" class="btn alt" data-draw>Dibujar</button></div>`}
+ e.innerHTML=`<b>Música y dibujos</b>${l?`<button type="button" class="now" data-play="${l.id}" aria-label="Escuchar ${esc(l.title||'canción')}">${vinyl(cover(l),'slow')}<span><small>Última canción · de ${NAME[l.from]}</small><span class="tt">${esc(l.title||'Una canción')}</span></span><span class="pl">▶</span></button>`:`<p class="sub" style="margin:0">Todavía no hay canciones. Comparte la primera.</p>`}
+ <div class="row"><button type="button" class="btn" data-song>Compartir canción</button><button type="button" class="btn alt" data-draw>Dibujar</button></div>`}
 
 /* ---------- álbum tipo libro ---------- */
 let apage=-1;
@@ -1516,7 +1516,7 @@ function renderChat(m){const o=OTHER[S.me];
  m.innerHTML=`<div class="chd"><img src="chibis/${o}-cara.png" alt=""><b>${NAME[o]}</b><button type="button" class="x" id="cx" aria-label="Cerrar chat">×</button></div>
  <div class="chat"><div class="clist" id="clist" aria-live="polite"></div>
  <div class="cqk">${['😂','🤗','🥺','😴','😤','👍','✨','😺'].map(e=>`<button type="button" class="tl" data-cq="${e}" aria-label="Añadir ${e}">${e}</button>`).join('')}</div>
- <form class="cform" id="cform"><label class="tl cph" aria-label="Enviar foto de la galería" title="Enviar foto (o pega una captura con Ctrl+V)">🖼️<input type="file" id="cfile" accept="image/*" hidden></label><label class="tl cph ccam" aria-label="Tomar foto" title="Tomar foto">📷<input type="file" id="ccam" accept="image/*" capture="environment" hidden></label><input type="text" id="cin" maxlength="1000" placeholder="Escríbele a ${NAME[o]}…" aria-label="Mensaje" autocomplete="off"><button type="submit" class="btn">Enviar</button></form></div>`;
+ <form class="cform" id="cform"><label class="tl cph" aria-label="Adjuntar imagen" title="Adjuntar imagen (o pega una captura con Ctrl+V)">📎<input type="file" id="cfile" accept="image/*" hidden></label><label class="tl cph ccam" aria-label="Tomar foto" title="Tomar foto">📷<input type="file" id="ccam" accept="image/*" capture="environment" hidden></label><input type="text" id="cin" maxlength="1000" placeholder="Escríbele a ${NAME[o]}…" aria-label="Mensaje" autocomplete="off"><button type="submit" class="btn">Enviar</button></form></div>`;
  $('cin').value=CDRAFT;$('cin').addEventListener('input',e=>{CDRAFT=e.target.value});$('cx').addEventListener('click',()=>chatOpen(false));chatList();if(matchMedia('(min-width:900px)').matches)$('cin').focus();
  $('cform').addEventListener('submit',async e=>{e.preventDefault();const t=$('cin').value.trim();if(!t)return;$('cin').value='';CDRAFT='';
   const msg={from:S.me,t,at:Date.now()};
