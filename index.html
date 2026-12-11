@@ -352,6 +352,13 @@ select,input[type=number]{width:100%;font:16px "Baloo 2",sans-serif;padding:10px
 .mst{display:flex;align-items:center;justify-content:space-between;gap:8px}.mst small{margin:0}
 .mmsg{margin:0;font-size:14px;line-height:1.35}.mmsg.sub2{opacity:.75}.mpan .row{gap:8px}
 .minfo{background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45}.minfo small{color:var(--soft)}.minfo .row{margin-top:8px}
+.mc .hs{background:none;padding:0;display:flex;gap:0;bottom:2%}.mc .hs img{height:clamp(12px,3.6cqw,26px);width:auto;margin:0 -2px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.mcard.img{width:28%;padding:0;border:0;background:none;box-shadow:none}.mcard.img img{width:100%;display:block;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.mrx,.mend{position:absolute;left:17%;right:17%;top:24%;bottom:19%;display:flex;align-items:flex-end;justify-content:space-between;z-index:5;pointer-events:none}
+.mrx{animation:mrxa 2.8s forwards}.mrx img,.mend img{height:100%;width:auto;max-width:45%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.mrx b{align-self:center;background:#fff;color:#e74c3c;border-radius:12px;padding:2px 10px;font-size:clamp(14px,4cqw,26px);box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.mend{background:radial-gradient(rgba(255,255,255,.85),rgba(255,255,255,0) 70%);animation:mcin .5s}
+@keyframes mrxa{0%{opacity:0;transform:scale(.8)}12%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
 .gdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
 .tbl.mnpc{padding:12px}
 .mdice .die{width:34px;height:34px;padding:4px;border-radius:8px}
@@ -1688,12 +1695,17 @@ const mfull=(d,i)=>{const s=MB[i];return s.t==='prop'&&d.own[i]!=null&&mgrp(s.g)
 function mrent(d,i){const s=MB[i],b=Math.round(s.p/10),lv=d.lv[i]||0;return lv?b*[0,4,10,25,40,55][lv]:(mfull(d,i)?b*2:b)}
 function mworth(d,p){let w=d.cash[p];MB.forEach((s,i)=>{if(d.own[i]===p)w+=s.p+(d.lv[i]||0)*MHC[s.g||0]});return w}
 const Mn=(d,p)=>d.npc&&p!==S.me?'El NPC':NAME[p],mn=(d,p)=>d.npc&&p!==S.me?'el NPC':NAME[p];
-const MSORP=[['¡Te tocó la lotería de Navidad! Cobras 100.',(d,p)=>mpay(d,p,-100)],['Pura vida: vas a la Salida y cobras 200.',(d,p)=>mgo(d,p,0,'f')],['Vuelo gratis: vas al Avión y vuelas sin pagar.',(d,p)=>{mgo(d,p,MAIR,'f');d.free=1}],
- ['¡Es tu cumpleaños! El otro te paga 30.',(d,p)=>mpay(d,OTHER[p],30,p)],['Encontraste 20 en un abrigo viejo. Cobras 20.',(d,p)=>mpay(d,p,-20)],['Escapada a la Alhambra: avanzas hasta Granada.',(d,p)=>mgo(d,p,17,'f')],
- ['Escapada a Manuel Antonio: avanzas hasta allí.',(d,p)=>mgo(d,p,21,'f')],['Vendiste un dibujo del buzón. Cobras 50.',(d,p)=>mpay(d,p,-50)],['Te pagan un vale atrasado. Cobras 80.',(d,p)=>mpay(d,p,-80)]];
-const MTRAMPA=[['Se te cayó el café en el teclado. Pagas 50.',(d,p)=>mpay(d,p,50)],['Te quedaste dormido: vas a la Hamaca y pierdes un turno.',(d,p)=>mgo(d,p,MREST,'t')],['Le debes un helado al otro: le pagas 30.',(d,p)=>mpay(d,p,30,OTHER[p])],
- ['Tormenta tropical: retrocedes 3 casillas.',(d,p)=>mgo(d,p,(d.pos[p]+MN-3)%MN,'b')],['Multa por gritar «¡Última!» a destiempo: pagas 40.',(d,p)=>mpay(d,p,40)],['Reparaciones: pagas 25 por cada casa que tengas.',(d,p)=>{let n=0;MB.forEach((s,i)=>{if(d.own[i]===p)n+=d.lv[i]||0});mpay(d,p,25*n)}],
- ['Pagas la cena de los dos: 60 para el otro.',(d,p)=>mpay(d,p,60,OTHER[p])],['Se te rompió la maleta. Pagas 60.',(d,p)=>mpay(d,p,60)]];
+const MCARDS=[['100','s','Avanza a la Alhambra. Si pasas por la Salida, cobras 200.',(d,p)=>mgo(d,p,17,'f')],['101','s','Viaje en avión: vas al Avión y vuelas gratis.',(d,p)=>{mgo(d,p,MAIR,'f');d.free=1}],
+ ['102','s','¡Es tu cumpleaños! El otro te paga 10.',(d,p)=>mpay(d,OTHER[p],10,p)],['103','t','Reparaciones: 25 por casita y 100 por hotelito.',(d,p)=>{let n=0;MB.forEach((s,i)=>{if(d.own[i]===p){const v=d.lv[i]||0;n+=v===5?100:25*v}});mpay(d,p,n)}],
+ ['110','s','Error bancario a tu favor. Cobras 200.',(d,p)=>mpay(d,p,-200)],['111','t','Multa por exceso de velocidad. Pagas 15.',(d,p)=>mpay(d,p,15)],['120','s','Reembolso de gastos de viaje. Cobras 150.',(d,p)=>mpay(d,p,-150)],
+ ['121','t','Siesta en la Hamaca: pierdes 1 turno.',(d,p)=>mgo(d,p,MREST,'t')],['122','s','Segundo lugar en el concurso de baile. Cobras 50.',(d,p)=>mpay(d,p,-50)],['123','t','¡Luxi te cobra renta! Pagas 50 a Luxi.',(d,p)=>mpay(d,p,50,'luxi'),'fen'],
+ ['130','s','Devolución de impuestos. Cobras 20.',(d,p)=>mpay(d,p,-20)],['132','s','¡Victoria en el juego! Cobras 100.',(d,p)=>mpay(d,p,-100)],['133','t','Retrocedes 3 casillas.',(d,p)=>mgo(d,p,(d.pos[p]+MN-3)%MN,'b')],
+ ['200','s','¡Suerte en la lotería! Cobras 100.',(d,p)=>mpay(d,p,-100)],['201','t','¡Llanta ponchada! Pagas 30.',(d,p)=>mpay(d,p,30)],['202','s','¡Café gratis en Tarrazú! Avanzas 2 casillas.',(d,p)=>mgo(d,p,(d.pos[p]+2)%MN,'f')],
+ ['203','t','¡Tormenta en el bosque! Pagas 25.',(d,p)=>mpay(d,p,25)],['210','s','Venta de artesanías: el otro te paga 20.',(d,p)=>mpay(d,OTHER[p],20,p)],['211','t','Impuesto de aduana. Pagas 50.',(d,p)=>mpay(d,p,50)],
+ ['212','s','Tesoro en el Tajo de Ronda. Cobras 120.',(d,p)=>mpay(d,p,-120)],['213','t','¡Cuenta inflada en el restaurante! Pagas 35.',(d,p)=>mpay(d,p,35)],['220','s','Guía de turistas por la Alhambra. Cobras 60.',(d,p)=>mpay(d,p,-60)],
+ ['221','t','¡Te perdiste en los Pueblos Blancos! Retrocedes 2 casillas.',(d,p)=>mgo(d,p,(d.pos[p]+MN-2)%MN,'b')],['222','s','Avistamiento de perezoso: avanzas 1 casilla.',(d,p)=>mgo(d,p,(d.pos[p]+1)%MN,'f')],
+ ['223','t','¡Equipaje olvidado! Pagas 40 por el envío.',(d,p)=>mpay(d,p,40)],['230','s','Donación comunitaria. Cobras 50.',(d,p)=>mpay(d,p,-50)],['231','t','¡Fen te hace una trampa! Pagas 30 a Fen.',(d,p)=>mpay(d,p,30,'fen'),'luxi'],
+ ['232','s','¡Día de suerte! Tiras los dados otra vez.',d=>{d.lucky=1}],['233','t','¡Caíste en el barro! Pagas 15 de tintorería.',(d,p)=>mpay(d,p,15)]];
 function mlog(d,t){d.msg=t;d.log.push(t);if(d.log.length>8)d.log.shift()}
 function mpay(d,p,a,to){d.cash[p]-=a;if(to)d.cash[to]+=a;if(d.cash[p]<0)mliq(d,p)}
 function mliq(d,p){const mine=MB.map((s,i)=>i).filter(i=>d.own[i]===p);
@@ -1705,17 +1717,17 @@ function mpath(d,p,to,mode){let m=d.mv;if(!m||m.p!==p)m=d.mv={id:Date.now()+'-'+
 function mgo(d,p,to,mode){if(mode==='f'&&(to<d.pos[p]||to===0&&d.pos[p]!==0)){d.cash[p]+=200;mlog(d,`${Mn(d,p)} pasó por la Salida y cobró 200.`)}mpath(d,p,to,mode);mland(d,p,true)}
 function mland(d,p,fromCard){const i=d.pos[p],s=MB[i],o=OTHER[p];
  if(s.t==='prop'){const ow=d.own[i];if(ow==null){if(d.cash[p]>=s.p)d.ph='buy';else mlog(d,`${Mn(d,p)} cayó en ${s.n} pero no le alcanza para comprarlo.`)}
-  else if(ow===o){const r=mrent(d,i);mpay(d,p,r,o);mlog(d,`${Mn(d,p)} cayó en ${s.n} y le paga ${r} de renta a ${mn(d,o)}.`);d.ev={id:Date.now()+'-'+Math.random().toString(36).slice(2,6),k:'rent',p,o,r};sfx('coin')}}
+  else if(ow===o){const r=mrent(d,i);mpay(d,p,r,o);mlog(d,`${Mn(d,p)} cayó en ${s.n} y le paga ${r} de renta ${d.npc&&o!==S.me?'al NPC':'a '+NAME[o]}.`);d.ev={id:Date.now()+'-'+Math.random().toString(36).slice(2,6),k:'rent',p,o,r};sfx('coin')}}
  else if(s.t==='rest'){d.skip[p]=1;d.stop=true;mlog(d,`${Mn(d,p)} se tumbó en la Hamaca: pierde el próximo turno 💤`)}
  else if(s.t==='air'){d.ph='fly';d.free=0}
- else if(s.t==='luck'&&!fromCard){const good=Math.random()<.5,L=good?MSORP:MTRAMPA,c=L[Math.floor(Math.random()*L.length)];d.card={k:good?'s':'t',t:c[0]};mlog(d,`${good?'Sorpresa':'Trampa'} para ${mn(d,p)}: ${c[0]}`);c[1](d,p);sfx(good?'bell':'shield')}}
+ else if(s.t==='luck'&&!fromCard){const L=MCARDS.filter(c=>!c[4]||(c[4]===p&&!d.npc)),c=L[Math.floor(Math.random()*L.length)],good=c[1]==='s';d.card={k:c[1],t:c[2],id:c[0]};mlog(d,`${good?'Sorpresa':'Trampa'} para ${mn(d,p)}: ${c[2]}`);c[3](d,p);sfx(good?'bell':'shield')}}
 function mafter(d,again){if(d.broke)return;if(d.ph==='buy'||d.ph==='fly'){d.again=again;return}d.ph=again&&!d.stop?'roll':'end'}
 function mfin(d,w){if(d.npc){d.st='done';d.w=w}else settle(w)}
 function mcheck(d){if(d.broke){mlog(d,`${Mn(d,d.broke)} se quedó sin dinero.`);mfin(d,OTHER[d.broke]);return true}return false}
 function mRoll(d,p){if(d.ph!=='roll')return false;const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);d.dice=[a,b];d.card=null;d.stop=false;d.mv=null;sfx('boom');
  d.dbl=a===b?d.dbl+1:0;if(d.dbl>=3){mpath(d,p,MREST,'t');d.skip[p]=1;d.dbl=0;mlog(d,`${Mn(d,p)} sacó 3 dobles seguidos: ¡a la Hamaca! Pierde el próximo turno.`);d.ph='end';return true}
  const from=d.pos[p],to=(from+a+b)%MN,passed=to<from;mpath(d,p,to,'f');if(passed)d.cash[p]+=200;
- mlog(d,`${Mn(d,p)} sacó ${a} y ${b} y cayó en ${MB[to].n}.${passed?' Pasó por la Salida: +200.':''}${a===b?' ¡Dobles!':''}`);mland(d,p);if(mcheck(d))return true;mafter(d,a===b);return true}
+ mlog(d,`${Mn(d,p)} sacó ${a} y ${b} y cayó en ${MB[to].n}.${passed?' Pasó por la Salida: +200.':''}${a===b?' ¡Dobles!':''}`);d.lucky=0;mland(d,p);if(mcheck(d))return true;mafter(d,a===b||d.lucky);return true}
 function mBuy(d,p){const i=d.pos[p],s=MB[i];if(d.ph!=='buy'||d.cash[p]<s.p)return false;d.cash[p]-=s.p;d.own[i]=p;mlog(d,`${Mn(d,p)} compró ${s.n} por ${s.p}.${mfull(d,i)?' ¡Ya tiene todo el color!':''}`);sfx('coin');d.ph='x';mafter(d,d.again);return true}
 function mSkip(d,p){if(d.ph!=='buy')return false;mlog(d,`${Mn(d,p)} no compró ${MB[d.pos[p]].n}.`);d.ph='x';mafter(d,d.again);return true}
 function mFly(d,p,i){if(d.ph!=='fly'||!(i>=0&&i<MN)||i===MAIR)return false;const c=d.free?0:50;if(d.cash[p]<c)return false;d.cash[p]-=c;d.free=0;d.mv=null;const passed=i<d.pos[p];if(passed)d.cash[p]+=200;
@@ -1738,13 +1750,15 @@ function mpost(d){const R=document.querySelector('.mbd');if(!R)return;let wait=0
    for(let k=1;k<P.length;k++){const x=P[k],tp=typeof x==='string';setTimeout(()=>{set(tp?+x.slice(1):x,tp);if(!tp)sfx('blip')},t);t+=tp?750:170}
    wait=t+100;if(card){card.classList.add('wait');setTimeout(()=>card.classList.remove('wait'),wait)}}}
  if(d.ev&&!MSEEN.has(d.ev.id)&&d.st!=='done'){MSEEN.add(d.ev.id);const e=d.ev,pick=a=>a[Math.floor(Math.random()*a.length)],real=p=>!d.npc||p===S.me;
-  setTimeout(()=>{if(real(e.o)){talk(e.o,pick(MRX.get[e.o]));mood(e.o,'feliz');PET[e.o].until=performance.now()+3000}
+  setTimeout(()=>{const R2=document.querySelector('.mbd');if(R2&&!reduce&&(real(e.o)||real(e.p))){const x=document.createElement('div');x.className='mrx';x.innerHTML=(real(e.p)?`<img src="juegos/${e.p}-paga.webp" alt="">`:'<span></span>')+`<b>−${e.r}</b>`+(real(e.o)?`<img src="juegos/${e.o}-cobra.webp" alt="">`:'<span></span>');R2.appendChild(x);setTimeout(()=>x.remove(),2800)}
+   if(real(e.o)){talk(e.o,pick(MRX.get[e.o]));mood(e.o,'feliz');PET[e.o].until=performance.now()+3000}
    if(real(e.p))setTimeout(()=>{talk(e.p,pick(MRX.pay[e.p]));mood(e.p,'triste');PET[e.p].until=performance.now()+3000},1300)},wait)}}
 function mview(d,A){const me=S.me,o=OTHER[me],fin=d.st==='done',my=!fin&&d.turn===me,mi=DSEL.mi,fly=my&&d.ph==='fly',canFly=fly&&(d.free||d.cash[me]>=50);
  const cells=MB.map((s,i)=>{const r=mrect(i),ow=d.own[i],lv=d.lv[i]||0,f=canFly&&i!==MAIR;
-  return `<button type="button" class="mc ${mi===i?'on':''} ${f?'fly':''}" style="left:${r.l}%;top:${r.t}%;width:${r.w}%;height:${r.h}%;${ow?`--ow:${MCOL[ow]}`:''}" ${A}="${f?'mfly':'mi'}" data-i="${i}" aria-label="${esc(s.n)}${ow?', de '+mn(d,ow):''}${f?': volar aquí':''}">${ow?`<i class="own">${mtok(d,ow)}</i>`:''}${lv?`<span class="hs">${lv===5?'🏨':'🏠'.repeat(lv)}</span>`:''}</button>`}).join('');
+  return `<button type="button" class="mc ${mi===i?'on':''} ${f?'fly':''}" style="left:${r.l}%;top:${r.t}%;width:${r.w}%;height:${r.h}%;${ow?`--ow:${MCOL[ow]}`:''}" ${A}="${f?'mfly':'mi'}" data-i="${i}" aria-label="${esc(s.n)}${ow?', de '+mn(d,ow):''}${f?': volar aquí':''}">${ow?`<i class="own">${mtok(d,ow)}</i>`:''}${lv?`<span class="hs">${lv===5?'<img src="juegos/hotel.webp" alt="hotelito">':'<img src="juegos/casita.webp" alt="casita">'.repeat(lv)}</span>`:''}</button>`}).join('');
  const tks=['fen','luxi'].map(p=>{const [x,y]=mxy(d.pos[p],p);return `<span class="mtk" data-p="${p}" style="left:${x}%;top:${y}%;--c:${MCOL[p]}">${mtok(d,p)}</span>`}).join('');
- const card=d.card?`<div class="mcard ${d.card.k}" role="status" style="left:${d.card.k==='s'?31.5:68.5}%;top:${d.card.k==='s'?32:68.5}%"><b>${d.card.k==='s'?'🎁 Sorpresa':'⚠️ Trampa'}</b><p>${esc(d.card.t)}</p></div>`:'';
+ const card=d.card?(d.card.id?`<div class="mcard img ${d.card.k}" role="status" style="left:${d.card.k==='s'?31.5:68.5}%;top:${d.card.k==='s'?33:67}%"><img src="juegos/cartas/${d.card.id}.webp" alt="${d.card.k==='s'?'Sorpresa':'Trampa'}: ${esc(d.card.t)}"></div>`:`<div class="mcard ${d.card.k}" role="status" style="left:50%;top:50%"><b>${d.card.k==='s'?'🎁 Sorpresa':'⚠️ Trampa'}</b><p>${esc(d.card.t)}</p></div>`):'';
+ const real=p=>!d.npc||p===S.me;let endImg='';if(fin&&d.w&&d.w!=='T'){const L=OTHER[d.w];endImg=`<div class="mend">${real(L)?`<img src="juegos/${L}-${d.broke===L?'quiebra':'paga'}.webp" alt="">`:''}${real(d.w)?`<img src="juegos/${d.w}-cobra.webp" alt="">`:''}</div>`}
  let info='';if(mi!=null&&MB[mi]){const s=MB[mi],ow=d.own[mi],lv=d.lv[mi]||0;info=`<div class="minfo"><b>${esc(s.n)}</b>${s.c?` <small>${s.c==='CR'?'🇨🇷 Costa Rica':'🇪🇸 Andalucía'}</small>`:''}<br>`;
   if(s.t==='prop'){const b=Math.round(s.p/10);info+=`<i class="gdot" style="background:${MG[s.g]}"></i>Grupo: ${mgrp(s.g).map(j=>esc(MB[j].n)).join(', ')}<br>Precio ${s.p} · Renta ${b} (${b*2} con todo el color) · Casita ${MHC[s.g]}<br>Con casitas: ${[1,2,3,4].map(n=>b*[0,4,10,25,40][n]).join(' / ')} · Hotelito ${b*55}<br>${ow?`Dueño: ${mn(d,ow)} · ${lv===5?'hotelito':lv+' casita'+(lv===1?'':'s')}`:'Sin dueño'}`;
    if(my&&ow===me&&mfull(d,mi)&&lv<5&&d.ph!=='buy'&&d.ph!=='fly')info+=`<div class="row"><button type="button" class="btn" ${A}="build" data-i="${mi}" ${d.cash[me]<MHC[s.g]?'disabled':''}>Construir ${lv===4?'hotelito':'casita'} (${MHC[s.g]})</button></div>`}
@@ -1754,7 +1768,7 @@ function mview(d,A){const me=S.me,o=OTHER[me],fin=d.st==='done',my=!fin&&d.turn=
   else if(fly)act=`<p class="mmsg">${canFly?`Toca la casilla a la que quieres volar${d.free?' (gratis)':' (50)'}.`:'No te alcanza para volar.'}</p><button type="button" class="btn alt" ${A}="mnofly">No volar</button>`;
   else if(d.ph==='end')act=`<button type="button" class="btn" ${A}="mend">Terminar turno</button>`}
  setTimeout(()=>mpost(d),0);
- return `<div class="mwrap"><div class="mbd">${cells}${tks}${card}</div><div class="mpan">
+ return `<div class="mwrap"><div class="mbd">${cells}${tks}${card}${endImg}</div><div class="mpan">
   <div class="mcash">${[me,o].map(p=>`<span style="--ow:${MCOL[p]}">${mtok(d,p)}<span>${p===me?'Tú':esc(Mn(d,p))}<br><b>${d.cash[p]}</b></span>${d.skip[p]?' 💤':''}</span>`).join('')}</div>
   <div class="mst"><small>Ronda ${Math.min(d.rd,d.max)} de ${d.max}</small>${d.dice[0]?`<div class="dice mdice">${die(d.dice[0],false,0,false)}${die(d.dice[1],false,1,false)}</div>`:''}</div>
   <p class="mmsg">${esc(d.msg||'')}</p>${act?`<div class="row">${act}</div>`:(!fin?`<p class="mmsg">Turno de ${mn(d,d.turn)}…</p>`:'')}
