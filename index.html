@@ -639,7 +639,7 @@ const LASTQ={};
 function react(p,k){const [L,md]=TOQ[p][k];let t;do{t=L[Math.floor(Math.random()*L.length)]}while(L.length>1&&t===LASTQ[p+k]);LASTQ[p+k]=t;
  const P=PET[p],now=performance.now();if(k==='rub')P.rub=now/1000;else if(k==='harto')P.shake=now/1000;else P.poke=now/1000;
  if(md){if(P.mood!==md)mood(p,md);P.until=now+(k==='harto'?4500:2600)}talk(p,t);if(k==='harto'||k==='spam')sfx('blip')}
-for(const p of ['fen','luxi']){const b=PET[p].body;let dn=null,taps=[],lastTap=0,rubAt=0,hartoAt=0;
+for(const p of ['fen','luxi']){const b=PET[p].body;let dn=null,taps=[],lastTap=0,rubAt=0,hartoAt=-1e9;
  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}const r=b.getBoundingClientRect();
   dn={x:e.clientX,lx:e.clientX,ly:e.clientY,dir:0,fl:0,mv:0,used:false,zy:(e.clientY-r.top)/r.height};
   dn.ht=setTimeout(()=>{if(dn&&dn.mv<15){dn.used=true;react(p,'hold')}},750)});
