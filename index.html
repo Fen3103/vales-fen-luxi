@@ -589,7 +589,7 @@ svg.sv.sv{width:1.2em;height:1.2em;vertical-align:-.25em;display:inline-block;fl
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
-{
+APP:{
 /* ---------- datos ---------- */
 const RAR={comun:{n:'Común',pts:1,coins:10,g:'C'},rara:{n:'Rara',pts:3,coins:30,g:'R'},legendaria:{n:'Legendaria',pts:5,coins:60,g:'L'},comodin:{n:'Comodín',pts:0,coins:0,g:'★'}};
 const ICON={
@@ -782,6 +782,41 @@ emoScan(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type===
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
 function cardHTML(c,tag='div',attrs=''){const R=RAR[c.r];
  return `<${tag} class="c ${c.r}" ${attrs}><span class="gem">${R.g}</span><span class="in"><span class="art">${ICON[c.ic]||ICON.msg}</span><span class="t">${esc(c.t)}</span><span class="meta">${c.r==='comodin'?'<span>Comodín</span><span>Especial</span>':`<span title="Puntos para quien lo cobra">★${R.pts}</span><span class="rw" title="Monedas para quien lo cumple">+${R.coins}<i class="mo"></i></span>`}</span></span></${tag}>`}
+/* ---------- mazos para imprimir (?imprimir) ---------- */
+const IMPRIMIR=false; // poner true para reactivar ?imprimir
+if(IMPRIMIR&&new URLSearchParams(location.search).has('imprimir')){
+ const im=(src,cls='')=>`<div class="pq ${cls}"><img src="${src}" alt=""></div>`,sec=(t,n,h,cls='')=>`<section><h2>${t} <small>${n} cartas</small></h2><div class="pg ${cls}">${h}</div></section>`;
+ const pok=[...'23456789'.split(''),'10','j','q','k','a'],uno='0123456789RSp'.split(''),mc=['100','101','102','103','110','111','120','121','122','123','130','132','133','200','201','202','203','210','211','212','213','220','221','222','223','230','231','232','233'],tit=[1,2,3,4,5,7,8,9,10,11,13,14,15,16,17,19,20,21,22,23];
+ const vales=VALES.map(([r,ic,t])=>`<div class="pq vc">${cardHTML({r,ic,t})}</div>`).join('')+COMOD.map(([k,n,ds])=>`<div class="pq vc">${cardHTML({r:'comodin',ic:k,t:n+': '+ds})}</div>`).join('');
+ document.title='Mazos para imprimir · Vales Fen & Luxi';document.body.className='printpg';
+ document.body.innerHTML=`<style>
+ body.printpg{background:#fff;color:#1d2340;margin:0;padding:20px;font-family:system-ui,sans-serif}
+ .printpg .ph{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:10px}
+ .printpg h1{margin:0;font-size:26px}.printpg h2{font-size:20px;margin:26px 0 10px;border-bottom:2px solid #eee;padding-bottom:6px}.printpg h2 small{font-weight:600;color:#888;font-size:14px}
+ .printpg .nota{color:#666;font-size:14px;margin:4px 0}.printpg nav{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.printpg nav a{padding:6px 12px;border-radius:20px;background:#f1f2f8;color:#1d2340;text-decoration:none;font-weight:700;font-size:14px}
+ .printpg .pbtn{font:inherit;font-weight:800;padding:10px 20px;border-radius:24px;border:0;background:#ff5f8a;color:#fff;cursor:pointer}
+ .printpg .pg{display:grid;grid-template-columns:repeat(auto-fill,63mm);gap:1.5mm}
+ .printpg .pq{width:100%;aspect-ratio:63/88;break-inside:avoid;border:1px dashed #bbb;border-radius:3mm;overflow:hidden;display:grid;place-items:center;background:#fff}
+ .printpg .pq img{width:100%;height:100%;object-fit:contain;display:block}
+ .printpg .pq.vc{border:0}.printpg .pq.vc .c{width:100%;height:100%;aspect-ratio:auto;box-shadow:none;border-radius:3mm}
+ .printpg .pq.vc .c .t{font-size:13px}
+ .printpg .tit .pq{aspect-ratio:1}.printpg .bil .pg{grid-template-columns:repeat(auto-fill,90mm)}.printpg .bil .pq{aspect-ratio:240/133}.printpg .bar .pg{grid-template-columns:repeat(auto-fill,120mm)}.printpg .bar .pq{aspect-ratio:520/135;border-radius:2mm}
+ .printpg .tab img{width:100%;max-width:190mm;display:block;margin:auto}
+ @page{size:A4;margin:8mm}
+ @media print{body.printpg{padding:0}.printpg .pg{grid-template-columns:repeat(3,minmax(0,63mm))}.printpg .bil .pg{grid-template-columns:repeat(2,minmax(0,90mm))}.printpg .bar .pg{grid-template-columns:minmax(0,150mm)}.printpg .noprint{display:none}.printpg section{break-before:page}#v section{break-before:auto}.printpg *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+ </style>
+ <div class="ph noprint"><div><h1>Mazos para imprimir</h1><p class="nota">Cada carta sale a tamaño de baraja (63 × 88 mm). Imprime en A4 al 100 % (sin «ajustar a la página») y recorta por la línea punteada.</p></div><button type="button" class="pbtn" onclick="print()">Imprimir</button></div>
+ <nav class="noprint"><a href="#v">Vales</a><a href="#p">Póker</a><a href="#u">¡Última!</a><a href="#m">Costa Rica × Andalucía</a><a href="#a">Cena con asesino</a><a href="#b">Batalla naval</a><a href="./">Volver al juego</a></nav>
+ <div id="v">${sec('Vales y comodines',VALES.length+COMOD.length,vales)}</div>
+ <div id="p">${sec('Baraja de póker',55,pok.flatMap(r=>'shdc'.split('').map(s=>im(`cartas/${r}${s}.webp`))).join('')+im('cartas/joker1.webp')+im('cartas/joker2.webp')+im('cartas/dorso.webp'))}</div>
+ <div id="u">${sec('¡Última!',55,'rygb'.split('').flatMap(c=>uno.map(v=>im(`cartas/u${c}${v}.webp`))).join('')+im('cartas/uw4.webp')+im('cartas/uwc.webp')+im('cartas/udorso.webp'))}</div>
+ <div id="m">${sec('Costa Rica × Andalucía: Sorpresa y Trampa',mc.length,mc.map(n=>im(`juegos/cartas/${n}.webp`)).join(''))}
+ ${sec('Costa Rica × Andalucía: títulos de propiedad',tit.length,tit.map(n=>im(`juegos/titulos/${n}.webp`)).join(''),'tit')}
+ ${sec('Costa Rica × Andalucía: billetes (imprime varias copias)',7,[1,5,10,20,50,100,500].map(n=>im(`juegos/billetes/${n}.webp`)).join(''),'bil')}
+ <section class="tab"><h2>Costa Rica × Andalucía: tablero</h2><img src="juegos/cra-tablero.webp" alt="Tablero"></section></div>
+ <div id="a">${sec('Cena con asesino: roles',6,['fen','luxi'].flatMap(p=>['asesino','detective','inocente'].map(r=>im(`cartas/rol-${p}-${r}.webp`))).join(''))}</div>
+ <div id="b">${sec('Batalla naval: barcos',10,['fen','luxi'].flatMap(p=>['porta','acor','destr','sub','lancha'].map(r=>im(`cartas/barco-${p}-${r}.webp`))).join(''),'bar')}</div>`;
+ break APP}
 const tz=(z)=>new Intl.DateTimeFormat('es',{timeZone:z,hour:'2-digit',minute:'2-digit'}).format(new Date());
 /* ---------- fondo: Costa Rica (Fen) y Andalucía (Luxi), cada lado con su hora ---------- */
 function hourIn(z){const p=new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date());const g=t=>+p.find(x=>x.type===t).value;return g('hour')+g('minute')/60}
