@@ -311,6 +311,15 @@ select,input[type=number]{width:100%;font:16px "Baloo 2",sans-serif;padding:10px
 .mcen .msg{font-size:clamp(11px,2.4vw,15px);margin:0}.mcen .row{gap:6px;justify-content:center}.mcen .btn{min-height:36px;padding:0 12px;font-size:14px}
 .mdice .die{width:34px;height:34px;padding:4px;border-radius:8px}
 .minfo{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.4}.minfo small{color:#dff7ea}.minfo .row{margin-top:6px}
+.chat{display:flex;flex-direction:column;gap:8px;height:clamp(360px,calc(var(--vh,100vh) - 300px),900px);background:var(--card);border-radius:18px;padding:10px}
+.clist{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px;scrollbar-width:thin}
+.cday{align-self:center;font-size:12px;color:var(--soft);background:var(--line);border-radius:10px;padding:1px 10px;margin:6px 0}.cday::first-letter{text-transform:uppercase}
+.cm{display:flex;gap:6px;align-items:flex-end;max-width:82%}.cm.me{align-self:flex-end}.cm img{width:30px;height:30px;object-fit:cover;object-position:top;border-radius:50%;background:var(--line);flex:none}
+.cb{padding:7px 12px 4px;border-radius:16px;background:var(--panel);color:var(--ink);overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.3;box-shadow:0 1px 0 var(--line)}
+.cm.me .cb{background:var(--pink);color:#fff;border-bottom-right-radius:4px}.cm.ot .cb{border-bottom-left-radius:4px}
+.cb small{display:block;text-align:right;font-size:10px;opacity:.7;margin-top:1px}
+.cqk{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.cqk .tl{min-height:32px;padding:0 8px;font-size:17px}
+.cform{display:flex;gap:6px}.cform input{flex:1;min-width:0}
 .jk{height:34px;vertical-align:middle;border-radius:4px;transform:rotate(8deg)}
 
 .lvtag{font-size:13px;background:var(--pink);color:#fff;padding:2px 10px;border-radius:10px;vertical-align:middle;margin-left:6px}
@@ -498,6 +507,7 @@ async function startOnline(){ready=false;$('main').innerHTML='<p class="sub" sty
   if(soy)history.replaceState(null,'',location.pathname+'?p='+GID);
   let first=true;ref.onSnapshot(sn=>{if(!sn.exists){$('main').innerHTML='<div class="empty">No encontré esa partida. Revisa el link.</div>';return}
    const d=sn.data();presIn(d);if(first||d.v!==baseV)onRemote(JSON.parse(d.s),d.v);if(first){first=false;online=true;ready=true;beat();if(migrate()||S._mig){delete S._mig;save()}render()}},()=>toast('Se perdió la conexión con la partida.'));
+  chatListen();
   ref.collection('fotos').onSnapshot(q=>{q.docChanges().forEach(ch=>{FOTOS[ch.doc.id]=ch.doc.data().img});if((tab==='album'||tab==='buzon'||tab==='juegos')&&!$('ov').classList.contains('on'))render()})}
  catch(e){$('main').innerHTML='<div class="empty">No se pudo conectar. Revisa el internet y recarga.</div>'}}
 if(!S.moods)S.moods={fen:'normal',luxi:'normal'};if(!S.notes)S.notes={fen:'',luxi:''};if(!S.buzon)S.buzon=[];
@@ -559,9 +569,10 @@ function pending(p){return S.reqs.filter(r=>r.to===p&&r.st==='pend')}
 const EMO=[['normal','🙂 Normal'],['feliz','😊 Feliz'],['emocion','🤩 Emocionado'],['enojo','😠 Enojado'],['hambre','🤤 Con hambre'],['aburrido','🥱 Aburrido'],['triste','😢 Triste']];
 function renderEmo(){const f=S.me==='luxi';$('emo').innerHTML=`<b>Cómo me siento:</b>`+EMO.map(([k,n])=>`<button type="button" data-mood="${k}" aria-pressed="${S.moods[S.me]===k}">${f?n.replace(/o$/,'a').replace('Emocionada','Emocionada'):n}</button>`).join('')}
 function renderTop(){renderEmo();renderCats();renderMute();renderJbox();if(document.activeElement!==$('note'))$('note').value=noteOf(S.me);for(const b of document.querySelectorAll('.who button')){b.setAttribute('aria-pressed',b.dataset.p===S.me);b.hidden=online&&b.dataset.p!==S.me;b.disabled=online}$('coins').textContent=me().coins;$('pts').textContent=me().pts}
-function renderTabs(){const T=[['mano','Mis cartas',me().hand.length],['tienda','Tienda',0],['cobros','Cobros',pending(S.me).length],['album','Álbum',S.album.length],['buzon','Buzón ♫',bzNew()],['juegos','Juegos',0],['marcador','Marcador',0]];
+function renderTabs(){const T=[['mano','Mis cartas',me().hand.length],['tienda','Tienda',0],['cobros','Cobros',pending(S.me).length],['album','Álbum',S.album.length],['buzon','Buzón ♫',bzNew()],['chat','Chat',chatUnread()],['juegos','Juegos',0],['marcador','Marcador',0]];
  $('tabs').innerHTML=T.map(([k,n,c])=>`<button type="button" role="tab" data-t="${k}" aria-selected="${k===tab}">${n}${c?`<span class="n">${c}</span>`:''}</button>`).join('')}
-function render(){renderTop();renderTabs();const m=$('main');const o=OTHER[S.me];
+function render(){const ci=$('cin'),cv=ci?ci.value:'',cf=ci&&document.activeElement===ci;renderTop();renderTabs();const m=$('main');const o=OTHER[S.me];
+ if(tab==='chat'){renderChat(m,cv,cf);return}
  if(tab==='mano'){const h=me().hand;
   const canF=FUSE.some(f=>h.filter(c=>c.r===f.from).length>=3);
   m.innerHTML=`<h2>Mis cartas</h2><p class="sub">Toca un vale para cobrárselo a ${NAME[o]}, o un comodín para usarlo.</p>`+(h.length?`<div class="fusebar"><span>3 cartas iguales de rareza → 1 mejor</span><button type="button" class="btn alt" data-fuse ${canF?'':'disabled'}>Combinar cartas</button></div>`:'')+(h.length?`<div class="grid">${h.map(c=>cardHTML(c,'button',`type="button" data-c="${c.id}"`)).join('')}</div>`:`<div class="empty">No tienes cartas. Ve a la tienda y abre un sobre.</div>`)}
@@ -1285,6 +1296,31 @@ Object.assign(ACT,{mono:{
  mend(d){if(d.ph!=='end')return 'local';const o=OTHER[S.me];d.dbl=0;d.ph='roll';d.dice=[0,0];d.turn=o;if(o===d.to)d.rd++;
   if(d.rd>d.max){const a=mworth(d,'fen'),b=mworth(d,'luxi');mlog(d,`Se acabaron las rondas. Fen ${a} · Luxi ${b}.`);settle(a===b?'T':a>b?'fen':'luxi');return}
   mlog(d,`Le toca a ${NAME[o]}.`)}}});
+/* ---------- chat ---------- */
+let CHAT=[],CHATERR=false,chatFirst=true,CDRAFT='';
+const chatSeen=()=>{try{return +localStorage.getItem('vales-chat-'+S.me)||0}catch(e){return 0}};
+function chatMsgs(){return online?CHAT:(S.chat||[])}
+function chatUnread(){if(tab==='chat')return 0;const t=chatSeen();return chatMsgs().filter(m=>m.from!==S.me&&m.at>t).length}
+function chatRead(){try{localStorage.setItem('vales-chat-'+S.me,Date.now())}catch(e){}}
+function chatListen(){ref.collection('chat').orderBy('at').limitToLast(300).onSnapshot(q=>{const old=CHAT;CHAT=q.docs.map(d=>d.data());CHATERR=false;
+  const nw=chatFirst?[]:CHAT.filter(m=>m.from!==ME&&!old.some(o=>o.at===m.at&&o.from===m.from));chatFirst=false;
+  if(nw.length){const m=nw[nw.length-1];if(tab!=='chat'||document.hidden){toast(`${NAME[m.from]}: ${m.t.length>60?m.t.slice(0,60)+'…':m.t}`);sfx('bell')}else sfx('blip')}
+  if(tab==='chat')chatList();else renderTabs()},e=>{CHATERR=true;if(tab==='chat')chatList()})}
+function chatItems(){const L=chatMsgs();if(!L.length)return `<div class="empty">Todavía no hay mensajes. Escribe el primero.</div>`;let day='',h='';
+ for(const m of L){const dd=new Date(m.at).toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});if(dd!==day){day=dd;h+=`<div class="cday">${dd}</div>`}
+  const mine=m.from===S.me;h+=`<div class="cm ${mine?'me':'ot'}">${mine?'':`<img src="chibis/${m.from}-normal.png" alt="${NAME[m.from]}">`}<div class="cb">${esc(m.t)}<small>${new Date(m.at).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})}</small></div></div>`}return h}
+function chatList(){const l=$('clist');if(!l)return;const atEnd=l.scrollHeight-l.scrollTop-l.clientHeight<80;l.innerHTML=(CHATERR?`<div class="empty">Falta activar el chat en Firebase (reglas). Pídeselo a Fen.</div>`:'')+chatItems();if(atEnd||l.dataset.first!=='0'){l.scrollTop=l.scrollHeight;l.dataset.first='0'}chatRead();renderTabs()}
+function renderChat(m,val,foc){const o=OTHER[S.me];
+ m.innerHTML=`<h2>Chat</h2><p class="sub">Solo para ti y ${NAME[o]}.${online&&isOn(o)?` <b style="color:#2fa36b">${NAME[o]} está aquí ahora.</b>`:''}</p>
+ <div class="chat"><div class="clist" id="clist" aria-live="polite"></div>
+ <div class="cqk">${['😂','🤗','🥺','😴','😤','👍','✨','🐾'].map(e=>`<button type="button" class="tl" data-cq="${e}" aria-label="Añadir ${e}">${e}</button>`).join('')}</div>
+ <form class="cform" id="cform"><input type="text" id="cin" maxlength="1000" placeholder="Escríbele a ${NAME[o]}…" aria-label="Mensaje" autocomplete="off"><button type="submit" class="btn">Enviar</button></form></div>`;
+ $('cin').value=val||CDRAFT;$('cin').addEventListener('input',e=>{CDRAFT=e.target.value});chatList();if(foc||matchMedia('(min-width:900px)').matches)$('cin').focus();
+ $('cform').addEventListener('submit',async e=>{e.preventDefault();const t=$('cin').value.trim();if(!t)return;$('cin').value='';CDRAFT='';
+  const msg={from:S.me,t,at:Date.now()};
+  if(!online){(S.chat=S.chat||[]).push(msg);if(S.chat.length>300)S.chat.shift();save();chatList();sfx('pop');return}
+  try{await ref.collection('chat').add(msg);sfx('pop')}catch(err){$('cin').value=t;toast('No se pudo enviar. '+(err.code==='permission-denied'?'Falta activar el chat en Firebase.':'Revisa el internet.'))}});
+ m.querySelector('.cqk').addEventListener('click',e=>{const b=e.target.closest('[data-cq]');if(!b)return;const i=$('cin');i.value+=b.dataset.cq;i.focus()})}
 /* ---------- eventos ---------- */
 document.querySelector('.who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||online)return;S.me=b.dataset.p;if(online){ME=S.me;try{localStorage.setItem('vales-me-'+GID,ME)}catch(e){}}else save();render();talk(S.me,'¡Me toca!')});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;render();if(tab==='tienda')mood(S.me,'hambre',3000,'Hambre de cartas…')});
