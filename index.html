@@ -396,6 +396,13 @@ button.tchip{cursor:pointer}.tchip.on{background:#ffd24d;color:#1d2340}.tchip.ca
 .cb.ci{padding:4px 4px 4px}.cimg{display:block;width:min(230px,58vw);height:auto;max-height:300px;object-fit:cover;border-radius:12px;cursor:zoom-in;margin-bottom:3px}.cload{display:block;padding:20px 14px;opacity:.7}.cb.ci small,.ct{padding:0 8px}.ct{display:block}.cph.ccam{display:none}@media (hover:none) and (pointer:coarse){.cph.ccam{display:grid}}.cph{display:grid;place-items:center;min-width:44px;font-size:20px;cursor:pointer}
 .cb small{display:block;text-align:right;font-size:10px;opacity:.7;margin-top:1px}
 .cqk{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.cqk .tl{min-height:32px;padding:0 8px;font-size:17px}
+.cm{position:relative}.cb{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.cm.hasrx{margin-bottom:12px}
+.crx{position:absolute;bottom:-14px;right:6px;background:var(--card);border-radius:12px;padding:0 5px;font-size:14px;line-height:20px;box-shadow:0 1px 4px rgba(0,0,0,.25);letter-spacing:1px}.cm.ot .crx{right:auto;left:6px}
+.cpick{position:absolute;bottom:100%;z-index:5;display:flex;gap:2px;background:var(--card);border-radius:22px;padding:4px 6px;box-shadow:0 4px 14px rgba(0,0,0,.3);animation:mcin .2s}.cm.me .cpick{right:30px}.cm.ot .cpick{left:30px}
+.cpick button{border:0;background:none;font-size:22px;width:36px;height:36px;border-radius:50%;cursor:pointer}.cpick button:hover{background:var(--panel)}
+.cb.cv{padding:6px 8px 4px}.cb audio{display:block;width:min(240px,55vw);height:36px}
+.crec{flex:1;display:flex;align-items:center;gap:8px;padding:0 6px;font-weight:700}.crec[hidden]{display:none}.crec i{width:10px;height:10px;border-radius:50%;background:#e74c3c;animation:blink 1s infinite}
+.cform.rec #cin,.cform.rec .cph:not(.cmic),.cform.rec [type=submit]{display:none}.cform.rec .cmic{background:#e74c3c;color:#fff}
 .cform{display:flex;gap:6px}.cform input{flex:1;min-width:0}
 .fs .side,.fs .tabs{display:none}.fs .lay{display:block}.fs #main{max-width:1180px;margin:0 auto;padding-top:10px}
 .fs .duel{margin:0;min-height:calc(var(--vh,100vh) - 90px);display:flex;flex-direction:column}.fs .tbl{flex:1;align-content:start}
@@ -1861,15 +1868,16 @@ let CHAT=[],CHATERR=false,chatFirst=true,CDRAFT='';
 const chatSeen=()=>{try{return +localStorage.getItem('vales-chat-'+S.me)||0}catch(e){return 0}};
 function chatMsgs(){return online?CHAT:(S.chat||[])}
 let COPEN=false;
-function chatUnread(){if(COPEN&&!document.hidden)return 0;const t=chatSeen();return chatMsgs().filter(m=>m.from!==S.me&&m.at>t).length}
+const RE='⟦re⟧',VOZ='🎤',isRe=m=>typeof m.t==='string'&&m.t.startsWith(RE),reOf=m=>{const [a,e]=m.t.slice(RE.length).split('|');return {at:+a,e:e||''}};
+function chatUnread(){if(COPEN&&!document.hidden)return 0;const t=chatSeen();return chatMsgs().filter(m=>m.from!==S.me&&m.at>t&&!isRe(m)).length}
 function chatRead(){try{localStorage.setItem('vales-chat-'+S.me,Date.now())}catch(e){}}
 function chatListen(){ref.collection('chat').orderBy('at').limitToLast(300).onSnapshot(q=>{const old=CHAT;CHAT=q.docs.map(d=>d.data());CHATERR=false;
   const nw=chatFirst?[]:CHAT.filter(m=>m.from!==ME&&!old.some(o=>o.at===m.at&&o.from===m.from));chatFirst=false;
-  if(nw.length){const m=nw[nw.length-1];{const k=magicOf(m.t);if(k)setTimeout(()=>magic(k),300)}if(!COPEN||document.hidden){if(!COPEN)$('cbtn').classList.remove('nuevo'),void $('cbtn').offsetWidth,$('cbtn').classList.add('nuevo');toast(`${NAME[m.from]}: ${!m.t?'📷 Foto':m.t.length>60?m.t.slice(0,60)+'…':m.t}`);sfx('bell')}else sfx('blip')}
+  if(nw.length){const m=nw[nw.length-1];if(isRe(m)){const r=reOf(m);if(r.e&&(!COPEN||document.hidden))toast(`${NAME[m.from]} reaccionó ${r.e} a tu mensaje`);if(r.e)sfx('pop')}else{{const k=magicOf(m.t);if(k)setTimeout(()=>magic(k),300)}if(!COPEN||document.hidden){if(!COPEN)$('cbtn').classList.remove('nuevo'),void $('cbtn').offsetWidth,$('cbtn').classList.add('nuevo');toast(`${NAME[m.from]}: ${m.t===VOZ?'🎤 Nota de voz':!m.t?'📷 Foto':m.t.length>60?m.t.slice(0,60)+'…':m.t}`);sfx('bell')}else sfx('blip')}}
   if(COPEN)chatList();else renderCbtn()},e=>{CHATERR=true;if(COPEN)chatList()})}
-function chatItems(){const L=chatMsgs();if(!L.length)return `<div class="empty">Todavía no hay mensajes. Escribe el primero.</div>`;let day='',h='';
- for(const m of L){const dd=new Date(m.at).toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});if(dd!==day){day=dd;h+=`<div class="cday">${dd}</div>`}
-  const mine=m.from===S.me;h+=`<div class="cm ${mine?'me':'ot'}"><img src="chibis/${m.from}-cara.png" alt="${NAME[m.from]}"><div class="cb${m.pid||m.img?' ci':''}">${m.pid||m.img?(()=>{const src=m.img||FOTOS[m.pid];return src?`<img class="cimg" src="${src}" data-cimg="${m.pid||''}" data-cat="${m.at}" alt="Foto de ${NAME[m.from]}">`:'<span class="cload">📷 Cargando foto…</span>'})():''}${m.t?(m.pid||m.img?`<span class="ct">${esc(m.t)}</span>`:esc(m.t)):''}<small>${new Date(m.at).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})}</small></div></div>`}return h}
+function chatItems(){const A=chatMsgs(),RX={};for(const m of A)if(isRe(m)){const r=reOf(m);(RX[r.at]=RX[r.at]||{})[m.from]=r.e}const L=A.filter(m=>!isRe(m));if(!L.length)return `<div class="empty">Todavía no hay mensajes. Escribe el primero.</div>`;let day='',h='';
+ for(const m of L){const rx=RX[m.at]||{},re=[...new Set(Object.values(rx).filter(Boolean))];const dd=new Date(m.at).toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});if(dd!==day){day=dd;h+=`<div class="cday">${dd}</div>`}
+  const mine=m.from===S.me,voz=m.t===VOZ&&(m.pid||m.img);h+=`<div class="cm ${mine?'me':'ot'}${re.length?' hasrx':''}" data-mat="${m.at}"><img src="chibis/${m.from}-cara.png" alt="${NAME[m.from]}"><div class="cb${(m.pid||m.img)&&!voz?' ci':''}${voz?' cv':''}" tabindex="0" aria-label="Mensaje. Mantén pulsado para reaccionar">${voz?(()=>{const src=m.img||FOTOS[m.pid];return src?`<audio controls preload="metadata" src="${src}"></audio>`:'<span class="cload">🎤 Cargando nota de voz…</span>'})():m.pid||m.img?(()=>{const src=m.img||FOTOS[m.pid];return src?`<img class="cimg" src="${src}" data-cimg="${m.pid||''}" data-cat="${m.at}" alt="Foto de ${NAME[m.from]}">`:'<span class="cload">📷 Cargando foto…</span>'})():''}${m.t&&!voz?(m.pid||m.img?`<span class="ct">${esc(m.t)}</span>`:esc(m.t)):''}<small>${new Date(m.at).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})}</small>${re.length?`<span class="crx" title="${Object.entries(rx).filter(x=>x[1]).map(([p,e])=>NAME[p]+' '+e).join(', ')}">${re.join('')}</span>`:''}</div></div>`}return h}
 function chatList(){const l=$('clist');if(!l)return;const atEnd=l.scrollHeight-l.scrollTop-l.clientHeight<80;l.innerHTML=(CHATERR?`<div class="empty">Falta activar el chat en Firebase (reglas). Pídeselo a Fen.</div>`:'')+chatItems();if(atEnd||l.dataset.first!=='0'){l.scrollTop=l.scrollHeight;l.dataset.first='0';l.querySelectorAll('.cimg').forEach(i=>{if(!i.complete)i.onload=()=>{l.scrollTop=l.scrollHeight}})}if(!document.hidden)chatRead();renderCbtn()}
 async function chatPhoto(f){const img=await shrink(f,1024);if(!img){toast('No se pudo leer esa imagen.');return}
  const t=($('cin')&&$('cin').value.trim())||'';const msg={from:S.me,t,at:Date.now()};
@@ -1878,11 +1886,42 @@ async function chatPhoto(f){const img=await shrink(f,1024);if(!img){toast('No se
  catch(err){toast('No se pudo enviar la foto. '+(err.code==='permission-denied'?'Revisa las reglas de Firebase.':'Revisa el internet.'))}}
 function renderCbtn(){const b=$('cbtn'),o=OTHER[S.me],n=chatUnread();b.innerHTML=`<img src="chibis/${o}-cara.png" alt=""><span class="ic">💬</span>${n?`<span class="n">${n>99?'99+':n}</span>`:''}`;b.setAttribute('aria-label',`Chat con ${NAME[o]}${n?`: ${n} sin leer`:''}`);document.title=(n?`(${n}) `:'')+document.title.replace(/^\(\d+\+?\) /,'')}
 function chatOpen(on){COPEN=on;const p=$('cpanel');p.classList.toggle('on',on);document.body.classList.toggle('chat-on',on);if(on){renderChat(p);$('cbtn').classList.remove('nuevo')}else p.innerHTML='';renderCbtn()}
+/* reacciones y notas de voz */
+const RXE=['❤️','😂','😮','😢','👍','🔥'];
+function chatSend(msg){if(!online){(S.chat=S.chat||[]).push(msg);if(S.chat.length>300)S.chat.shift();save();chatList();return Promise.resolve()}return ref.collection('chat').add(msg)}
+function reactMsg(at,e){const cur=((chatMsgs().filter(m=>isRe(m)&&m.from===S.me&&reOf(m).at===at).pop())||null);const prev=cur?reOf(cur).e:'';const val=prev===e?'':e;
+ chatSend({from:S.me,t:RE+at+'|'+val,at:Date.now()}).then(()=>{sfx('pop')}).catch(()=>toast('No se pudo reaccionar.'))}
+function rxPick(cm){document.querySelectorAll('.cpick').forEach(x=>x.remove());const at=+cm.dataset.mat,p=document.createElement('div');p.className='cpick';p.setAttribute('role','menu');
+ p.innerHTML=RXE.map(e=>`<button type="button" role="menuitem" data-rx="${e}" aria-label="Reaccionar ${e}">${e}</button>`).join('');cm.appendChild(p);
+ p.addEventListener('click',e=>{const b=e.target.closest('[data-rx]');if(!b)return;e.stopPropagation();p.remove();reactMsg(at,b.dataset.rx)});
+ setTimeout(()=>document.addEventListener('pointerdown',function f(ev){if(!p.contains(ev.target)){p.remove();document.removeEventListener('pointerdown',f)}}),0)}
+function chatRx(l){if(l._rx)return;l._rx=1;let t=null,sx=0,sy=0;
+ l.addEventListener('pointerdown',e=>{const cb=e.target.closest('.cb');if(!cb||e.target.closest('audio,.cpick'))return;sx=e.clientX;sy=e.clientY;clearTimeout(t);t=setTimeout(()=>{t=null;rxPick(cb.parentNode);if(navigator.vibrate)navigator.vibrate(15)},450)});
+ l.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-sx,e.clientY-sy)>8){clearTimeout(t);t=null}});
+ for(const ev of ['pointerup','pointercancel','scroll'])l.addEventListener(ev,()=>{clearTimeout(t);t=null},true);
+ l.addEventListener('contextmenu',e=>{const cb=e.target.closest('.cb');if(!cb||e.target.closest('audio'))return;e.preventDefault();rxPick(cb.parentNode)});
+ l.addEventListener('dblclick',e=>{const cb=e.target.closest('.cb');if(!cb||e.target.closest('audio,.cimg'))return;reactMsg(+cb.parentNode.dataset.mat,'❤️')});
+ l.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('cb')){e.preventDefault();rxPick(e.target.parentNode)}})}
+let REC=null;
+async function recStart(){if(!navigator.mediaDevices||!window.MediaRecorder){toast('Tu navegador no deja grabar audio.');return}
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast('Necesito permiso para usar el micrófono.');return}
+ const mt=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+ const r=new MediaRecorder(st,Object.assign({audioBitsPerSecond:32000},mt?{mimeType:mt}:{})),ch=[];r.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+ REC={r,st,ch,t0:Date.now(),send:false,tick:setInterval(()=>{const s=Math.floor((Date.now()-REC.t0)/1000);const e=$('crect');if(e)e.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;if(s>=60)recStop(true)},250)};
+ r.onstop=()=>{const R=REC;REC=null;clearInterval(R.tick);R.st.getTracks().forEach(t=>t.stop());recUI(false);if(!R.send||!R.ch.length)return;if(Date.now()-R.t0<600){toast('Mantén un poco más para grabar.');return}
+  const blob=new Blob(R.ch,{type:R.r.mimeType||mt||'audio/webm'}),fr=new FileReader();fr.onload=()=>voiceSend(fr.result);fr.readAsDataURL(blob)};
+ r.start(250);recUI(true);sfx('blip')}
+function recStop(send){if(!REC)return;REC.send=send;try{REC.r.stop()}catch(e){}}
+function recUI(on){const f=$('cform');if(!f)return;f.classList.toggle('rec',on);$('crec').hidden=!on;$('cmic').textContent=on?'⏹':'🎤';$('cmic').setAttribute('aria-label',on?'Parar y enviar':'Grabar nota de voz');if(!on)$('crect').textContent='0:00'}
+async function voiceSend(data){if(data.length>880000){toast('La nota es muy larga.');return}const msg={from:S.me,t:VOZ,at:Date.now()};
+ if(!online){msg.img=data;chatSend(msg);sfx('pop');return}
+ toast('Enviando nota de voz…');try{const pid='v'+Date.now()+'-'+Math.random().toString(36).slice(2,8);await ref.collection('fotos').doc(pid).set({img:data,at:Date.now()});FOTOS[pid]=data;msg.pid=pid;await ref.collection('chat').add(msg);sfx('pop')}
+ catch(err){toast('No se pudo enviar la nota. '+(err.code==='permission-denied'?'Revisa las reglas de Firebase.':'Revisa el internet.'))}}
 function renderChat(m){const o=OTHER[S.me];
  m.innerHTML=`<div class="chd"><img src="chibis/${o}-cara.png" alt=""><b>${NAME[o]}</b><button type="button" class="x" id="cx" aria-label="Cerrar chat">×</button></div>
  <div class="chat"><div class="clist" id="clist" aria-live="polite"></div>
  <div class="cqk">${['😂','🤗','🥺','😴','😤','👍','✨','😺'].map(e=>`<button type="button" class="tl" data-cq="${e}" aria-label="Añadir ${e}">${e}</button>`).join('')}</div>
- <form class="cform" id="cform"><label class="tl cph" aria-label="Adjuntar imagen" title="Adjuntar imagen (o pega una captura con Ctrl+V)">📎<input type="file" id="cfile" accept="image/*" hidden></label><label class="tl cph ccam" aria-label="Tomar foto" title="Tomar foto">📷<input type="file" id="ccam" accept="image/*" capture="environment" hidden></label><input type="text" id="cin" maxlength="1000" placeholder="Escríbele a ${NAME[o]}…" aria-label="Mensaje" autocomplete="off"><button type="submit" class="btn">Enviar</button></form></div>`;
+ <form class="cform" id="cform"><label class="tl cph" aria-label="Adjuntar imagen" title="Adjuntar imagen (o pega una captura con Ctrl+V)">📎<input type="file" id="cfile" accept="image/*" hidden></label><label class="tl cph ccam" aria-label="Tomar foto" title="Tomar foto">📷<input type="file" id="ccam" accept="image/*" capture="environment" hidden></label><button type="button" class="tl cph cmic" id="cmic" aria-label="Grabar nota de voz" title="Nota de voz">🎤</button><span class="crec" id="crec" hidden><i></i><b id="crect">0:00</b><button type="button" class="tl" id="crecx" aria-label="Cancelar nota de voz">✕</button></span><input type="text" id="cin" maxlength="1000" placeholder="Escríbele a ${NAME[o]}…" aria-label="Mensaje" autocomplete="off"><button type="submit" class="btn">Enviar</button></form></div>`;
  $('cin').value=CDRAFT;$('cin').addEventListener('input',e=>{CDRAFT=e.target.value});$('cx').addEventListener('click',()=>chatOpen(false));chatList();if(matchMedia('(min-width:900px)').matches)$('cin').focus();
  $('cform').addEventListener('submit',async e=>{e.preventDefault();const t=$('cin').value.trim();if(!t)return;$('cin').value='';CDRAFT='';
   const msg={from:S.me,t,at:Date.now()};{const k=magicOf(t);if(k){magic(k);ach('magia')}const M=me();M.chatn=(M.chatn||0)+1;if(M.chatn===50)ach('chat')}
@@ -1892,6 +1931,7 @@ function renderChat(m){const o=OTHER[S.me];
  if(!m._pst){m._pst=1;m.addEventListener('paste',e=>{const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(i=>i.type.startsWith('image/'));if(!it)return;e.preventDefault();const f=it.getAsFile();if(f)chatPhoto(f)});
  m.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault()});m.addEventListener('drop',e=>{const f=[...e.dataTransfer.files].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();chatPhoto(f)}});}
  $('clist').addEventListener('click',e=>{const im=e.target.closest('.cimg');if(!im)return;ov(`<div class="box" role="dialog" aria-modal="true" aria-label="Foto"><button type="button" class="x" data-close aria-label="Cerrar">×</button><img src="${im.src}" alt="" style="width:100%;border-radius:12px;display:block"><div class="row" style="margin-top:10px"><button type="button" class="btn alt" id="cdl">⬇ Descargar</button></div></div>`);$('cdl').addEventListener('click',()=>dlFile(im.src,`chat-${new Date(+im.dataset.cat).toISOString().slice(0,10)}.jpg`))});
+ chatRx($('clist'));$('cmic').addEventListener('click',()=>REC?recStop(true):recStart());$('crecx').addEventListener('click',()=>recStop(false));
  m.querySelector('.cqk').addEventListener('click',e=>{const b=e.target.closest('[data-cq]');if(!b)return;const i=$('cin');i.value+=b.dataset.cq;i.focus()})}
 /* ---------- extras: dormir, fiestas, galletita, pregunta del día, logros, palabras mágicas, charlas ---------- */
 const PTZ={fen:'America/Costa_Rica',luxi:'Europe/Madrid'};
