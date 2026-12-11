@@ -25,7 +25,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .stage{position:relative;height:clamp(250px,42vw,330px);background:linear-gradient(var(--bg) 72%,var(--floor) 72%);overflow:hidden}
 .pet{position:absolute;bottom:12%;width:0}
 .pet .sh{position:absolute;left:-60px;top:-10px;width:120px;height:20px;border-radius:50%;background:rgba(40,50,100,.25)}
-.pet .body{position:absolute;bottom:0;left:0;transform-origin:50% 100%;cursor:pointer}
+.pet .body{position:absolute;bottom:0;left:0;transform-origin:50% 100%;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.pet .body img{pointer-events:none;-webkit-user-drag:none}
 .pet img{display:block;height:clamp(170px,30vw,240px);width:auto;user-select:none;-webkit-user-drag:none}
 .pet .fx{position:absolute;left:-150px;bottom:0;width:300px;height:320px;pointer-events:none}
 .pet .fx>*{position:absolute}
@@ -567,7 +567,47 @@ function showNote(p){const e=$('say-'+p);const n=noteOf(p);e.textContent=n;e.cla
 function talk(p,t){const e=$('say-'+p);e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>showNote(p),2800)}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let lastAct=performance.now();
 document.addEventListener('pointerdown',()=>{lastAct=performance.now()});
-for(const p of ['fen','luxi']){const b=PET[p].body;const poke=()=>{PET[p].poke=performance.now()/1000;talk(p,p==='fen'?'¡Ey! 😳':'¿Qué quieres? 😤')};b.addEventListener('click',poke);b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();poke()}})}
+/* interacciones al tocar a los personajes: [frases, ánimo temporal] */
+const TOQ={
+ fen:{
+  tap:[['¿Qué?','¿Y ahora qué quieres?','Ey, sin tocar, que cobro','¿Me extrañabas o qué?','Toca un vale, no a mí','Uy, alguien está aburrida','Cuidado que muerdo 😼','Sí, sí, soy guapo, ya lo sé','¿Necesitas algo, señorita drama?','Pide turno como todos','¿Otra vez tú? 🙄'],''],
+  spam:[['¡Ya, para!','¿Te pago para que pares?','Sigue y te cobro un vale legendario','Mira que te bloqueo, eh','¡Que no soy un botón!','Tienes los dedos muy sueltos hoy','¿Estás entrenando para el Fortnite o qué?','Te estoy contando los clics, eh 👀'],'enojo'],
+  harto:[['¡SUFICIENTE! 😤','Te reporto por acoso de clics','Ok, esto es la guerra ⚔️','Eres peor que un mosquito','Me cambio de página, adiós','Te voy a ganar en todo por esto','Anotado. Venganza pendiente 📝'],'enojo'],
+  rub:[['Jeje… ok, eso sí','Sigue… digo, ¡para!','¿Me estás sacando brillo?','No me despeines, que cuesta','Ronronearía, pero tengo dignidad','Me vas a gastar 😂','Esto te va a costar monedas'],'feliz'],
+  cabeza:[['¿Me acaricias como a un gato?','Ey, el pelo no, que no se arregla','Encima que soy más alto…','¿Buscas piojos o qué?','El afro tiene derechos'],'feliz'],
+  pies:[['¡Los pies no! 😂','¡Cosquillas no, tramposa!','Jajaja ¡para, para!','Eso es jugar sucio 😂'],'emocion'],
+  hold:[['¿Me vas a soltar?','Esto es un secuestro','Suelta, que me arrugas el suéter','Llamo a la policía tica, eh','¿Pides rescate o qué?'],'aburrido'],
+  doble:[['¿Doble clic? ¿Soy una carpeta?','Dos veces no me abres','Doble clic, doble problema'],'']},
+ luxi:{
+  tap:[['¿Sí?','¡Hola!','¿Qué pasa?','Aquí estoy 😊','¿Me llamabas?','Dime, dime','¿Todo bien?','¡Ey!'],''],
+  spam:[['Oye, ya está bien','Me vas a marear','Vale, vale, ya te vi','Tranqui, que no me voy','¿Pasa algo?','Uff, cuántos toques'],'enojo'],
+  harto:[['¡Paraaa! 😤','Me voy a poner seria','Ya está, ¿eh?','Ok, me enfado un poquito','Me cambio de sitio 🙄'],'enojo'],
+  rub:[['Jiji','Qué gustito','Eso relaja','Me vas a despeinar los rizos','Mmm, vale, sigue un poco'],'feliz'],
+  cabeza:[['¡Mis rizos!','Cuidado con el pelo','Jeje, ¿qué haces?','Me vas a encrespar el pelo'],'feliz'],
+  pies:[['¡Cosquillas no! 😂','Jajaja ¡para!','¡Ahí no! 😂'],'emocion'],
+  hold:[['¿Me vas a soltar?','Me quedo quieta, tranqui','¿Me tienes de rehén?','Ya me puedes soltar 😅'],'aburrido'],
+  doble:[['¿Doble clic? Jaja','Uy, dos veces','Con una vez bastaba 😄'],'']}};
+const LASTQ={};
+function react(p,k){const [L,md]=TOQ[p][k];let t;do{t=L[Math.floor(Math.random()*L.length)]}while(L.length>1&&t===LASTQ[p+k]);LASTQ[p+k]=t;
+ const P=PET[p],now=performance.now();if(k==='rub')P.rub=now/1000;else if(k==='harto')P.shake=now/1000;else P.poke=now/1000;
+ if(md){if(P.mood!==md)mood(p,md);P.until=now+(k==='harto'?4500:2600)}talk(p,t);if(k==='harto'||k==='spam')sfx('blip')}
+for(const p of ['fen','luxi']){const b=PET[p].body;let dn=null,taps=[],lastTap=0,rubAt=0,hartoAt=0;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}const r=b.getBoundingClientRect();
+  dn={x:e.clientX,lx:e.clientX,ly:e.clientY,dir:0,fl:0,mv:0,used:false,zy:(e.clientY-r.top)/r.height};
+  dn.ht=setTimeout(()=>{if(dn&&dn.mv<15){dn.used=true;react(p,'hold')}},750)});
+ b.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-dn.lx,dy=e.clientY-dn.ly;dn.mv+=Math.hypot(dx,dy);dn.ly=e.clientY;
+  if(Math.abs(dx)>3){const d=Math.sign(dx);if(dn.dir&&d!==dn.dir)dn.fl++;dn.dir=d;dn.lx=e.clientX}
+  if(dn.mv>15)clearTimeout(dn.ht);
+  if(dn.fl>=4){dn.fl=0;dn.used=true;const n=performance.now();if(n-rubAt>1400){rubAt=n;react(p,'rub')}else PET[p].rub=n/1000}});
+ const up=()=>{if(!dn)return;clearTimeout(dn.ht);const d=dn;dn=null;if(d.used||d.mv>=15)return;
+  const n=performance.now();taps=taps.filter(t=>n-t<2200);taps.push(n);const dbl=n-lastTap<320;lastTap=n;
+  if(taps.length>=10||n-hartoAt<2500){react(p,'harto');hartoAt=n;taps=[]}
+  else if(taps.length>=4)react(p,'spam');
+  else if(dbl)react(p,'doble');
+  else react(p,d.zy<.3?'cabeza':d.zy>.85?'pies':'tap')};
+ b.addEventListener('pointerup',up);b.addEventListener('pointercancel',()=>{if(dn)clearTimeout(dn.ht);dn=null});
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+ b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();react(p,'tap')}})}
 function petFrame(){const nowMs=performance.now(),now=nowMs/1000;
  for(const p of ['fen','luxi']){const P=PET[p];
   if(P.until&&nowMs>P.until){P.until=0;mood(p,S.moods[p])}
@@ -581,6 +621,8 @@ function petFrame(){const nowMs=performance.now(),now=nowMs/1000;
    if(k==='aburrido'){r=Math.sin(t*.8)*6;const yw=(t%5)>3.5?Math.sin(((t%5)-3.5)/1.5*Math.PI)*.05:0;sy+=yw;sx-=yw}
    if(k==='triste'){x=Math.sin(t*30)*1;sy-=.03;sx+=.02}
    if(P.pop>0){const q=1-P.pop;const s=Math.sin(q*Math.PI)*(1-q)*.35;sy+=s;sx-=s*.6;P.pop=Math.max(0,P.pop-.05)}
+   const rb=now-(P.rub||-9);if(rb<.7){r+=Math.sin(rb*28)*7*(1-rb/.7);x+=Math.sin(rb*28)*4*(1-rb/.7)}
+   const sk=now-(P.shake||-9);if(sk<.8){x+=Math.sin(sk*70)*7*(1-sk/.8);y-=Math.abs(Math.sin(sk*14))*10*(1-sk/.8)}
    const pk=now-P.poke;if(pk<.5){const f=Math.sin(pk/.5*Math.PI);sy-=.18*f*Math.cos(pk*18);sx+=.12*f*Math.cos(pk*18)}}
   const w=P.body.offsetWidth;P.body.style.transform=`translate(${-w/2+x}px,${y}px) rotate(${r}deg) scale(${sx},${sy})`;
   P.sh.style.transform=`scale(${1+y/200})`;
