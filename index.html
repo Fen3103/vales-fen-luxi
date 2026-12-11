@@ -134,6 +134,27 @@ input[type=file]{font-size:15px;width:100%}
 .toast.on{transform:translateX(-50%) translateY(0)}
 .note{font-size:13px;color:var(--soft);margin-top:24px}
 @media(max-width:600px){.tabs{top:105px}.grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}.c .t{font-size:13px}.req{grid-template-columns:76px minmax(0,1fr)}.req .c{width:76px}}
+/* buzón */
+.bz{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin-top:12px}
+.bz .item{background:var(--card);border-radius:16px;padding:12px;text-align:center;border:0;color:var(--ink);font:inherit;width:100%}
+.bz .item b{display:block;margin-top:8px;font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.bz .item small{display:block;color:var(--soft);font-size:13px}
+.bz .item img.dib{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#fff;display:block}
+.vin{position:relative;width:100%;aspect-ratio:1;border-radius:50%}
+.vin .disc{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,#141418 0 1.5px,#22222a 1.5px 3px);box-shadow:0 8px 18px -8px rgba(0,0,0,.6);animation:spin 5s linear infinite}
+.vin .lab{position:absolute;inset:22%;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,var(--pink),#7a5cff);display:grid;place-items:center;color:#fff;font-size:28px}
+.vin .lab img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vin .hole{position:absolute;left:50%;top:50%;width:7%;height:7%;margin:-3.5% 0 0 -3.5%;border-radius:50%;background:var(--panel);box-shadow:0 0 0 2px rgba(0,0,0,.4)}
+.vin::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 20%,rgba(255,255,255,.13) 25%,transparent 30% 70%,rgba(255,255,255,.1) 75%,transparent 80%);pointer-events:none}
+.vin.slow .disc{animation-duration:9s}.vin.paused .disc{animation-play-state:paused}
+@keyframes spin{to{transform:rotate(360deg)}}
+.player{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:12px;background:#000}
+.pad{width:100%;aspect-ratio:1;background:#fff;border-radius:12px;touch-action:none;display:block;cursor:crosshair;box-shadow:inset 0 0 0 1px var(--line)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.sw{width:32px;height:32px;border-radius:50%;border:3px solid transparent;box-shadow:0 0 0 1px var(--line)}
+.sw[aria-pressed=true]{border-color:var(--ink)}
+.tl{min-height:36px;padding:0 10px;border-radius:18px;border:0;background:var(--card);color:var(--ink);font:inherit;font-weight:700;box-shadow:0 0 0 1px var(--line)}
+.tl[aria-pressed=true]{background:var(--ink);color:var(--panel)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
 </style></head><body>
 <header class="top">
@@ -187,7 +208,7 @@ const PACKS=[{k:'normal',n:'Sobre normal',p:30,desc:'3 cartas al azar.'},{k:'dor
 const NAME={fen:'Fen',luxi:'Luxi'},OTHER={fen:'luxi',luxi:'fen'};
 /* ---------- estado ---------- */
 const KEY='vales-fen-luxi-v1';
-function fresh(){const deck=newDeck();const S={deck,me:'fen',players:{fen:{coins:30,pts:0,hand:[],doble:false,daily:''},luxi:{coins:30,pts:0,hand:[],doble:false,daily:''}},reqs:[],album:[],log:[],moods:{fen:'normal',luxi:'normal'},notes:{fen:'',luxi:''}};
+function fresh(){const deck=newDeck();const S={deck,me:'fen',players:{fen:{coins:30,pts:0,hand:[],doble:false,daily:''},luxi:{coins:30,pts:0,hand:[],doble:false,daily:''}},reqs:[],album:[],log:[],moods:{fen:'normal',luxi:'normal'},notes:{fen:'',luxi:''},buzon:[]};
  for(const p of ['fen','luxi'])for(let i=0;i<3;i++)S.players[p].hand.push(S.deck.pop());return S}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.players){S=fresh();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -205,10 +226,11 @@ async function createOnline(){if(!hasFB()){toast('El juego en línea funciona de
  try{await fbInit();const id=rid();const st=fresh();delete st.me;await firebase.firestore().collection('partidas').doc(id).set({s:JSON.stringify(st),v:1,at:Date.now()});
   try{localStorage.setItem('vales-me-'+id,'fen')}catch(e){}location.href=location.pathname+'?p='+id}catch(e){toast('No se pudo crear la partida en línea ('+(e.code||e.message)+').')}}
 function shareLink(){return location.origin+location.pathname+'?p='+GID+'&soy=luxi'}
-function onRemote(st,v){const old=S;S=st;S.me=ME;baseV=v;if(!S.moods)S.moods={fen:'normal',luxi:'normal'};if(!S.notes)S.notes={fen:'',luxi:''};
+function onRemote(st,v){const old=S;S=st;S.me=ME;baseV=v;if(!S.moods)S.moods={fen:'normal',luxi:'normal'};if(!S.notes)S.notes={fen:'',luxi:''};if(!S.buzon)S.buzon=[];
  if(old&&old.reqs&&ready){const nw=S.reqs.filter(r=>r.to===ME&&r.st==='pend'&&!old.reqs.some(o=>o.id===r.id));
   if(nw.length){const c=nw[nw.length-1].card;toast(`${NAME[OTHER[ME]]} te cobró «${c.t}»`);mood(ME,c.r==='legendaria'?'triste':'hambre',5000,'¿Otra vez?')}
-  const done=S.album.filter(a=>a.from===ME&&!old.album.some(o=>o.at===a.at&&o.t===a.t));if(done.length){toast(`${NAME[OTHER[ME]]} cumplió «${done[done.length-1].t}»`);mood(ME,'emocion',4000,'¡Cumplido!')}}
+  const done=S.album.filter(a=>a.from===ME&&!old.album.some(o=>o.at===a.at&&o.t===a.t));const nb=(S.buzon||[]).filter(b=>b.from!==ME&&!(old.buzon||[]).some(o=>o.id===b.id));if(nb.length){const b=nb[nb.length-1];toast(`${NAME[OTHER[ME]]} te mandó ${b.type==='cancion'?'una canción':'un dibujo'} al buzón`);mood(ME,'emocion',4000,'¡Para mí!')}
+  if(done.length){toast(`${NAME[OTHER[ME]]} cumplió «${done[done.length-1].t}»`);mood(ME,'emocion',4000,'¡Cumplido!')}}
  const o=OTHER[ME];if(!PET[o].until)mood(o,S.moods[o]);showNote(o);if(!PET[ME].until)mood(ME,S.moods[ME]);showNote(ME);
  if(!$('ov').classList.contains('on'))render();else{renderTop();renderTabs()}}
 async function startOnline(){ready=false;$('main').innerHTML='<p class="sub" style="padding:30px 0;text-align:center">Conectando con la partida…</p>';
@@ -217,9 +239,9 @@ async function startOnline(){ready=false;$('main').innerHTML='<p class="sub" sty
   if(soy)history.replaceState(null,'',location.pathname+'?p='+GID);
   let first=true;ref.onSnapshot(sn=>{if(!sn.exists){$('main').innerHTML='<div class="empty">No encontré esa partida. Revisa el link.</div>';return}
    const d=sn.data();onRemote(JSON.parse(d.s),d.v);if(first){first=false;online=true;ready=true;render()}},()=>toast('Se perdió la conexión con la partida.'));
-  ref.collection('fotos').onSnapshot(q=>{q.docChanges().forEach(ch=>{FOTOS[ch.doc.id]=ch.doc.data().img});if(tab==='album'&&!$('ov').classList.contains('on'))render()})}
+  ref.collection('fotos').onSnapshot(q=>{q.docChanges().forEach(ch=>{FOTOS[ch.doc.id]=ch.doc.data().img});if((tab==='album'||tab==='buzon')&&!$('ov').classList.contains('on'))render()})}
  catch(e){$('main').innerHTML='<div class="empty">No se pudo conectar. Revisa el internet y recarga.</div>'}}
-if(!S.moods)S.moods={fen:'normal',luxi:'normal'};if(!S.notes)S.notes={fen:'',luxi:''};
+if(!S.moods)S.moods={fen:'normal',luxi:'normal'};if(!S.notes)S.notes={fen:'',luxi:''};if(!S.buzon)S.buzon=[];
 let tab='mano';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -277,7 +299,7 @@ function pending(p){return S.reqs.filter(r=>r.to===p&&r.st==='pend')}
 const EMO=[['normal','🙂 Normal'],['feliz','😊 Feliz'],['emocion','🤩 Emocionado'],['enojo','😠 Enojado'],['hambre','🤤 Con hambre'],['aburrido','🥱 Aburrido'],['triste','😢 Triste']];
 function renderEmo(){const f=S.me==='luxi';$('emo').innerHTML=`<b>Cómo me siento:</b>`+EMO.map(([k,n])=>`<button type="button" data-mood="${k}" aria-pressed="${S.moods[S.me]===k}">${f?n.replace(/o$/,'a').replace('Emocionada','Emocionada'):n}</button>`).join('')}
 function renderTop(){renderEmo();if(document.activeElement!==$('note'))$('note').value=S.notes[S.me]||'';for(const b of document.querySelectorAll('.who button'))b.setAttribute('aria-pressed',b.dataset.p===S.me);$('coins').textContent=me().coins;$('pts').textContent=me().pts}
-function renderTabs(){const T=[['mano','Mis cartas',me().hand.length],['tienda','Tienda',0],['cobros','Cobros',pending(S.me).length],['album','Álbum',S.album.length],['marcador','Marcador',0]];
+function renderTabs(){const T=[['mano','Mis cartas',me().hand.length],['tienda','Tienda',0],['cobros','Cobros',pending(S.me).length],['album','Álbum',S.album.length],['buzon','Buzón',bzNew()],['marcador','Marcador',0]];
  $('tabs').innerHTML=T.map(([k,n,c])=>`<button type="button" role="tab" data-t="${k}" aria-selected="${k===tab}">${n}${c?`<span class="n">${c}</span>`:''}</button>`).join('')}
 function render(){renderTop();renderTabs();const m=$('main');const o=OTHER[S.me];
  if(tab==='mano'){const h=me().hand;
@@ -291,6 +313,8 @@ function render(){renderTop();renderTabs();const m=$('main');const o=OTHER[S.me]
   <h3 style="margin:8px 0">Te están cobrando</h3>${mine.length?mine.map(r=>`<div class="req">${cardHTML(r.card)}<div><h3>${esc(r.card.t)}</h3><p>${NAME[r.from]} te lo cobró el ${dt(r.at)}. Cumplirlo te da ${RAR[r.card.r].coins*(me().doble?2:1)} monedas.</p><div class="row"><button type="button" class="btn" data-ful="${r.id}">Ya lo cumplí</button>${hasShield?`<button type="button" class="btn alt" data-shield="${r.id}">Usar escudo</button>`:''}</div></div></div>`).join(''):`<div class="empty">Nadie te está cobrando nada. Por ahora. 😏</div>`}
   <h3 style="margin:18px 0 8px">Esperando que ${NAME[o]} cumpla</h3>${sent.length?sent.map(r=>`<div class="req">${cardHTML(r.card)}<div><h3>${esc(r.card.t)}</h3><p>Lo cobraste el ${dt(r.at)}. Vale ★${RAR[r.card.r].pts} cuando lo cumpla.</p></div></div>`).join(''):`<div class="empty">No has cobrado nada todavía.</div>`}`}
  if(tab==='album'){m.innerHTML=`<h2>Álbum</h2><p class="sub">Cada vale cumplido, con su foto de evidencia.</p>`+(S.album.length?`<div class="album">${S.album.slice().reverse().map(a=>`<figure class="pol" style="margin:0"><span class="tape"></span>${(a.photo||FOTOS[a.pid])?`<img src="${a.photo||FOTOS[a.pid]}" alt="Foto de ${esc(a.t)}">`:`<div class="noimg">${a.pid?'Cargando foto…':'Sin foto'}</div>`}<span class="stamp">COBRADO</span><b>${esc(a.t)}</b><small>${NAME[a.from]} se lo cobró a ${NAME[a.to]} · ${dt(a.at)}</small>${a.note?`<small>“${esc(a.note)}”</small>`:''}</figure>`).join('')}</div>`:`<div class="empty">Aquí irá la primera foto. Cobra un vale para empezar el álbum.</div>`)}
+ if(tab==='buzon'){try{localStorage.setItem('vales-bz-'+S.me,Date.now())}catch(e){}
+  m.innerHTML=`<h2>Buzón</h2><p class="sub">Dibujos y canciones para ${NAME[o]}. No dan puntos: son porque sí.</p><div class="row"><button type="button" class="btn" data-draw>Hacer un dibujo</button><button type="button" class="btn alt" data-song>Dedicar una canción</button></div>`+(S.buzon.length?`<div class="bz">${S.buzon.slice().reverse().map(bzItem).join('')}</div>`:`<div class="empty">Todavía está vacío. Manda el primer dibujo o la primera canción.</div>`);return}
  if(tab==='marcador'){const F=S.players.fen,L=S.players.luxi,tot=Math.max(1,F.pts+L.pts);const end=S.deck.length<3&&!S.reqs.some(r=>r.st==='pend')&&!F.hand.some(c=>c.r!=='comodin')&&!L.hand.some(c=>c.r!=='comodin');
   m.innerHTML=`<h2>Marcador</h2>${end?`<p class="sub" style="font-size:20px;color:var(--ink)"><b>${F.pts===L.pts?'¡Empate!':(F.pts>L.pts?'¡Ganó Fen!':'¡Ganó Luxi!')}</b> Se acabó el mazo.</p>`:`<p class="sub">Gana quien cobre más puntos cuando se acabe el mazo.</p>`}
   <div class="score"><div class="sc ${F.pts>L.pts?'lead':''}"><div>Fen</div><div class="big">${F.pts}</div><div class="meter"><i style="width:${F.pts/tot*100}%"></i></div><small>${F.coins} monedas · ${F.hand.length} cartas</small></div>
@@ -332,24 +356,81 @@ function use(id){const h=me().hand,i=h.findIndex(c=>c.id===id);if(i<0)return;con
  if(c.k==='doble'){h.splice(i,1);me().doble=true;save();close();toast('El próximo vale que cumplas te da monedas dobles.')}
  if(c.k==='libre'){const v=($('libre').value||'').trim();if(!v){$('libre').focus();return}h.splice(i,1);const nc={id:Date.now()+1,r:'rara',ic:'libre',t:v};S.reqs.push({id:Date.now(),card:nc,from:S.me,to:o,at:Date.now(),st:'pend'});save();close();mood(o,'hambre',4000,'¿Y eso?');toast(`Inventaste y cobraste «${v}».`)}}
 function shield(rid){const r=S.reqs.find(x=>x.id===rid);const h=me().hand,i=h.findIndex(c=>c.k==='escudo');if(!r||i<0)return;h.splice(i,1);r.st='bloq';save();render();mood(S.me,'emocion',3000,'¡Escudo!');mood(r.from,'triste',4000,'Nooo');toast('Bloqueaste el cobro con tu escudo.')}
-function fulfil(rid){const r=S.reqs.find(x=>x.id===rid);if(!r)return;
+function fulfil(rid,pre='',preNote=''){const r=S.reqs.find(x=>x.id===rid);if(!r)return;
  ov(`<div class="box" role="dialog" aria-modal="true" aria-label="Cumplir vale"><button type="button" class="x" data-close aria-label="Cerrar">×</button><h3>${esc(r.card.t)}</h3><p class="sub" style="margin:0">Sube la foto de evidencia: una captura de la llamada, del audio o de lo que hayan hecho.</p>
- <label class="field"><span>Foto</span><input type="file" id="ph" accept="image/*"></label><img class="prev" id="pv" alt="Vista previa">
+ <label class="field"><span>Foto</span><input type="file" id="ph" accept="image/*"></label><button type="button" class="tl" id="fdr" style="margin:-4px 0 8px">O hacer un dibujo</button><img class="prev" id="pv" alt="Vista previa">
  <label class="field"><span>Nota (opcional)</span><textarea id="nt" rows="2" maxlength="140" placeholder="Qué pasó…"></textarea></label>
  <div class="row"><button type="button" class="btn" id="ok">Marcar como cumplido</button></div></div>`);
- let photo='';$('ph').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;photo=await shrink(f);$('pv').src=photo;$('pv').style.display='block'});
+ let photo=pre;if(pre){$('pv').src=pre;$('pv').style.display='block'}$('nt').value=preNote;$('fdr').addEventListener('click',()=>{const n=$('nt').value;draw(r.card.t,async d=>fulfil(rid,d,n))});
+ $('ph').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;photo=await shrink(f);$('pv').src=photo;$('pv').style.display='block'});
  $('ok').addEventListener('click',async()=>{let pid='';if(online&&photo){$('ok').disabled=true;$('ok').textContent='Subiendo foto…';try{pid=Date.now()+'-'+Math.random().toString(36).slice(2,8);await ref.collection('fotos').doc(pid).set({img:photo,at:Date.now()});FOTOS[pid]=photo}catch(e){toast('No se pudo subir la foto. Intenta otra vez.');$('ok').disabled=false;$('ok').textContent='Marcar como cumplido';return}}
   const pl=me();let coins=RAR[r.card.r].coins;if(pl.doble){coins*=2;pl.doble=false}pl.coins+=coins;S.players[r.from].pts+=RAR[r.card.r].pts;r.st='ok';
   S.album.push({t:r.card.t,r:r.card.r,from:r.from,to:r.to,at:Date.now(),photo:online?'':photo,pid,note:($('nt').value||'').trim()});save();close();
   mood(S.me,'feliz',4000,`+${coins} monedas`);mood(r.from,'emocion',4000,'¡Cumplido!');toast(`Ganaste ${coins} monedas y ${NAME[r.from]} suma ★${RAR[r.card.r].pts}.`)})}
 function shrink(f){return new Promise(res=>{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{const m=640,s=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.78))};im.onerror=()=>res('');im.src=u})}
+
+/* ---------- buzón: dibujos y canciones ---------- */
+function bzNew(){let t=0;try{t=+localStorage.getItem('vales-bz-'+S.me)||0}catch(e){}return tab==='buzon'?0:(S.buzon||[]).filter(b=>b.from!==S.me&&b.at>t).length}
+function imgOf(x){return x.img||FOTOS[x.pid]||''}
+async function upImg(d){if(!online||!d)return '';const pid=Date.now()+'-'+Math.random().toString(36).slice(2,8);await ref.collection('fotos').doc(pid).set({img:d,at:Date.now()});FOTOS[pid]=d;return pid}
+function ytId(u){const m=String(u).match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/);return m?m[1]:''}
+function cover(b){return imgOf(b)||(b.yt?`https://i.ytimg.com/vi/${b.yt}/hqdefault.jpg`:'')}
+function vinyl(src,cls=''){return `<div class="vin ${cls}" aria-hidden="true"><div class="disc"><div class="lab">♪${src?`<img src="${esc(src)}" alt="" onerror="this.remove()">`:''}</div><div class="hole"></div></div></div>`}
+function bzItem(b){const who=`${NAME[b.from]} · ${dt(b.at)}`;
+ if(b.type==='cancion')return `<button type="button" class="item" data-play="${b.id}" aria-label="Escuchar ${esc(b.title||'canción')}">${vinyl(cover(b),'slow')}<b>${esc(b.title||'Una canción')}</b><small>${who}</small>${b.note?`<small>“${esc(b.note)}”</small>`:''}</button>`;
+ const im=imgOf(b);return `<div class="item">${im?`<img class="dib" src="${im}" alt="Dibujo de ${NAME[b.from]}">`:`<div class="pol"><div class="noimg">Cargando…</div></div>`}<b>${esc(b.note||'Un dibujo')}</b><small>${who}</small></div>`}
+function draw(title,done){
+ const COL=['#1d2340','#ff5f8a','#e8a317','#3fb27f','#3d7bff','#8a5cff','#8b5a2b','#ffffff'];
+ ov(`<div class="box" role="dialog" aria-modal="true" aria-label="Dibujar"><button type="button" class="x" data-close aria-label="Cerrar">×</button><h3>${esc(title)}</h3>
+ <canvas class="pad" id="pad" width="700" height="700" aria-label="Lienzo para dibujar"></canvas>
+ <div class="tools" id="cols">${COL.map((c,i)=>`<button type="button" class="sw" style="background:${c}" data-col="${c}" aria-label="Color ${i+1}" aria-pressed="${i===0}"></button>`).join('')}</div>
+ <div class="tools" id="szs"><button type="button" class="tl" data-sz="4" aria-pressed="false">Fino</button><button type="button" class="tl" data-sz="10" aria-pressed="true">Medio</button><button type="button" class="tl" data-sz="24" aria-pressed="false">Grueso</button><button type="button" class="tl" id="undo">Deshacer</button><button type="button" class="tl" id="clr">Borrar todo</button></div>
+ <div class="row"><button type="button" class="btn" id="dok">Listo</button></div></div>`);
+ const cv=$('pad'),x=cv.getContext('2d');const white=()=>{x.fillStyle='#fff';x.fillRect(0,0,700,700)};white();
+ let col=COL[0],sz=10,last=null,hist=[],dirty=false;x.lineCap=x.lineJoin='round';
+ const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*700/r.width,(e.clientY-r.top)*700/r.height]};
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);hist.push(x.getImageData(0,0,700,700));if(hist.length>25)hist.shift();last=pt(e);x.fillStyle=col;x.beginPath();x.arc(last[0],last[1],sz/2,0,7);x.fill();dirty=true});
+ cv.addEventListener('pointermove',e=>{if(!last)return;const p=pt(e);x.strokeStyle=col;x.lineWidth=sz;x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(p[0],p[1]);x.stroke();last=p});
+ const up=()=>{last=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ $('cols').addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(!b)return;col=b.dataset.col;for(const c of $('cols').children)c.setAttribute('aria-pressed',c===b)});
+ $('szs').addEventListener('click',e=>{const b=e.target.closest('[data-sz]');if(!b)return;sz=+b.dataset.sz;for(const c of $('szs').querySelectorAll('[data-sz]'))c.setAttribute('aria-pressed',c===b)});
+ $('undo').addEventListener('click',()=>{const h=hist.pop();if(h)x.putImageData(h,0,0)});
+ $('clr').addEventListener('click',()=>{hist.push(x.getImageData(0,0,700,700));white()});
+ $('dok').addEventListener('click',async()=>{if(!dirty){toast('Dibuja algo primero.');return}const c2=document.createElement('canvas');c2.width=c2.height=560;c2.getContext('2d').drawImage(cv,0,0,560,560);
+  $('dok').disabled=true;$('dok').textContent='Enviando…';try{await done(c2.toDataURL('image/jpeg',.82))}catch(e){$('dok').disabled=false;$('dok').textContent='Listo';toast('No se pudo enviar. Revisa el internet.')}})}
+function newDrawing(){draw(`Dibujo para ${NAME[OTHER[S.me]]}`,async d=>{
+ ov(`<div class="box" role="dialog" aria-modal="true" aria-label="Enviar dibujo"><h3>¿Le pones título?</h3><img class="dib" src="${d}" alt="Tu dibujo" style="width:100%;border-radius:12px;background:#fff"><label class="field"><span>Título (opcional)</span><input id="dt" maxlength="60" placeholder="Ej.: tú comiendo pizza"></label><div class="row"><button type="button" class="btn" id="dsend">Mandar al buzón</button></div></div>`);
+ $('dsend').addEventListener('click',async()=>{$('dsend').disabled=true;$('dsend').textContent='Enviando…';let pid='';try{pid=await upImg(d)}catch(e){$('dsend').disabled=false;$('dsend').textContent='Mandar al buzón';toast('No se pudo enviar. Revisa el internet.');return}
+  S.buzon.push({id:Date.now(),type:'dibujo',from:S.me,at:Date.now(),img:online?'':d,pid,note:($('dt').value||'').trim()});save();close();mood(S.me,'feliz',3500,'¡Mira lo que hice!');toast('Dibujo enviado.')})})}
+function newSong(){
+ ov(`<div class="box" role="dialog" aria-modal="true" aria-label="Dedicar canción"><button type="button" class="x" data-close aria-label="Cerrar">×</button><h3>Dedicar una canción</h3>
+ <div style="width:150px;margin:4px auto 10px" id="sv">${vinyl('')}</div>
+ <label class="field"><span>Link de YouTube Music o YouTube</span><input id="su" inputmode="url" placeholder="Pega el link de la canción"></label>
+ <label class="field"><span>Nombre de la canción</span><input id="st" maxlength="80" placeholder="Canción — artista"></label>
+ <label class="field"><span>Portada (opcional si es de YouTube)</span><input type="file" id="sc" accept="image/*"></label>
+ <label class="field"><span>Por qué esta canción (opcional)</span><textarea id="sn" rows="2" maxlength="140"></textarea></label>
+ <div class="row"><button type="button" class="btn" id="sok">Dedicar</button></div></div>`);
+ let img='';const prev=()=>{const id=ytId($('su').value);$('sv').innerHTML=vinyl(img||(id?`https://i.ytimg.com/vi/${id}/hqdefault.jpg`:''))};
+ $('su').addEventListener('input',async()=>{prev();const u=$('su').value.trim();if(ytId(u)&&!$('st').value){try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+ytId(u)));const j=await r.json();if(j.title&&!$('st').value)$('st').value=j.title.slice(0,80)}catch(e){}}});
+ $('sc').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;img=await shrink(f);prev()});
+ $('sok').addEventListener('click',async()=>{const u=$('su').value.trim(),t=$('st').value.trim();if(!u&&!t){toast('Pega el link o escribe el nombre de la canción.');$('su').focus();return}
+  if(u&&!/^https?:\/\//i.test(u)){toast('El link debe empezar con https://');return}
+  $('sok').disabled=true;$('sok').textContent='Enviando…';let pid='';try{pid=await upImg(img)}catch(e){$('sok').disabled=false;$('sok').textContent='Dedicar';toast('No se pudo enviar. Revisa el internet.');return}
+  S.buzon.push({id:Date.now(),type:'cancion',from:S.me,at:Date.now(),url:u,yt:ytId(u),title:t,img:online?'':img,pid,note:($('sn').value||'').trim()});save();close();mood(S.me,'feliz',3500,'♪ ♫');toast('Canción dedicada.')})}
+function play(id){const b=S.buzon.find(x=>x.id===id);if(!b)return;
+ const open=b.yt?`https://music.youtube.com/watch?v=${b.yt}`:b.url;
+ ov(`<div class="box" role="dialog" aria-modal="true" aria-label="Canción"><button type="button" class="x" data-close aria-label="Cerrar">×</button>
+ <div style="width:min(240px,70%);margin:6px auto 12px">${vinyl(cover(b))}</div><h3 style="text-align:center">${esc(b.title||'Una canción')}</h3><p class="sub" style="text-align:center;margin:0">De ${NAME[b.from]} para ${NAME[OTHER[b.from]]}${b.note?` · “${esc(b.note)}”`:''}</p>
+ ${b.yt?`<iframe class="player" src="https://www.youtube-nocookie.com/embed/${b.yt}?autoplay=1&rel=0" title="Reproductor" allow="autoplay; encrypted-media" allowfullscreen></iframe>`:''}
+ ${open?`<div class="row" style="justify-content:center"><a class="btn alt" href="${esc(open)}" target="_blank" rel="noopener">${b.yt?'Abrir en YouTube Music':'Abrir canción'}</a></div>`:''}</div>`);
+ if(b.from!==S.me)mood(S.me,'feliz',4000,'♪')}
 /* ---------- eventos ---------- */
 document.querySelector('.who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.me=b.dataset.p;if(online){ME=S.me;try{localStorage.setItem('vales-me-'+GID,ME)}catch(e){}}else save();render();talk(S.me,'¡Me toca!')});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;render();if(tab==='tienda')mood(S.me,'hambre',3000,'Hambre de cartas…')});
 $('nform').addEventListener('submit',e=>{e.preventDefault();S.notes[S.me]=$('note').value.trim();save();showNote(S.me);toast(S.notes[S.me]?'Nota puesta.':'Nota quitada.')});
 $('emo').addEventListener('click',e=>{const b=e.target.closest('[data-mood]');if(!b)return;S.moods[S.me]=b.dataset.mood;save();PET[S.me].until=0;mood(S.me,b.dataset.mood);renderEmo()});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-c],[data-buy],[data-daily],[data-ask],[data-use],[data-ful],[data-shield],[data-close],[data-reset],[data-online],[data-copy]');if(!t)return;const d=t.dataset;
- if(d.c)showCard(+d.c);if(d.buy)buy(d.buy);if(d.ask)ask(+d.ask);if(d.use)use(+d.use);if(d.ful)fulfil(+d.ful);if(d.shield)shield(+d.shield);if('close' in d)close();if('online' in d)createOnline();if('copy' in d){const l=$('lnk');l.select();(navigator.clipboard?navigator.clipboard.writeText(l.value):Promise.reject()).then(()=>toast('Link copiado. Mándaselo por WhatsApp.'),()=>toast('Mantén presionado el link para copiarlo.'))}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-c],[data-buy],[data-daily],[data-ask],[data-use],[data-ful],[data-shield],[data-close],[data-reset],[data-online],[data-copy],[data-draw],[data-song],[data-play],[data-fdraw]');if(!t)return;const d=t.dataset;
+ if(d.c)showCard(+d.c);if(d.buy)buy(d.buy);if(d.ask)ask(+d.ask);if(d.use)use(+d.use);if(d.ful)fulfil(+d.ful);if(d.shield)shield(+d.shield);if('close' in d)close();if('online' in d)createOnline();if('draw' in d)newDrawing();if('song' in d)newSong();if(d.play)play(+d.play);if('copy' in d){const l=$('lnk');l.select();(navigator.clipboard?navigator.clipboard.writeText(l.value):Promise.reject()).then(()=>toast('Link copiado. Mándaselo por WhatsApp.'),()=>toast('Mantén presionado el link para copiarlo.'))}
  if('daily' in d){const today=new Date().toDateString();if(me().daily!==today){me().daily=today;me().coins+=10;save();render();mood(S.me,'feliz',3000,'+10 monedas')}}
  if('reset' in d){ov(`<div class="box" role="dialog" aria-modal="true"><h3>¿Empezar de nuevo?</h3><p class="sub" style="margin:0 0 12px">Se borran las cartas, monedas, cobros y el álbum.</p><div class="row"><button type="button" class="btn" id="yes">Sí, empezar</button><button type="button" class="btn alt" data-close>Cancelar</button></div></div>`);$('yes').addEventListener('click',()=>{const m=S.me;S=fresh();S.me=m;save();close()})}});
 render();mood('fen',S.moods.fen);mood('luxi',S.moods.luxi);showNote('fen');showNote('luxi');petFrame();
