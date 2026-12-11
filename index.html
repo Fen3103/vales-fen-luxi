@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vales de Fen y Luxi</title>
 <meta name="claude:search" content="Un juego de cartas coleccionables de vales para dos personas a distancia: se compran sobres con monedas, se abren con animación, se cobran vales al otro y se guarda una foto de cada vale cumplido en un álbum. Tiene comodines, marcador y dos personajes chibi que reaccionan. Parecido a un juego de cartas tipo TCG o a una libreta de cupones.">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Playfair+Display:ital,wght@1,700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: juguetón, tierno, de juego de mesa.
    IDEA: una mesa de cartas coleccionables con dos mascotas chibi que reaccionan.
@@ -180,6 +180,28 @@ input[type=file]{font-size:15px;width:100%}
 .jbox .pl{width:36px;height:36px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font-size:14px}
 .jbox .row{margin:0}
 }
+/* álbum libro */
+.book{position:relative;display:grid;background:#1c1c20;border-radius:10px 14px 14px 10px;padding:22px;box-shadow:0 18px 40px -18px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.04);transform-origin:center;transition:transform .28s,opacity .28s}
+.book.one{grid-template-columns:1fr;padding-left:44px}
+.book.two{grid-template-columns:1fr 34px 1fr;padding:26px 22px}
+.book.one::before{content:"";position:absolute;left:8px;top:14px;bottom:14px;width:24px;background:radial-gradient(circle at 50% 50%,transparent 4px,#9aa0ad 4px 6px,transparent 6.5px) 0 0/24px 22px repeat-y}
+.spiral{background:radial-gradient(ellipse 15px 6px at 50% 50%,transparent 9px,#b8bdc8 9px 11.5px,transparent 12px) 0 0/34px 24px repeat-y,linear-gradient(90deg,#141417,#2a2a30 50%,#141417);margin:-26px 0;border-radius:2px}
+.book.tn{transform:perspective(1200px) rotateY(-8deg) translateX(-14px);opacity:.3}.book.tp{transform:perspective(1200px) rotateY(8deg) translateX(14px);opacity:.3}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:26px 18px;align-content:start;min-height:420px;padding:8px 6px}
+.pe{grid-column:1/-1;align-self:center;text-align:center;color:#d8d8e0;font:700 26px/1.3 Caveat,cursive;margin:120px 0 0}
+.ph{position:relative;background:#fbfaf6;border:0;padding:9px 9px 8px;border-radius:2px;transform:rotate(var(--rot));box-shadow:0 10px 18px -10px rgba(0,0,0,.8);cursor:pointer;text-align:center;font:inherit;color:#2b2b33;transition:transform .2s}
+.ph:hover,.ph:focus-visible{transform:rotate(0) scale(1.04);z-index:2}
+.ph img,.ph .noimg{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#e9e9ee}
+.ph .noimg{display:grid;place-items:center;color:#888;font-size:13px}
+.ph .wt,.bigph::before{position:absolute;top:-9px;left:50%;width:64px;height:18px;margin-left:-32px;background:repeating-linear-gradient(45deg,var(--tape,#f7c6d0) 0 6px,color-mix(in srgb,var(--tape,#f7c6d0) 75%,#fff) 6px 12px);opacity:.92;transform:rotate(-4deg)}
+.bigph::before{content:""}
+.cap{display:flex;flex-direction:column;min-height:26px;justify-content:center;font:700 20px/1.05 Caveat,cursive;padding-top:6px}
+.cap .cf{color:#1f4fb8}.cap .cl{color:#c2185b}.cap .ce{color:#a2a2ad;font-size:16px}
+.ph .vt{display:block;font-size:10px;color:#8a8a96;line-height:1.2;margin-top:3px}
+.bigph{position:relative;background:#fbfaf6;padding:12px 12px 10px;transform:rotate(var(--rot));box-shadow:0 12px 24px -12px rgba(0,0,0,.7);text-align:center}
+.bigph img{width:100%;max-height:52vh;object-fit:contain;display:block;background:#eee}
+.bnav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px;font-weight:700;color:var(--soft)}
+.bnav .tl:disabled{opacity:.4}
 /* combinar */
 .fusebar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--card);border-radius:14px;padding:8px 8px 8px 14px;margin:0 0 14px;font-weight:700;color:var(--soft)}
 .box.wide{width:min(100%,640px)}
@@ -395,7 +417,7 @@ function render(){renderTop();renderTabs();const m=$('main');const o=OTHER[S.me]
   m.innerHTML=`<h2>Cobros</h2><p class="sub">Hora de Fen (Costa Rica): <b>${tz('America/Costa_Rica')}</b> · Hora de Luxi (España): <b>${tz('Europe/Madrid')}</b></p>
   <h3 style="margin:8px 0">Te están cobrando</h3>${mine.length?mine.map(r=>`<div class="req">${cardHTML(r.card)}<div><h3>${esc(r.card.t)}</h3><p>${NAME[r.from]} te lo cobró el ${dt(r.at)}. Cumplirlo te da ${RAR[r.card.r].coins*(me().doble?2:1)} monedas.</p><div class="row"><button type="button" class="btn" data-ful="${r.id}">Ya lo cumplí</button>${hasShield?`<button type="button" class="btn alt" data-shield="${r.id}">Usar escudo</button>`:''}</div></div></div>`).join(''):`<div class="empty">Nadie te está cobrando nada. Por ahora. 😏</div>`}
   <h3 style="margin:18px 0 8px">Esperando que ${NAME[o]} cumpla</h3>${sent.length?sent.map(r=>`<div class="req">${cardHTML(r.card)}<div><h3>${esc(r.card.t)}</h3><p>Lo cobraste el ${dt(r.at)}. Vale ★${RAR[r.card.r].pts} cuando lo cumpla.</p></div></div>`).join(''):`<div class="empty">No has cobrado nada todavía.</div>`}`}
- if(tab==='album'){m.innerHTML=`<h2>Álbum</h2><p class="sub">Cada vale cumplido, con su foto de evidencia.</p>`+(S.album.length?`<div class="album">${S.album.slice().reverse().map(a=>`<figure class="pol" style="margin:0"><span class="tape"></span>${(a.photo||FOTOS[a.pid])?`<img src="${a.photo||FOTOS[a.pid]}" alt="Foto de ${esc(a.t)}">`:`<div class="noimg">${a.pid?'Cargando foto…':'Sin foto'}</div>`}<span class="stamp">COBRADO</span><b>${esc(a.t)}</b><small>${NAME[a.from]} se lo cobró a ${NAME[a.to]} · ${dt(a.at)}</small>${a.note?`<small>“${esc(a.note)}”</small>`:''}</figure>`).join('')}</div>`:`<div class="empty">Aquí irá la primera foto. Cobra un vale para empezar el álbum.</div>`)}
+ if(tab==='album'){renderAlbum(m);return}
  if(tab==='buzon'){try{localStorage.setItem('vales-bz-'+S.me,Date.now())}catch(e){}
   m.innerHTML=`<h2>Buzón</h2><p class="sub">Dibujos y canciones para ${NAME[o]}. No dan puntos: son porque sí.</p><div class="row"><button type="button" class="btn" data-draw>Hacer un dibujo</button><button type="button" class="btn alt" data-song>Dedicar una canción</button></div>`+(S.buzon.length?`<div class="bz">${S.buzon.slice().reverse().map(bzItem).join('')}</div>`:`<div class="empty">Todavía está vacío. Manda el primer dibujo o la primera canción.</div>`);return}
  if(tab==='marcador'){const F=S.players.fen,L=S.players.luxi,tot=Math.max(1,F.pts+L.pts);const end=S.deck.length<3&&!S.reqs.some(r=>r.st==='pend')&&!F.hand.some(c=>c.r!=='comodin')&&!L.hand.some(c=>c.r!=='comodin');
@@ -521,6 +543,30 @@ function play(id){const b=S.buzon.find(x=>x.id===id);if(!b)return;
 function renderJbox(){const e=$('jbox');if(!e)return;const songs=(S.buzon||[]).filter(b=>b.type==='cancion');const l=songs[songs.length-1];
  e.innerHTML=`<b>Música y dibujos</b>${l?`<button type="button" class="now" data-play="${l.id}" aria-label="Escuchar ${esc(l.title||'canción')}">${vinyl(cover(l),'slow')}<span><small>Última canción · de ${NAME[l.from]}</small><span class="tt">${esc(l.title||'Una canción')}</span></span><span class="pl">▶</span></button>`:`<p class="sub" style="margin:0">Todavía no hay canciones. Dedica la primera.</p>`}
  <div class="row"><button type="button" class="btn" data-song>Dedicar canción</button><button type="button" class="btn alt" data-draw>Dibujar</button></div>`}
+
+/* ---------- álbum tipo libro ---------- */
+let apage=-1;
+const TAPE=['#f7c6d0','#bfe3f5','#ffe1a8','#c9ecd6','#d9cff7'];
+function hsh(n){n=Math.abs(Math.floor(n))||1;return ((n*9301+49297)%233280)/233280}
+function polaroid(a,i){const h=hsh(a.at),rot=(h*8-4).toFixed(1),tp=TAPE[Math.floor(hsh(a.at+7)*5)],img=a.photo||FOTOS[a.pid];const c=a.caps||{};
+ return `<button type="button" class="ph" data-alb="${i}" style="--rot:${rot}deg;--tape:${tp}" aria-label="Ver ${esc(a.t)}"><span class="wt"></span>${img?`<img src="${img}" alt="">`:`<span class="noimg">${a.pid?'Cargando foto…':'Sin foto'}</span>`}
+ <span class="cap">${c.fen?`<span class="cf">${esc(c.fen)}</span>`:''}${c.luxi?`<span class="cl">${esc(c.luxi)}</span>`:''}${!c.fen&&!c.luxi?`<span class="ce">toca para ponerle título</span>`:''}</span><span class="vt">${esc(a.t)} · ${dt(a.at)}</span></button>`}
+function renderAlbum(m){const A=S.album,wide=matchMedia('(min-width:900px)').matches,per=4,pages=Math.max(1,Math.ceil(A.length/per)),step=wide?2:1;
+ const last=Math.floor((pages-1)/step)*step;if(apage<0||apage>last)apage=last;
+ const page=k=>{const it=A.slice(k*per,k*per+per);return `<div class="pg">${it.length?it.map((a,j)=>polaroid(a,k*per+j)).join(''):(k===0?`<p class="pe">Aquí irá la primera foto.<br>Cobra un vale para empezar el álbum.</p>`:'')}</div>`};
+ const pgs=[page(apage)];if(wide)pgs.push(page(apage+1));
+ m.innerHTML=`<h2>Álbum</h2><p class="sub">Cada vale cumplido con su foto. Toca una foto para escribirle tu título.</p>
+ <div class="book ${wide?'two':'one'}" id="book">${pgs.join('<div class="spiral" aria-hidden="true"></div>')}${wide?'':''}</div>
+ <div class="bnav"><button type="button" class="tl" data-apg="-1" ${apage<=0?'disabled':''}>‹ Anterior</button><span>${wide?`Páginas ${apage+1}–${apage+2}`:`Página ${apage+1}`} de ${wide?Math.max(2,Math.ceil(pages/2)*2):pages}</span><button type="button" class="tl" data-apg="1" ${apage>=last?'disabled':''}>Siguiente ›</button></div>`}
+function turn(d){const wide=matchMedia('(min-width:900px)').matches;apage+=d*(wide?2:1);const b=$('book');if(b&&!reduce){b.classList.add(d>0?'tn':'tp');setTimeout(()=>render(),280)}else render()}
+function albView(i){const a=S.album[i];if(!a)return;const c=a.caps||{},img=a.photo||FOTOS[a.pid],o=OTHER[S.me];
+ ov(`<div class="box" role="dialog" aria-modal="true" aria-label="Foto del álbum"><button type="button" class="x" data-close aria-label="Cerrar">×</button>
+ <div class="bigph" style="--rot:-1.5deg">${img?`<img src="${img}" alt="${esc(a.t)}">`:`<span class="noimg">Sin foto</span>`}<span class="cap">${c[o]?`<span class="${o==='fen'?'cf':'cl'}">${esc(c[o])}</span>`:''}</span></div>
+ <h3 style="margin:12px 0 2px">${esc(a.t)}</h3><p class="sub" style="margin:0">${NAME[a.from]} se lo cobró a ${NAME[a.to]} · ${dt(a.at)}${a.note?` · “${esc(a.note)}”`:''}</p>
+ ${c[o]?`<p style="margin:8px 0 0"><b>Título de ${NAME[o]}:</b> ${esc(c[o])}</p>`:''}
+ <label class="field"><span>Tu título para esta foto</span><input id="capin" maxlength="40" value="${esc(c[S.me]||'')}" placeholder="Ej.: la noche del Nether"></label>
+ <div class="row"><button type="button" class="btn" id="capok">Guardar título</button></div></div>`);
+ $('capok').addEventListener('click',()=>{const v=$('capin').value.trim();a.caps=Object.assign({},a.caps,{[S.me]:v});save();close();toast(v?'Título guardado.':'Título quitado.')})}
 /* ---------- combinar cartas ---------- */
 const FUSE=[{from:'comun',to:'rara'},{from:'rara',to:'legendaria'}];
 function fuse(){const h=me().hand;let sel=[];
@@ -553,8 +599,8 @@ document.querySelector('.who').addEventListener('click',e=>{const b=e.target.clo
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;render();if(tab==='tienda')mood(S.me,'hambre',3000,'Hambre de cartas…')});
 $('nform').addEventListener('submit',e=>{e.preventDefault();S.notes[S.me]=$('note').value.trim();save();showNote(S.me);toast(S.notes[S.me]?'Nota puesta.':'Nota quitada.')});
 $('emo').addEventListener('click',e=>{const b=e.target.closest('[data-mood]');if(!b)return;S.moods[S.me]=b.dataset.mood;save();PET[S.me].until=0;mood(S.me,b.dataset.mood);renderEmo()});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-c],[data-buy],[data-daily],[data-ask],[data-use],[data-ful],[data-shield],[data-close],[data-reset],[data-online],[data-copy],[data-draw],[data-song],[data-play],[data-fdraw],[data-fuse]');if(!t)return;const d=t.dataset;
- if(d.c)showCard(+d.c);if(d.buy)buy(d.buy);if(d.ask)ask(+d.ask);if(d.use)use(+d.use);if(d.ful)fulfil(+d.ful);if(d.shield)shield(+d.shield);if('close' in d)close();if('online' in d)createOnline();if('draw' in d)newDrawing();if('fuse' in d)fuse();if('song' in d)newSong();if(d.play)play(+d.play);if('copy' in d){const l=$('lnk');l.select();(navigator.clipboard?navigator.clipboard.writeText(l.value):Promise.reject()).then(()=>toast('Link copiado. Mándaselo por WhatsApp.'),()=>toast('Mantén presionado el link para copiarlo.'))}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-c],[data-buy],[data-daily],[data-ask],[data-use],[data-ful],[data-shield],[data-close],[data-reset],[data-online],[data-copy],[data-draw],[data-song],[data-play],[data-fdraw],[data-fuse],[data-alb],[data-apg]');if(!t)return;const d=t.dataset;
+ if(d.c)showCard(+d.c);if(d.buy)buy(d.buy);if(d.ask)ask(+d.ask);if(d.use)use(+d.use);if(d.ful)fulfil(+d.ful);if(d.shield)shield(+d.shield);if('close' in d)close();if('online' in d)createOnline();if('draw' in d)newDrawing();if('fuse' in d)fuse();if(d.alb)albView(+d.alb);if(d.apg)turn(+d.apg);if('song' in d)newSong();if(d.play)play(+d.play);if('copy' in d){const l=$('lnk');l.select();(navigator.clipboard?navigator.clipboard.writeText(l.value):Promise.reject()).then(()=>toast('Link copiado. Mándaselo por WhatsApp.'),()=>toast('Mantén presionado el link para copiarlo.'))}
  if('daily' in d){const today=new Date().toDateString();if(me().daily!==today){me().daily=today;me().coins+=10;save();render();mood(S.me,'feliz',3000,'+10 monedas')}}
  if('reset' in d){ov(`<div class="box" role="dialog" aria-modal="true"><h3>¿Empezar de nuevo?</h3><p class="sub" style="margin:0 0 12px">Se borran las cartas, monedas, cobros y el álbum.</p><div class="row"><button type="button" class="btn" id="yes">Sí, empezar</button><button type="button" class="btn alt" data-close>Cancelar</button></div></div>`);$('yes').addEventListener('click',()=>{const m=S.me;S=fresh();S.me=m;save();close()})}});
 render();mood('fen',S.moods.fen);mood('luxi',S.moods.luxi);showNote('fen');showNote('luxi');petFrame();
