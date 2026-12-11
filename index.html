@@ -193,13 +193,24 @@ input[type=file]{font-size:15px;width:100%}
 .sw[aria-pressed=true]{border-color:var(--ink)}
 .tl{min-height:36px;padding:0 10px;border-radius:18px;border:0;background:var(--card);color:var(--ink);font:inherit;font-weight:700;box-shadow:0 0 0 1px var(--line)}
 .tl[aria-pressed=true]{background:var(--ink);color:var(--panel)}
-/* PC: mismo aspecto que en el teléfono */
-@media(min-width:600px){
-html{background:radial-gradient(circle at 1px 1px,rgba(29,35,64,.12) 1px,transparent 0) 0 0/22px 22px,var(--bg)}
-body{max-width:500px;margin:0 auto;min-height:100vh;box-shadow:0 0 0 1px var(--line),0 30px 80px -30px rgba(20,30,70,.5)}
-.top,.emo,.notebar,.tabs,main{padding-left:16px;padding-right:16px}
-.stage{height:280px}.pet img{height:195px}.say{max-width:210px}.sc .big{font-size:52px}
-.top{top:0}
+/* sin barras de scroll visibles */
+.emo,.tabs{scrollbar-width:none}.emo::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
+/* interfaz de PC */
+@media(min-width:900px){
+.lay{display:grid;grid-template-columns:clamp(420px,34vw,500px) 1fr;align-items:start}
+.side{position:sticky;top:61px;height:calc(100vh - 61px);display:flex;flex-direction:column;background:var(--floor);border-right:1px solid var(--line);overflow-y:auto;scrollbar-width:thin}
+.side .stage{flex:1;height:auto;min-height:340px}
+.side .say{top:auto;bottom:calc(12% + min(220px,30vh) + 40px)}
+.side .pet img{height:min(220px,30vh)}
+.side .emo{flex-wrap:wrap;overflow:visible;padding:12px 20px 8px}
+.side .emo b{width:100%}
+.side .notebar{padding:4px 20px 20px}
+.say{max-width:190px}
+.play{min-width:0}
+.play .tabs{padding:14px 28px}
+.play main{padding:24px 28px 48px;max-width:none;margin:0}
+.grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.top{padding:10px 20px}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
 </style></head><body>
@@ -207,15 +218,15 @@ body{max-width:500px;margin:0 auto;min-height:100vh;box-shadow:0 0 0 1px var(--l
   <div class="who" role="group" aria-label="Quién juega"><button type="button" data-p="fen">Soy Fen</button><button type="button" data-p="luxi">Soy Luxi</button></div>
   <div class="stats"><span class="pill" title="Monedas"><svg class="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e8b230"/><circle cx="12" cy="12" r="8" fill="#ffd24d" stroke="#c58f12" stroke-width="1.5"/><path d="M9 9.5h6M9 14.5h6M12 7v10" stroke="#c58f12" stroke-width="2" stroke-linecap="round"/></svg><span id="coins">0</span></span><span class="pill" title="Puntos" style="padding-left:12px">★ <span id="pts">0</span></span></div>
 </header>
-<section class="stage" id="stage" aria-label="Fen y Luxi">
+<div class="lay"><aside class="side"><section class="stage" id="stage" aria-label="Fen y Luxi">
   <div class="pet" id="pet-fen" style="left:28%"><div class="sh"></div><div class="fx"></div><div class="body" role="button" tabindex="0" aria-label="Tocar a Fen"><img alt="Fen" src="chibis/fen-normal.png"></div><div class="tag">Fen</div></div>
   <div class="pet" id="pet-luxi" style="left:72%"><div class="sh"></div><div class="fx"></div><div class="body" role="button" tabindex="0" aria-label="Tocar a Luxi"><img alt="Luxi" src="chibis/luxi-normal.png"></div><div class="tag"><span class="luxi-name">×𝑳𝒖𝒙𝒊 𝑾𝒐𝒍𝒇×</span></div></div>
   <div class="say" id="say-fen" style="left:28%"></div><div class="say" id="say-luxi" style="left:72%"></div>
 </section>
 <div class="emo" id="emo" role="group" aria-label="Cómo me siento"></div>
 <form class="notebar" id="nform"><input type="text" id="note" maxlength="60" placeholder="Escribe una nota para tu globito…" aria-label="Nota de mi chibi"><button type="submit" class="btn">Poner</button></form>
-<nav class="tabs" role="tablist" id="tabs"></nav>
-<main id="main"></main>
+</aside><div class="play"><nav class="tabs" role="tablist" id="tabs"></nav>
+<main id="main"></main></div></div>
 <div class="ov" id="ov"></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
