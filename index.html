@@ -222,6 +222,24 @@ input[type=file]{font-size:15px;width:100%}
 .trophy{font-size:56px;animation:wig 2s ease-in-out infinite}
 .hist{background:var(--card);border-radius:14px;padding:10px 14px;margin:0 0 14px;display:grid;gap:4px;font-size:14px}
 .sban{display:block;width:100%;border:0;border-radius:14px;padding:12px;margin:0 0 14px;background:linear-gradient(90deg,#ffe07a,#ffd24d);color:#4a3500;font:inherit;font-weight:800;cursor:pointer}
+/* carta para Lu */
+.carta{width:min(100%,460px);display:grid;justify-items:center}
+.env{position:relative;width:min(80vw,320px);aspect-ratio:3/2;border:0;border-radius:10px;background:linear-gradient(160deg,#fff7ee,#f6e2cf);box-shadow:0 20px 40px -18px rgba(0,0,0,.6);cursor:pointer;animation:wig 2s ease-in-out infinite;overflow:hidden;perspective:600px}
+.env::before{content:"";position:absolute;inset:auto 0 0 0;height:62%;background:linear-gradient(160deg,#f3d9c2,#ecc9ab);clip-path:polygon(0 100%,50% 18%,100% 100%)}
+.env .flap{position:absolute;left:0;right:0;top:0;height:60%;background:linear-gradient(#f0d3b8,#e8c3a2);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s;z-index:2}
+.env .seal{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff7fa2,#c2185b);color:#fff;display:grid;place-items:center;font-size:22px;z-index:3;box-shadow:0 3px 6px rgba(0,0,0,.3);transition:opacity .3s}
+.env .para{position:absolute;bottom:10%;left:0;right:0;text-align:center;font:700 26px Caveat,cursive;color:#7a4a2a;z-index:1}
+.env.op{animation:none}.env.op .flap{transform:rotateX(180deg)}.env.op .seal{opacity:0}
+.letter{background:#fffdf7;color:#3a2f2a;border-radius:6px;padding:26px 24px 20px;box-shadow:0 20px 40px -18px rgba(0,0,0,.6);font:600 22px/1.35 Caveat,cursive;animation:rise .6s ease-out;background-image:repeating-linear-gradient(transparent 0 33px,rgba(120,150,200,.18) 33px 34px);max-height:86vh;overflow-y:auto}
+.letter p{margin:0 0 10px}.letter .hi{font-size:28px;color:#c2185b}.letter .ap{text-align:center;font-size:26px;color:#c2185b;margin-top:6px}.letter .fir{text-align:right;font-size:26px}
+@keyframes rise{from{transform:translateY(60px);opacity:0}}
+.hug{position:relative;height:190px;margin:6px auto 0;width:280px}
+.hug img{position:absolute;bottom:0;height:170px;width:auto}
+.hug .hl{left:132px;animation:hl 1.6s .2s ease-out forwards,bob 2.4s 1.9s ease-in-out infinite}
+.hug .hf{left:-10px;z-index:2;animation:hf 1.6s .2s cubic-bezier(.4,1.4,.6,1) forwards,bob 2.4s 1.9s ease-in-out infinite}
+@keyframes hf{0%{transform:translateX(-30px)}25%{transform:translateX(10px) translateY(-18px)}50%{transform:translateX(40px)}65%{transform:translateX(62px) rotate(10deg) scale(1.04,.96)}80%{transform:translateX(60px) rotate(9deg) scale(.97,1.03)}100%{transform:translateX(60px) rotate(9deg)}}
+@keyframes hl{0%,55%{transform:none}70%{transform:translateX(-8px) rotate(-7deg) scale(1.04,.96)}85%{transform:translateX(-8px) rotate(-6deg) scale(.97,1.03)}100%{transform:translateX(-8px) rotate(-6deg)}}
+@keyframes bob{50%{translate:0 -3px}}
 /* combinar */
 .fusebar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--card);border-radius:14px;padding:8px 8px 8px 14px;margin:0 0 14px;font-weight:700;color:var(--soft)}
 .box.wide{width:min(100%,640px)}
@@ -454,14 +472,15 @@ function render(){renderTop();renderTabs();const m=$('main');const o=OTHER[S.me]
   <div class="row" style="margin-top:10px"><button type="button" class="btn alt" data-reset>Reiniciar todo</button></div></div>
   <div class="rules"><b>Jugar en línea</b>${online?`<p style="margin:6px 0">Estás en línea como <b>${NAME[ME]}</b>. Manda este link a Luxi (solo la primera vez):</p><input type="text" readonly id="lnk" value="${esc(shareLink())}"><div class="row" style="margin-top:8px"><button type="button" class="btn" data-copy>Copiar link para Luxi</button></div>`:`<p style="margin:6px 0">Crea una partida compartida: todo lo que hagan se actualiza en los dos celulares.</p><div class="row"><button type="button" class="btn" data-online>Crear partida en línea</button></div>`}</div>`}
  if(tab!=='marcador'&&sOver())m.insertAdjacentHTML('afterbegin',`<button type="button" class="sban" data-t2="marcador">🏆 Terminó la temporada ${S.season.n}. Toca para ver quién ganó.</button>`);
+ setTimeout(maybeIntro,400);
  m.insertAdjacentHTML('beforeend',online?`<p class="note">Partida en línea · jugando como ${NAME[ME]}.</p>`:`<p class="note">Este juego se guarda solo en este navegador. Para jugar con Luxi desde su celular, ve a Marcador → Crear partida en línea.</p>`)}
 const coinI=()=>'<svg class="coin" viewBox="0 0 24 24" style="width:20px;height:20px"><circle cx="12" cy="12" r="11" fill="#e8b230"/><circle cx="12" cy="12" r="8" fill="#ffd24d"/></svg>';
 function packSVG(k,cls){const P=PACKS.find(p=>p.k===k)||PACKS[1];return `<span class="sob t-${k} ${cls}"><span class="cr top"></span><span class="face"><span class="holo"></span>${k==='estelar'?'<span class="stars"></span>':''}<span class="duo"><img src="chibis/fen-feliz.png" alt=""><img src="chibis/luxi-feliz.png" alt=""></span><span class="ttl">Vales</span><span class="tier">${P.n.replace('Sobre ','')}</span></span><span class="cr bot"></span></span>`}
 /* ---------- ventanas ---------- */
 function ov(html){const o=$('ov');o.innerHTML=html;o.classList.add('on');const f=o.querySelector('button,input,textarea');if(f)f.focus()}
 function close(){$('ov').classList.remove('on');$('ov').innerHTML='';render()}
-$('ov').addEventListener('click',e=>{if(e.target.id==='ov'&&!$('ov').querySelector('.open'))close()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('on'))close()});
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov'&&!$('ov').querySelector('.open,.carta'))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('on')&&!$('ov').querySelector('.carta'))close()});
 function showCard(id){const c=me().hand.find(x=>x.id===id);if(!c)return;const o=OTHER[S.me];let act='';
  if(c.r!=='comodin')act=`<button type="button" class="btn" data-ask="${c.id}">Cobrárselo a ${NAME[o]}</button>`;
  else if(c.k==='robo')act=`<button type="button" class="btn" data-use="${c.id}" ${S.players[o].hand.length?'':'disabled'}>Robar una carta</button>`;
@@ -641,6 +660,24 @@ function newSeason(){if(!sOver())return;const n=S.season.n;
  ov(`<div class="box" role="dialog" aria-modal="true"><h3>¿Empezar la temporada ${n+1}?</h3><p class="sub" style="margin:0 0 12px">Se guardará el resultado de la temporada ${n}. Las cartas, monedas y puntos vuelven a empezar. El álbum, los títulos y el buzón se quedan.</p><div class="row"><button type="button" class="btn" id="sgo">Empezar</button><button type="button" class="btn alt" data-close>Cancelar</button></div></div>`);
  $('sgo').addEventListener('click',()=>{const F=S.players.fen,L=S.players.luxi;S.hist.push({n,ini:S.season.ini,fin:Date.now(),fen:F.pts,luxi:L.pts,vales:S.album.filter(a=>(a.tp||1)===n).length});
   S.deck=newDeck();for(const p of ['fen','luxi'])Object.assign(S.players[p],{coins:100,pts:0,hand:[],doble:false});S.reqs=[];S.season={n:n+1,ini:Date.now(),dias:DIAS};renderAlbum._w=0;save();close();sfx('win');toast(`¡Empezó la temporada ${n+1}!`)})}
+
+/* ---------- carta de bienvenida para Lu (se ve una sola vez) ---------- */
+let introOpen=false;
+function maybeIntro(){const prev=Q.has('carta');if(introOpen||!ready||$('ov').classList.contains('on'))return;if(!prev&&(S.me!=='luxi'||S.intro))return;
+ let seen=false;try{seen=!prev&&localStorage.getItem('vales-carta')==='1'}catch(e){}if(seen)return;introOpen=true;
+ ov(`<div class="carta" role="dialog" aria-modal="true" aria-label="Carta para Lu">
+  <button type="button" class="env" id="env" aria-label="Abrir la carta"><span class="flap"></span><span class="seal">✦</span><span class="para">Para Lu</span></button>
+  <div class="letter" id="letter" hidden>
+   <p class="hi">Hola, Lu:</p>
+   <p>Que sepas que te agradezco mucho el tiempo que pasaste conmigo en la tristeza que me tenía.</p>
+   <p>Además, te agradezco lo que viste y lo que no.</p>
+   <div class="hug" aria-label="Fen dándote un abrazo"><img class="hl" src="chibis/luxi-feliz.png" alt=""><img class="hf" src="chibis/fen-emocion.png" alt=""></div>
+   <p class="ap">Un apapacho psicológico 🤗</p><p class="fir">— Fen</p>
+   <div class="row" style="justify-content:center"><button type="button" class="btn" id="cok">Recibido</button></div>
+  </div></div>`);
+ $('env').addEventListener('click',()=>{$('env').classList.add('op');sfx('tear');setTimeout(()=>{$('env').hidden=true;$('letter').hidden=false;sfx('bell');
+  setTimeout(()=>sfx('hi'),1500)},650)});
+ $('cok').addEventListener('click',()=>{introOpen=false;if(!prev){try{localStorage.setItem('vales-carta','1')}catch(e){}S.intro=Date.now();save()}close();talk('fen','🤗')})}
 /* ---------- combinar cartas ---------- */
 const FUSE=[{from:'comun',to:'rara'},{from:'rara',to:'legendaria'}];
 function fuse(){const h=me().hand;let sel=[];
