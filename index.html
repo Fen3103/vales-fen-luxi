@@ -40,6 +40,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .notebar .btn{min-height:42px}
 .emo button{flex:none;border:0;background:var(--card);min-height:40px;padding:0 14px;border-radius:20px;font-weight:700;font-size:15px}
 .emo button[aria-pressed=true]{background:#1d2340;color:#fff}
+.who button:disabled{cursor:default;opacity:1}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:10px max(3vw,12px);border-bottom:1px solid var(--line);position:sticky;top:61px;z-index:10;background:var(--panel)}
 .tabs button{flex:none;border:0;background:var(--card);min-height:42px;padding:0 16px;border-radius:21px;font-weight:700;box-shadow:0 2px 0 rgba(0,0,0,.08)}
 .tabs button[aria-selected=true]{background:var(--pink);color:#fff}
@@ -345,7 +346,7 @@ function me(){return S.players[S.me]}
 function pending(p){return S.reqs.filter(r=>r.to===p&&r.st==='pend')}
 const EMO=[['normal','🙂 Normal'],['feliz','😊 Feliz'],['emocion','🤩 Emocionado'],['enojo','😠 Enojado'],['hambre','🤤 Con hambre'],['aburrido','🥱 Aburrido'],['triste','😢 Triste']];
 function renderEmo(){const f=S.me==='luxi';$('emo').innerHTML=`<b>Cómo me siento:</b>`+EMO.map(([k,n])=>`<button type="button" data-mood="${k}" aria-pressed="${S.moods[S.me]===k}">${f?n.replace(/o$/,'a').replace('Emocionada','Emocionada'):n}</button>`).join('')}
-function renderTop(){renderEmo();if(document.activeElement!==$('note'))$('note').value=S.notes[S.me]||'';for(const b of document.querySelectorAll('.who button'))b.setAttribute('aria-pressed',b.dataset.p===S.me);$('coins').textContent=me().coins;$('pts').textContent=me().pts}
+function renderTop(){renderEmo();if(document.activeElement!==$('note'))$('note').value=S.notes[S.me]||'';for(const b of document.querySelectorAll('.who button')){b.setAttribute('aria-pressed',b.dataset.p===S.me);b.hidden=online&&b.dataset.p!==S.me;b.disabled=online}$('coins').textContent=me().coins;$('pts').textContent=me().pts}
 function renderTabs(){const T=[['mano','Mis cartas',me().hand.length],['tienda','Tienda',0],['cobros','Cobros',pending(S.me).length],['album','Álbum',S.album.length],['buzon','Buzón',bzNew()],['marcador','Marcador',0]];
  $('tabs').innerHTML=T.map(([k,n,c])=>`<button type="button" role="tab" data-t="${k}" aria-selected="${k===tab}">${n}${c?`<span class="n">${c}</span>`:''}</button>`).join('')}
 function render(){renderTop();renderTabs();const m=$('main');const o=OTHER[S.me];
@@ -481,7 +482,7 @@ function play(id){const b=S.buzon.find(x=>x.id===id);if(!b)return;
  ${open?`<div class="row" style="justify-content:center"><a class="btn alt" href="${esc(open)}" target="_blank" rel="noopener">${b.yt?'Abrir en YouTube Music':'Abrir canción'}</a></div>`:''}</div>`);
  if(b.from!==S.me)mood(S.me,'feliz',4000,'♪')}
 /* ---------- eventos ---------- */
-document.querySelector('.who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.me=b.dataset.p;if(online){ME=S.me;try{localStorage.setItem('vales-me-'+GID,ME)}catch(e){}}else save();render();talk(S.me,'¡Me toca!')});
+document.querySelector('.who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||online)return;S.me=b.dataset.p;if(online){ME=S.me;try{localStorage.setItem('vales-me-'+GID,ME)}catch(e){}}else save();render();talk(S.me,'¡Me toca!')});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;render();if(tab==='tienda')mood(S.me,'hambre',3000,'Hambre de cartas…')});
 $('nform').addEventListener('submit',e=>{e.preventDefault();S.notes[S.me]=$('note').value.trim();save();showNote(S.me);toast(S.notes[S.me]?'Nota puesta.':'Nota quitada.')});
 $('emo').addEventListener('click',e=>{const b=e.target.closest('[data-mood]');if(!b)return;S.moods[S.me]=b.dataset.mood;save();PET[S.me].until=0;mood(S.me,b.dataset.mood);renderEmo()});
