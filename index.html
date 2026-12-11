@@ -918,7 +918,7 @@ function coinFlip(){const P=me();if(flipsLeft()<=0||P.coins<10)return;const mx=M
   flipToday().n++;if(win)P.coins+=bet;else P.coins-=loss;save();
   rot+=1800+(res==='cruz'?180:0)-(rot%360);const c=$('coin');c.style.transition=reduce?'none':'transform 1.6s cubic-bezier(.2,.7,.2,1)';c.style.transform=`rotateY(${rot}deg)`;sfx('swoosh');
   setTimeout(()=>{if(!$('fr'))return;busy=false;$('fr').innerHTML=`Salió <b>${res==='cara'?'cara (Fen)':'cruz (Luxi)'}</b>. `+(win?`¡Ganaste ${bet} monedas! 🎉`:`Perdiste ${loss} moneda${loss>1?'s':''}.`);sfx(win?'win':'pop');
-   if(win)mood(S.me,'emocion',3000,`+${bet}`);else mood(S.me,'triste',2500,'Casi…');
+   if(win)celebrate(3500,`+${bet}`);else mood(S.me,'triste',2500,'Casi…');
    $('fc').textContent=P.coins;$('fl').textContent=flipsLeft();renderTop();const mx2=Math.min(P.coins,200);$('fb').max=mx2;if(bet>mx2){bet=mx2;$('fb').value=bet;$('bv').textContent=bet}
    if(flipsLeft()<=0||P.coins<10){$('fgo').disabled=true;$('fgo').textContent=flipsLeft()<=0?'Ya no quedan tiros hoy':'No te alcanzan las monedas'}else $('fgo').disabled=false},reduce?50:1700)})}
 /* ---------- rascaditas ---------- */
@@ -938,7 +938,7 @@ function rasca(cost){const P=me();if(P.coins<cost)return;const {win,cells}=rascD
  g.fillStyle='rgba(90,96,120,.55)';g.font='700 18px system-ui,sans-serif';g.textAlign='center';for(let y=30;y<H;y+=46)for(let x=(y/46%2?40:80);x<W;x+=90)g.fillText('★ RASCA ★',x,y);
  let done=false,moves=0,down=false,lx=0,ly=0;
  const reveal=()=>{if(done)return;done=true;cv.style.transition='opacity .4s';cv.style.opacity=0;setTimeout(()=>cv.remove(),420);rc.remove();
-  if(win){card.classList.add('won');$('rres').innerHTML=`¡${win[0]}${win[0]}${win[0]}! Ganaste <b>${prize}</b> monedas 🎉`;sfx(win[1]>=5?'legendaria':'win');mood(S.me,'emocion',3500,`+${prize}`);if(win[1]>=5){sparks(card,'legendaria');setTimeout(()=>jackpot(),500)}}
+  if(win){card.classList.add('won');$('rres').innerHTML=`¡${win[0]}${win[0]}${win[0]}! Ganaste <b>${prize}</b> monedas 🎉`;sfx(win[1]>=5?'legendaria':'win');celebrate(3500,`+${prize}`);if(win[1]>=5){sparks(card,'legendaria');setTimeout(()=>jackpot(),500)}}
   else{$('rres').textContent='Nada esta vez.';sfx('pop');mood(S.me,'triste',2000,'Otra vez será')}$('rall').remove();renderTop()};
  const pos=e=>{const b=cv.getBoundingClientRect();return [(e.clientX-b.left)/b.width*W,(e.clientY-b.top)/b.height*H]};
  const scr=(x,y)=>{g.globalCompositeOperation='destination-out';g.lineWidth=34;g.lineCap='round';g.beginPath();g.moveTo(lx,ly);g.lineTo(x,y);g.stroke();lx=x;ly=y;
@@ -962,8 +962,9 @@ const CRS={fen:{hola:['Hagan sus apuestas… si se atreven 😏','Bienvenida al 
  luxi:{hola:['¡Bienvenido! Hagan sus apuestas','¿Probamos suerte?','La ruleta está lista 🎡'],gira:['¡No va más!','¡Allá va!','A ver qué sale…'],gana:['¡Bien! Ganaste 🎉','¡Qué suerte!','¡Toma ya!'],pierde:['Uy, casi…','La próxima seguro','Esta vez no 😅']}};
 function crSay(k){const L=CRS[OTHER[S.me]][k];return L[Math.floor(Math.random()*L.length)]}
 function crup(k,anim){const c=$('crup'),t=$('csay');if(!c||!t)return;t.textContent=crSay(k);t.classList.remove('on');void t.offsetWidth;t.classList.add('on');if(anim){c.classList.remove(anim);void c.offsetWidth;c.classList.add(anim)}}
-function jackpot(p=S.me){const d=document.createElement('div');d.className='jackpot';d.innerHTML=`<img src="casino/${p}-jackpot.webp" alt="¡Premio mayor!">`;document.body.appendChild(d);sfx('legendaria');
- const bye=()=>{d.classList.add('out');setTimeout(()=>d.remove(),400)};d.addEventListener('click',bye);setTimeout(bye,3800)}
+function celebrate(ms,say){const P=PET[S.me];if(P.mood!=='feliz')mood(S.me,'feliz');P.until=performance.now()+ms;if(say)talk(S.me,say)}
+function jackpot(p=OTHER[S.me]){const d=document.createElement('div');d.className='jackpot';d.innerHTML=`<img src="casino/${p}-jackpot.webp" alt="¡Premio mayor!">`;document.body.appendChild(d);sfx('legendaria');
+ let gone=false;const bye=()=>{if(gone)return;gone=true;d.classList.add('out');setTimeout(()=>d.remove(),400);celebrate(5000,'¡JACKPOT! 🤑')};d.addEventListener('click',bye);setTimeout(bye,3800)}
 function ruleta(){const P=me();let chip=5,bets={},spinning=false,rot=0,last=[];
  ov(`<div class="box wide game-ov" role="dialog" aria-modal="true" aria-label="Ruleta"><button type="button" class="x" data-close aria-label="Cerrar">×</button><h3>🎡 Ruleta</h3>
  <div class="rul"><div class="rleft"><div class="rwrap"><div class="rptr" aria-hidden="true">▼</div><div id="rwh">${rulSVG(0)}</div><div class="rball" id="rball" aria-live="polite"></div></div><div class="crup" id="crup"><img src="casino/${OTHER[S.me]}-crupier.webp" alt="${NAME[OTHER[S.me]]} de crupier"><span class="csay" id="csay">${crSay("hola")}</span></div></div>
@@ -987,7 +988,7 @@ function ruleta(){const P=me();let chip=5,bets={},spinning=false,rot=0,last=[];
   setTimeout(()=>{if(!$('rmsg'))return;spinning=false;last.unshift(n);if(last.length>8)last.pop();const nb=$('rball');nb.textContent=n;nb.style.background=rcol(n);nb.classList.remove('pop');void nb.offsetWidth;nb.classList.add('pop');
    const net=win-t;bets={};paint();renderTop();
    $('rmsg').innerHTML=win?`Salió <b>${n}</b>. ¡Ganaste <b>${win}</b>!${net>0?` (+${net})`:''} 🎉`:`Salió <b>${n}</b>. Perdiste ${t}.`;sfx(win?(win>=t*10?'legendaria':'win'):'pop');
-   if(win>t)mood(S.me,'emocion',3000,`+${net}`);else if(!win)mood(S.me,'triste',2000,'La próxima…');crup(win>t?'gana':'pierde',win>t?'':'hop');
+   if(win>t)celebrate(3500,`+${net}`);else if(!win)mood(S.me,'triste',2000,'La próxima…');crup(win>t?'gana':'pierde',win>t?'':'hop');
    if(win>t&&(win>=t*10||('n'+n) in betsSnap))jackpot()},reduce?60:4300)});
  paint();setTimeout(()=>crup('hola'),300)}
 /* ---------- álbum tipo libro ---------- */
