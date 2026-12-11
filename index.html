@@ -175,12 +175,15 @@ const ICON={
  doble:'<svg viewBox="0 0 40 40"><circle cx="15" cy="20" r="11" fill="#e8b230"/><circle cx="25" cy="20" r="11" fill="#ffd24d" stroke="#c58f12" stroke-width="2"/><text x="25" y="25" text-anchor="middle" font-size="13" font-weight="800" fill="#7a5608" font-family="Baloo 2">x2</text></svg>',
  libre:'<svg viewBox="0 0 40 40"><path d="M8 32l3-9 16-16 6 6-16 16z" fill="#ffd24d" stroke="#1d2340" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 32l3-9 6 6z" fill="#f3e2c7"/></svg>'};
 const VALES=[
- ['comun','audio','Un audio contándome tu día'],['comun','foto','Una foto de lo que estás haciendo ahora'],['comun','msg','Un mensaje de buenos días esperándome al despertar'],
- ['comun','musica','Una canción dedicada, con explicación'],['comun','msg','Un dato curioso que yo no sepa'],['comun','foto','Una foto de tu cara de sueño'],
- ['comun','msg','Un meme o sticker hecho solo para mí'],['comun','audio','Contarme algo que te hizo reír hoy'],['comun','msg','Un «tienes razón» sin discutir'],['comun','msg','Responder en menos de 5 minutos'],
- ['rara','video','Una videollamada de 20 minutos'],['rara','video','Ver un capítulo o una peli al mismo tiempo'],['rara','juego','Una partida del juego que yo elija'],['rara','musica','Cantar un pedacito por audio'],
- ['rara','carta','Una carta escrita a mano (con foto)'],['rara','audio','Contar algo vergonzoso'],['rara','musica','Una playlist de 5 canciones para mí'],['rara','libre','Un dibujo hecho por ti'],
- ['legendaria','comida','Un antojito enviado a domicilio'],['legendaria','regalo','Un regalito sorpresa por correo'],['legendaria','luna','Una llamada larga para dormirse'],['legendaria','corona','Un apodo nuevo y oficial']];
+ ['comun','audio','Un audio random de tu día'],['comun','foto','Foto de lo que tengas enfrente'],['comun','msg','Buenos días sorpresa'],
+ ['comun','musica','Pásame una canción'],['comun','msg','Cuéntame un chisme'],['comun','foto','Tu cara de sueño'],
+ ['comun','msg','Un meme que te recuerde a mí'],['comun','comida','Foto de lo que estás comiendo'],['comun','msg','Un «tienes razón» gratis'],
+ ['comun','juego','Una partidita rápida'],['comun','video','Recomiéndame algo para ver'],['comun','libre','Un dato inútil'],
+ ['rara','juego','Noche de Minecraft juntos'],['rara','juego','Unas partidas de Fortnite'],['rara','juego','Roleplay en GTA V: tú eliges el personaje'],
+ ['rara','video','Peli a la vez, tú eliges'],['rara','video','Videollamada sin prisa'],['rara','musica','Cántame un pedacito'],
+ ['rara','juego','Tú eliges el juego y yo no me quejo'],['rara','audio','Confiesa algo vergonzoso'],['rara','musica','Playlist hecha para mí'],['rara','libre','Un dibujo tuyo'],
+ ['legendaria','juego','Roleplay épico en GTA V: historia completa'],['legendaria','juego','Construimos algo grande en Minecraft'],
+ ['legendaria','video','Maratón de pelis o serie'],['legendaria','regalo','Un regalito sorpresa'],['legendaria','luna','Llamada hasta quedarnos dormidos']];
 const COMOD=[['robo','Robo','Roba una carta al azar de la mano del otro.'],['escudo','Escudo','Rechaza un cobro sin tener que cumplirlo.'],['doble','Monedas dobles','El próximo vale que cumplas te da el doble de monedas.'],['libre','Comodín libre','Escribe tu propio vale (cuenta como rara).']];
 function newDeck(){const d=[];let id=1;
  VALES.forEach(([r,ic,t])=>{const n=r==='comun'?2:1;for(let i=0;i<n;i++)d.push({id:id++,r,ic,t})});
