@@ -202,6 +202,16 @@ input[type=file]{font-size:15px;width:100%}
 .bigph img{width:100%;max-height:52vh;object-fit:contain;display:block;background:#eee}
 .bnav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px;font-weight:700;color:var(--soft)}
 .bnav .tl:disabled{opacity:.4}
+.st{display:none;width:9px;height:9px;border-radius:50%;background:#9aa0b4;margin-right:5px;vertical-align:middle}
+.st.vis{display:inline-block}
+.st.on{background:#2ecc71;animation:ping 1.8s infinite}
+.pres{padding:4px 12px;font-size:13px;font-weight:700;gap:6px;display:inline-flex;align-items:center;color:#5b6283}
+.pres[hidden]{display:none}
+.pres .ps{display:none}
+@media(max-width:520px){.pres .pl{display:none}.pres .ps{display:inline}}
+.pres i{width:9px;height:9px;border-radius:50%;background:#9aa0b4}
+.pres.on{color:#1f9d5c}.pres.on i{background:#2ecc71;animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 7px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
 /* combinar */
 .fusebar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--card);border-radius:14px;padding:8px 8px 8px 14px;margin:0 0 14px;font-weight:700;color:var(--soft)}
 .box.wide{width:min(100%,640px)}
@@ -260,11 +270,11 @@ input[type=file]{font-size:15px;width:100%}
 </style></head><body>
 <header class="top">
   <div class="who" role="group" aria-label="Quién juega"><button type="button" data-p="fen">Soy Fen</button><button type="button" data-p="luxi">Soy Luxi</button></div>
-  <div class="stats"><span class="pill" title="Monedas"><svg class="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e8b230"/><circle cx="12" cy="12" r="8" fill="#ffd24d" stroke="#c58f12" stroke-width="1.5"/><path d="M9 9.5h6M9 14.5h6M12 7v10" stroke="#c58f12" stroke-width="2" stroke-linecap="round"/></svg><span id="coins">0</span></span><span class="pill" title="Puntos" style="padding-left:12px">★ <span id="pts">0</span></span></div>
+  <div class="stats"><span class="pill pres" id="pres" hidden></span><span class="pill" title="Monedas"><svg class="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e8b230"/><circle cx="12" cy="12" r="8" fill="#ffd24d" stroke="#c58f12" stroke-width="1.5"/><path d="M9 9.5h6M9 14.5h6M12 7v10" stroke="#c58f12" stroke-width="2" stroke-linecap="round"/></svg><span id="coins">0</span></span><span class="pill" title="Puntos" style="padding-left:12px">★ <span id="pts">0</span></span></div>
 </header>
 <div class="lay"><aside class="side"><section class="stage" id="stage" aria-label="Fen y Luxi">
-  <div class="pet" id="pet-fen" style="left:28%"><div class="sh"></div><div class="fx"></div><div class="body" role="button" tabindex="0" aria-label="Tocar a Fen"><img alt="Fen" src="chibis/fen-normal.png"></div><div class="tag">Fen</div></div>
-  <div class="pet" id="pet-luxi" style="left:72%"><div class="sh"></div><div class="fx"></div><div class="body" role="button" tabindex="0" aria-label="Tocar a Luxi"><img alt="Luxi" src="chibis/luxi-normal.png"></div><div class="tag"><span class="luxi-name">×𝑳𝒖𝒙𝒊 𝑾𝒐𝒍𝒇×</span></div></div>
+  <div class="pet" id="pet-fen" style="left:28%"><div class="sh"></div><div class="fx"></div><div class="body" role="button" tabindex="0" aria-label="Tocar a Fen"><img alt="Fen" src="chibis/fen-normal.png"></div><div class="tag"><span class="st" id="st-fen"></span>Fen</div></div>
+  <div class="pet" id="pet-luxi" style="left:72%"><div class="sh"></div><div class="fx"></div><div class="body" role="button" tabindex="0" aria-label="Tocar a Luxi"><img alt="Luxi" src="chibis/luxi-normal.png"></div><div class="tag"><span class="st" id="st-luxi"></span><span class="luxi-name">×𝑳𝒖𝒙𝒊 𝑾𝒐𝒍𝒇×</span></div></div>
   <div class="say" id="say-fen" style="left:28%"></div><div class="say" id="say-luxi" style="left:72%"></div>
 </section>
 <div class="emo" id="emo" role="group" aria-label="Cómo me siento"></div>
@@ -320,7 +330,7 @@ const Q=new URLSearchParams(location.search);const GID=Q.get('p');
 let online=false,ref=null,baseV=0,chain=Promise.resolve(),FOTOS={},ME='fen',ready=true;
 function save(){if(!online){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('No se pudo guardar: la memoria del navegador está llena.')}return}
  const data=JSON.stringify(Object.assign({},S,{me:undefined}));
- chain=chain.then(()=>firebase.firestore().runTransaction(async t=>{const sn=await t.get(ref);const v=sn.exists?sn.data().v:0;if(v!==baseV)throw new Error('conflict');t.set(ref,{s:data,v:v+1,at:Date.now()});return v+1})
+ chain=chain.then(()=>firebase.firestore().runTransaction(async t=>{const sn=await t.get(ref);const v=sn.exists?sn.data().v:0;if(v!==baseV)throw new Error('conflict');t.set(ref,{s:data,v:v+1,at:Date.now()},{merge:true});return v+1})
   .then(v=>{baseV=v}).catch(e=>{toast(e.message==='conflict'?`${NAME[OTHER[ME]]} hizo algo al mismo tiempo. Revisa y vuelve a intentarlo.`:'Sin conexión: no se guardó. Revisa el internet.')}))}
 function hasFB(){return !!(window.firebase&&firebase.firestore)}
 function fbInit(){if(!firebase.apps.length)firebase.initializeApp(FBCFG);return firebase.auth().currentUser?Promise.resolve():firebase.auth().signInAnonymously()}
@@ -341,7 +351,7 @@ async function startOnline(){ready=false;$('main').innerHTML='<p class="sub" sty
   const soy=Q.get('soy');ME=soy==='luxi'||soy==='fen'?soy:(localStorage.getItem('vales-me-'+GID)||'fen');try{localStorage.setItem('vales-me-'+GID,ME)}catch(e){}
   if(soy)history.replaceState(null,'',location.pathname+'?p='+GID);
   let first=true;ref.onSnapshot(sn=>{if(!sn.exists){$('main').innerHTML='<div class="empty">No encontré esa partida. Revisa el link.</div>';return}
-   const d=sn.data();onRemote(JSON.parse(d.s),d.v);if(first){first=false;online=true;ready=true;if(migrate())save();render()}},()=>toast('Se perdió la conexión con la partida.'));
+   const d=sn.data();presIn(d);if(first||d.v!==baseV)onRemote(JSON.parse(d.s),d.v);if(first){first=false;online=true;ready=true;beat();if(migrate())save();render()}},()=>toast('Se perdió la conexión con la partida.'));
   ref.collection('fotos').onSnapshot(q=>{q.docChanges().forEach(ch=>{FOTOS[ch.doc.id]=ch.doc.data().img});if((tab==='album'||tab==='buzon')&&!$('ov').classList.contains('on'))render()})}
  catch(e){$('main').innerHTML='<div class="empty">No se pudo conectar. Revisa el internet y recarga.</div>'}}
 if(!S.moods)S.moods={fen:'normal',luxi:'normal'};if(!S.notes)S.notes={fen:'',luxi:''};if(!S.buzon)S.buzon=[];
@@ -565,6 +575,20 @@ function albView(i){const a=S.album[i];if(!a)return;const c=a.caps||{},img=a.pho
  <label class="field"><span>Tu título para esta foto</span><input id="capin" maxlength="40" value="${esc(c[S.me]||'')}" placeholder="Ej.: la noche del Nether"></label>
  <div class="row"><button type="button" class="btn" id="capok">Guardar título</button></div></div>`);
  $('capok').addEventListener('click',()=>{const v=$('capin').value.trim();a.caps=Object.assign({},a.caps,{[S.me]:v});save();close();toast(v?'Título guardado.':'Título quitado.')})}
+
+/* ---------- quién está en la página ---------- */
+const PRES={fen:0,luxi:0};let presWas=null;
+function presIn(d){PRES.fen=d.p_fen||0;PRES.luxi=d.p_luxi||0;const o=OTHER[ME],on=isOn(o);
+ if(presWas===false&&on){toast(`${NAME[o]} entró al juego`);talk(o,'¡Hola!')}presWas=on;renderPres()}
+function isOn(p){return p===ME&&online&&!document.hidden||Date.now()-PRES[p]<75000}
+function ago(t){const m=Math.round((Date.now()-t)/60000);return m<60?`hace ${Math.max(1,m)} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} d`}
+function renderPres(){for(const p of ['fen','luxi']){const e=$('st-'+p);if(!e)continue;e.className='st'+(online?' vis':'')+(online&&isOn(p)?' on':'');e.title=online?(isOn(p)?'En línea':'Desconectado'):''}
+ const o=OTHER[ME],e=$('pres');if(!e)return;e.hidden=!online;if(!online)return;const on=isOn(o);e.className='pill pres'+(on?' on':'');
+ const full=on?`${NAME[o]} está aquí`:PRES[o]?`${NAME[o]}: activ${o==='luxi'?'a':'o'} ${ago(PRES[o])}`:`${NAME[o]} no ha entrado`;e.title=full;e.innerHTML=`<i></i><span class="pl">${full}</span><span class="ps">${NAME[o]}</span>`}
+function beat(gone){if(!online||!ref)return;ref.set({['p_'+ME]:gone?0:Date.now()},{merge:true}).catch(()=>{})}
+setInterval(()=>{if(!document.hidden)beat();renderPres()},25000);
+document.addEventListener('visibilitychange',()=>{beat(document.hidden);renderPres()});
+addEventListener('pagehide',()=>beat(true));
 /* ---------- combinar cartas ---------- */
 const FUSE=[{from:'comun',to:'rara'},{from:'rara',to:'legendaria'}];
 function fuse(){const h=me().hand;let sel=[];
