@@ -672,7 +672,9 @@ const TOQ={
   hold:[['¿Me vas a soltar?','Me quedo quieta, tranqui','¿Me tienes de rehén?','Ya me puedes soltar 😅'],'aburrido'],
   doble:[['¿Doble clic? Jaja','Uy, dos veces','Con una vez bastaba 😄'],'']}};
 const LASTQ={};
-function react(p,k){const [L,md]=TOQ[p][k];let t;do{t=L[Math.floor(Math.random()*L.length)]}while(L.length>1&&t===LASTQ[p+k]);LASTQ[p+k]=t;
+const SECRET={fen:'Que sí, que sí… que yo también la quiero 🙈',luxi:'Elena y Calez, mis papis 💛'};
+function react(p,k){if((k==='tap'||k==='cabeza')&&Math.random()<1/25){const P=PET[p];P.poke=performance.now()/1000;if(P.mood!=='feliz')mood(p,'feliz');P.until=performance.now()+4500;talk(p,SECRET[p]);sparks(P.body,'rara');sfx('rara');return}
+ const [L,md]=TOQ[p][k];let t;do{t=L[Math.floor(Math.random()*L.length)]}while(L.length>1&&t===LASTQ[p+k]);LASTQ[p+k]=t;
  const P=PET[p],now=performance.now();if(k==='rub')P.rub=now/1000;else if(k==='harto')P.shake=now/1000;else P.poke=now/1000;
  if(md){if(P.mood!==md)mood(p,md);P.until=now+(k==='harto'?4500:2600)}talk(p,t);if(k==='harto'||k==='spam')sfx('blip')}
 for(const p of ['fen','luxi']){const b=PET[p].body;let dn=null,taps=[],lastTap=0,rubAt=0,hartoAt=-1e9;
