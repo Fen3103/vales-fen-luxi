@@ -297,6 +297,9 @@ select,input[type=number]{width:100%;font:16px "Baloo 2",sans-serif;padding:10px
 .nc{aspect-ratio:1;border:0;border-radius:4px;background:#3b8fd0;padding:0;position:relative}button.nc{cursor:pointer}button.nc:not(:disabled):hover{background:#6bb3ec}
 .nc.ship{background:#8a93a6;box-shadow:inset 0 0 0 2px #5d6577}.nc.miss::after{content:'';position:absolute;inset:38%;border-radius:50%;background:#fff;opacity:.85}
 .nc.hit{background:#ff8a3d}.nc.hit::after{content:'✕';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800}.nc.sunk{background:#c0283c}.nc.sunk::after{content:'✕';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800}
+.asr{display:flex;gap:12px;align-items:center}.asr .msg{margin:2px 0;font-size:15px;font-weight:500}.rolc{width:clamp(90px,24vw,130px);border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,.4);flex:none}
+.gst{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.gs{background:rgba(255,255,255,.12);border-radius:12px;padding:8px;text-align:center}.gs.pl{background:rgba(255,210,77,.2)}.gs.dead{opacity:.5;text-decoration:line-through}.gs .row{justify-content:center;gap:4px;margin-top:4px}.gs .tl{min-height:30px;padding:0 8px;font-size:14px}.gs .acc{background:#ffd9df;color:#8a1030}
+.asl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}.asl ul{margin:0;padding-left:18px;font-size:14px;max-height:160px;overflow:auto}
 .jk{height:34px;vertical-align:middle;border-radius:4px;transform:rotate(8deg)}
 
 .lvtag{font-size:13px;background:var(--pink);color:#fff;padding:2px 10px;border-radius:10px;vertical-align:middle;margin-left:6px}
@@ -1166,6 +1169,40 @@ Object.assign(ACT,{
    if(!s){d.msg=`${NAME[S.me]} disparó a ${String.fromCharCode(65+Math.floor(i/8))}${i%8+1}: agua.`;sfx('swoosh');d.turn=o;return}
    const sunk=s.c.every(x=>out.includes(x));d.msg=`${NAME[S.me]} disparó a ${String.fromCharCode(65+Math.floor(i/8))}${i%8+1}: ${sunk?`¡hundido el barco de ${s.c.length}!`:'¡tocado!'} Vuelve a disparar.`;sfx('boom');
    if(d.fl[o].every(s=>s.c.every(x=>out.includes(x)))){d.msg=`${NAME[S.me]} hundió toda la flota.`;settle(S.me)}}}});
+/* ---------- Cena con asesino (roles secretos) ---------- */
+Object.assign(DG,{ases:['Cena con asesino','Roles secretos: asesino, detective o inocente. ¿Quién es el culpable?','🔪']});
+Object.assign(DGR,{ases:['En la cena están ustedes dos y 6 invitados. Uno de los 8 es el asesino: puede ser uno de ustedes o un invitado.','A cada uno le toca una carta secreta: Asesino, Detective o Inocente. Solo tú ves la tuya.','En tu turno hablas con alguien. El detective descubre si es el asesino; el inocente a veces saca una pista; el asesino elige a su víctima.','Cada noche muere un invitado. Si quedan solo 2 invitados vivos, gana el asesino.','En vez de hablar puedes acusar a alguien una sola vez: si aciertas ganas, si fallas pierdes.']});
+const GUESTS=['Don Facundo','Tía Remedios','Chef Paco','Lady Margarita','Conde Bruno','Doña Pepa'];
+const ROLN={asesino:'Asesino',detective:'Detective',inocente:'Inocente'},ROLD={asesino:'Cada turno eliges a quién visitar esta noche. Ganas si quedan solo 2 invitados vivos sin que te descubran.',detective:'Cada turno interrogas a alguien y sabes si es el asesino. Acusa cuando estés seguro.',inocente:'Cada turno hablas con alguien y a veces descubres algo. Acusa cuando estés seguro.'};
+const PLACES=['en la biblioteca','junto a la chimenea','en la bodega','en el jardín','en la cocina','al pie de la escalera','en el invernadero','en el salón de baile'];
+const tname=t=>t==='fen'||t==='luxi'?NAME[t]:GUESTS[+t];
+Object.assign(INIT,{ases(d){const r={},pl=['fen','luxi'];let killer;
+ if(Math.random()<.5){killer=pl[Math.floor(Math.random()*2)];r[killer]='asesino';r[OTHER[killer]]=Math.random()<.5?'detective':'inocente'}
+ else{killer=String(Math.floor(Math.random()*6));const det=Math.random()<.6?pl[Math.floor(Math.random()*2)]:'';for(const p of pl)r[p]=p===det?'detective':'inocente'}
+ return{roles:r,killer,alive:[true,true,true,true,true,true],rd:1,pick:{fen:null,luxi:null},notes:{fen:[],luxi:[]},pub:['Empieza la cena. Las luces parpadean…']}}});
+function asNight(d){let v=null;const k=d.killer;if(k==='fen'||k==='luxi'){const t=d.pick[k];if(t!=null&&t!=='fen'&&t!=='luxi'&&d.alive[+t])v=+t}
+ else{const opts=d.alive.map((a,i)=>a&&i!==+k?i:-1).filter(i=>i>=0);if(opts.length)v=opts[Math.floor(Math.random()*opts.length)]}
+ if(v==null)d.pub.push(`Noche ${d.rd}: nadie murió… qué raro.`);else{d.alive[v]=false;d.pub.push(`Noche ${d.rd}: ${GUESTS[v]} apareció muerto ${PLACES[Math.floor(Math.random()*PLACES.length)]}.`);sfx('boom')}
+ d.rd++;d.pick={fen:null,luxi:null};const live=d.alive.filter(Boolean).length;
+ if(live<=2){d.pub.push('Solo quedan 2 invitados. ¡El asesino se salió con la suya!');settle(k==='fen'||k==='luxi'?k:'T');return true}return false}
+Object.assign(VIEW,{ases(d){const o=OTHER[S.me],fin=d.st==='done',my=!fin&&d.turn===S.me,role=d.roles[S.me],K=role==='asesino';
+ const card=p=>`<img class="rolc" src="cartas/rol-${p}-${d.roles[p]}.webp" alt="Carta de ${NAME[p]}: ${ROLN[d.roles[p]]}">`;
+ const tgt=[...GUESTS.map((n,i)=>({t:String(i),n,alive:d.alive[i]})),{t:o,n:NAME[o],alive:true,pl:true}];
+ const acted=d.pick[S.me]!=null;
+ let h=`<div class="asr">${card(S.me)}<div><b>Tu carta: ${ROLN[role]}</b><p class="msg" style="text-align:left">${ROLD[role]}</p><small>Ronda ${d.rd} · quedan ${d.alive.filter(Boolean).length} invitados vivos</small></div>${fin?card(o):''}</div>`;
+ if(fin)h+=`<p class="msg">El asesino era <b>${tname(d.killer)}</b>.</p>`;
+ h+=`<div class="gst">${tgt.map(g=>`<div class="gs ${g.alive?'':'dead'} ${g.pl?'pl':''}"><b>${g.alive?'':'☠ '}${esc(g.n)}</b>${my&&g.alive?`<div class="row">${!acted?`<button type="button" class="tl" data-da="talk" data-t="${g.t}">${K?(g.pl?'Charlar':'Visitar 🔪'):'Hablar'}</button>`:''}${K?'':`<button type="button" class="tl acc" data-da="acc" data-t="${g.t}">Acusar</button>`}</div>`:''}</div>`).join('')}</div>`;
+ if(my&&acted)h+=`<p class="msg">Ya hablaste esta ronda.${K?'':' Puedes acusar o'} <button type="button" class="btn" data-da="end">Terminar turno</button></p>`;
+ const nt=d.notes[S.me];h+=`<div class="asl"><div><small>Tu libreta (solo tú la ves)</small>${nt.length?`<ul>${nt.slice().reverse().map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="msg" style="text-align:left">Todavía nada.</p>'}</div><div><small>Lo que saben todos</small><ul>${d.pub.slice().reverse().map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
+ return h}});
+Object.assign(ACT,{ases:{talk(d,ds){const t=ds.t,role=d.roles[S.me];if(d.pick[S.me]!=null)return 'local';d.pick[S.me]=t;const n=tname(t),isK=t===d.killer;let note;
+  if(role==='asesino')note=t===OTHER[S.me]?`Ronda ${d.rd}: charlaste con ${n} para disimular. Esta noche no actúas.`:`Ronda ${d.rd}: esta noche irás por ${n}.`;
+  else if(role==='detective')note=`Ronda ${d.rd}: interrogaste a ${n}. ${isK?'¡ES EL ASESINO!':'Es inocente.'}`;
+  else note=Math.random()<.5?`Ronda ${d.rd}: hablaste con ${n}. ${isK?'Se puso muy nervioso y le temblaban las manos…':'Tiene coartada: es inocente.'}`:`Ronda ${d.rd}: hablaste con ${n}, pero no sacaste nada claro.`;
+  d.notes[S.me].push(note);sfx('blip');ACT.ases.end(d)},
+ end(d){if(d.pick[S.me]==null)d.pick[S.me]='-';const o=OTHER[S.me];if(d.pick[o]==null){d.turn=o;return}if(!asNight(d))d.turn=d.to},
+ acc(d,ds){const t=ds.t;ov(`<div class="box" role="dialog" aria-modal="true"><h3>¿Acusar a ${esc(tname(t))}?</h3><p class="sub" style="margin:0 0 12px">Solo puedes acusar una vez. Si aciertas ganas; si te equivocas, pierdes el duelo.</p><div class="row"><button type="button" class="btn" id="ayes">Acusar</button><button type="button" class="btn alt" data-close>Mejor no</button></div></div>`);
+  $('ayes').addEventListener('click',()=>{const D=S.duel;if(!D||D.st!=='play'||D.turn!==S.me){close();return}const ok=t===D.killer;D.pub.push(`${NAME[S.me]} acusó a ${tname(t)}… ${ok?'¡y acertó!':'y se equivocó.'}`);settle(ok?S.me:OTHER[S.me]);save();close()});return 'local'}}});
 /* ---------- eventos ---------- */
 document.querySelector('.who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||online)return;S.me=b.dataset.p;if(online){ME=S.me;try{localStorage.setItem('vales-me-'+GID,ME)}catch(e){}}else save();render();talk(S.me,'¡Me toca!')});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;render();if(tab==='tienda')mood(S.me,'hambre',3000,'Hambre de cartas…')});
