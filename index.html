@@ -361,7 +361,7 @@ select,input[type=number]{width:100%;font:16px "Baloo 2",sans-serif;padding:10px
 @keyframes mrxa{0%{opacity:0;transform:scale(.8)}12%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
 .mcash>span{flex-direction:column;align-items:stretch;gap:6px}.mct{display:flex;align-items:center;gap:8px}
 .mbs{display:flex;flex-wrap:wrap;gap:3px 6px;min-height:22px}.mbs i{position:relative;display:block;font-style:normal}.mbs img{height:22px;width:auto;display:block;border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.3)}
-.mbs em{position:absolute;right:-4px;bottom:-5px;background:var(--ink);color:var(--card);font-size:10px;font-style:normal;font-weight:800;border-radius:7px;padding:0 4px;line-height:14px}
+.mbs.oculto img{filter:blur(3px) grayscale(1);opacity:.5}.mbs em{position:absolute;right:-4px;bottom:-5px;background:var(--ink);color:var(--card);font-size:10px;font-style:normal;font-weight:800;border-radius:7px;padding:0 4px;line-height:14px}
 .mpay{display:flex;flex-direction:column;align-items:center;gap:4px;color:#2b7a3d!important}.mpay span{display:flex}.mpay img{height:clamp(22px,6cqw,40px);width:auto;margin:0 -8px;transform:rotate(-8deg);box-shadow:0 2px 4px rgba(0,0,0,.35);border-radius:3px}.mpay img:nth-child(even){transform:rotate(6deg) translateY(-4px)}
 .gdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
 .tbl.mnpc{padding:12px}
@@ -1776,7 +1776,7 @@ function mview(d,A){const me=S.me,o=OTHER[me],fin=d.st==='done',my=!fin&&d.turn=
   else if(d.ph==='end')act=`<button type="button" class="btn" ${A}="mend">Terminar turno</button>`}
  setTimeout(()=>mpost(d),0);
  return `<div class="mwrap"><div class="mbd">${cells}${tks}${card}${endImg}</div><div class="mpan">
-  <div class="mcash">${[me,o].map(p=>`<span style="--ow:${MCOL[p]}"><span class="mct">${mtok(d,p)}<span>${p===me?'Tú':esc(Mn(d,p))}<br><b>${d.cash[p]}</b></span>${d.skip[p]?' 💤':''}</span>${mstack(d.cash[p])}</span>`).join('')}</div>
+  <div class="mcash">${[me,o].map(p=>`<span style="--ow:${MCOL[p]}"><span class="mct">${mtok(d,p)}<span>${p===me?'Tú':esc(Mn(d,p))}<br><b>${p===me||fin?d.cash[p]:'???'}</b></span>${d.skip[p]?' 💤':''}</span>${p===me||fin?mstack(d.cash[p]):'<span class="mbs oculto" aria-hidden="true"><i><img src="juegos/billetes/1.webp" alt=""></i><i><img src="juegos/billetes/1.webp" alt=""></i></span>'}</span>`).join('')}</div>
   <div class="mst"><small>Ronda ${Math.min(d.rd,d.max)} de ${d.max}</small>${d.dice[0]?`<div class="dice mdice">${die(d.dice[0],false,0,false)}${die(d.dice[1],false,1,false)}</div>`:''}</div>
   <p class="mmsg">${esc(d.msg||'')}</p>${act?`<div class="row">${act}</div>`:(!fin?`<p class="mmsg">Turno ${d.npc&&d.turn!==S.me?'del NPC':'de '+NAME[d.turn]}…</p>`:'')}
   ${info||'<p class="mmsg sub2">Toca una casilla para ver sus datos y construir.</p>'}
