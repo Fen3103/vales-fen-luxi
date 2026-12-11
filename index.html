@@ -1845,16 +1845,12 @@ const CHARLAS=[[['fen','Oye Luxi…'],['luxi','¿Qué?'],['fen','Nada, nada 😏
  [['luxi','He descubierto un sitio de churros buenísimo'],['fen','¿Y no me trajiste?'],['luxi','Están a 8000 km'],['fen','Excusas']],
  [['fen','Hoy me siento productivo'],['luxi','¿Qué has hecho?'],['fen','Pensar en hacer cosas'],['luxi','Eso cuenta, supongo']],
  [['luxi','¿Montaña rusa o noria?'],['fen','Montaña rusa, gritando'],['luxi','Yo noria, mirando el paisaje'],['fen','Aburrida'],['luxi','Tranquila, que no es lo mismo']],[['luxi','¿Me ayudas con algo?'],['fen','Con lo que quieras… y lo que no también 😏'],['luxi','Era para un juego 🙄'],['fen','Ah… sí, sí, claro, un juego']],
- [['fen','Hoy hace mucho calor aquí 🥵'],['luxi','Quítate la sudadera'],['fen','¿Solo la sudadera? 😏'],['luxi','¡Fen! 😳']],
  [['luxi','Tengo frío'],['fen','Yo te caliento… un chocolate, digo ☕'],['luxi','Ajá, un chocolate…']],
  [['fen','¿Sabes qué se me da bien?'],['luxi','¿Qué?'],['fen','Las manos… para los juegos de cartas 😏'],['luxi','Seguro que era eso 🙄']],
- [['luxi','Estoy cansada'],['fen','Ven, que te hago un masajito'],['luxi','¿Solo un masajito?'],['fen','Eso depende de ti 😏'],['luxi','Me voy a dormir 😂']],
  [['fen','Oye, ¿jugamos a algo?'],['luxi','¿A qué?'],['fen','A algo de dos… como el póker'],['luxi','¿Por qué lo dices así? 😂']],
- [['luxi','Me duele la espalda'],['fen','Yo sé de un remedio buenísimo'],['luxi','¿Cuál?'],['fen','Uno que se hace acostado 😏'],['luxi','¿Dormir?'],['fen','…también vale']],
  [['fen','Hoy me puse colonia nueva'],['luxi','¿Y para qué?'],['fen','Por si alguien se acerca 😏'],['luxi','Estoy a 8000 km'],['fen','Pues que dure']],
  [['luxi','¿Qué haces?'],['fen','Pensando en ti'],['luxi','¿Cosas buenas?'],['fen','Buenas no… mejores 😏'],['luxi','No quiero saber 🙈']],
- [['fen','¿Te digo un secreto?'],['luxi','Dime'],['fen','Mejor te lo enseño en persona 😏'],['luxi','Qué misterioso…']],
- [['luxi','Voy a ducharme'],['fen','¿Necesitas ayuda? 😏'],['luxi','No 🙄'],['fen','Tenía que intentarlo']]];
+ [['fen','¿Te digo un secreto?'],['luxi','Dime'],['fen','Mejor te lo enseño en persona 😏'],['luxi','Qué misterioso…']]];
 function charla(){if($('ov').classList.contains('on')||document.hidden||sleepy('fen')||sleepy('luxi'))return;let i;do{i=Math.floor(Math.random()*CHARLAS.length)}while(CHARLAS.length>1&&(charla.u||[]).includes(i));charla.u=[i,...(charla.u||[])].slice(0,15);const c=CHARLAS[i];
  c.forEach(([p,t],j)=>setTimeout(()=>talk(p,typeof t==='function'?t():t),j*2800))}
 
