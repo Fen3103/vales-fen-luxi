@@ -235,6 +235,14 @@ input[type=file]{font-size:15px;width:100%}
 @keyframes rise{from{transform:translateY(60px);opacity:0}}
 .hug{position:relative;height:200px;margin:6px auto 0;width:220px;display:grid;place-items:end center}
 .hug img{height:180px;width:auto;transform-origin:50% 100%;animation:hin .9s .2s cubic-bezier(.4,1.5,.6,1) backwards,squeeze 2.6s 1.2s ease-in-out infinite}
+@media(min-width:900px){
+.carta{width:min(92vw,780px)}
+.env{width:440px}.env .para{font-size:34px}.env .seal{width:60px;height:60px;font-size:28px}
+.letter{display:grid;grid-template-columns:1fr 280px;column-gap:30px;padding:36px 40px 28px;font-size:26px;background-image:repeating-linear-gradient(transparent 0 39px,rgba(120,150,200,.18) 39px 40px)}
+.letter>*{grid-column:1}.letter .hi{font-size:34px}
+.letter .hug{grid-column:2;grid-row:1/span 5;align-self:center;width:280px;height:280px}.letter .hug img{height:250px}
+.letter .row{grid-column:1/-1}
+}
 @keyframes hin{from{transform:translateY(40px) scale(.6);opacity:0}}
 @keyframes squeeze{0%,100%{transform:none}20%{transform:scale(1.1,.92)}35%{transform:scale(.96,1.05)}50%{transform:scale(1.06,.96)}65%{transform:none}}
 @keyframes bob{50%{translate:0 -3px}}
