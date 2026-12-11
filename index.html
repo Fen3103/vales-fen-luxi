@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vales de Fen y Luxi</title>
+<meta name="claude:search" content="Un juego de cartas coleccionables de vales para dos personas a distancia: se compran sobres con monedas, se abren con animación, se cobran vales al otro y se guarda una foto de cada vale cumplido en un álbum. Tiene comodines, marcador y dos personajes chibi que reaccionan. Parecido a un juego de cartas tipo TCG o a una libreta de cupones.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: juguetón, tierno, de juego de mesa.
+   IDEA: una mesa de cartas coleccionables con dos mascotas chibi que reaccionan.
+   PICTURE: los dos chibis en su escenario arriba; cartas con marcos por rareza; sobres que se rasgan.
+   COLOUR and TYPE: azul pastel de estudio, blanco, rosa acento, plata, azul y oro por rareza; Baloo 2.
+   LAYOUT: barra de jugador, escenario, pestañas, contenido; ventanas para sobres y cartas. */
+:root{color-scheme:light dark;--bg:light-dark(#b9c7ee,#1d2340);--floor:light-dark(#d3dcf4,#283052);--panel:light-dark(#f3f5fc,#232a49);--card:light-dark(#fff,#2d3560);--ink:light-dark(#1d2340,#eef1fb);--soft:light-dark(#5b6283,#aab2d6);--line:light-dark(#dde2f3,#3a4372);--pink:#ff5f8a;--gold:#e8b230}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--panel);color:var(--ink);font:500 16px/1.45 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;justify-content:space-between;padding:10px max(3vw,12px);background:var(--bg);border-bottom:1px solid var(--line)}
+.who{display:flex;background:rgba(255,255,255,.35);border-radius:24px;padding:3px}
+.who button{border:0;background:none;min-height:40px;padding:0 14px;border-radius:20px;font-weight:700}
+.who button[aria-pressed=true]{background:#fff;color:#1d2340;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.stats{display:flex;gap:10px;align-items:center;font-weight:800}
+.pill{display:flex;align-items:center;gap:6px;background:#fff;color:#1d2340;border-radius:20px;padding:4px 12px 4px 6px;white-space:nowrap}
+.coin{width:24px;height:24px;flex:none}
+.stage{position:relative;height:clamp(250px,42vw,330px);background:linear-gradient(var(--bg) 72%,var(--floor) 72%);overflow:hidden}
+.pet{position:absolute;bottom:12%;width:0}
+.pet .sh{position:absolute;left:-60px;top:-10px;width:120px;height:20px;border-radius:50%;background:rgba(40,50,100,.25)}
+.pet .body{position:absolute;bottom:0;left:0;transform-origin:50% 100%;cursor:pointer}
+.pet img{display:block;height:clamp(170px,30vw,240px);width:auto;user-select:none;-webkit-user-drag:none}
+.pet .fx{position:absolute;left:-150px;bottom:0;width:300px;height:320px;pointer-events:none}
+.pet .fx>*{position:absolute}
+.tag{position:absolute;bottom:-30px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:800;font-size:15px}
+.luxi-name{background:#0b0910;padding:0 8px;border-radius:5px;font:italic 700 14px "Playfair Display",serif;color:#fff;text-shadow:0 0 6px rgba(255,255,255,.55)}
+.say{position:absolute;top:8px;transform:translateX(-50%);background:#fff;color:#1d2340;padding:6px 12px;border-radius:14px;font-weight:700;font-size:14px;max-width:44vw;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.1);opacity:0;transition:opacity .3s}
+.say.on{opacity:1}
+.emo{display:flex;gap:6px;overflow-x:auto;padding:8px max(3vw,12px);background:var(--floor);align-items:center}
+.emo b{flex:none;font-size:14px;margin-right:4px}
+.notebar{display:flex;gap:8px;padding:0 max(3vw,12px) 10px;background:var(--floor)}
+.notebar input{flex:1;min-height:42px;border-radius:21px;padding:0 16px}
+.notebar .btn{min-height:42px}
+.emo button{flex:none;border:0;background:var(--card);min-height:40px;padding:0 14px;border-radius:20px;font-weight:700;font-size:15px}
+.emo button[aria-pressed=true]{background:#1d2340;color:#fff}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px max(3vw,12px);border-bottom:1px solid var(--line);position:sticky;top:61px;z-index:10;background:var(--panel)}
+.tabs button{flex:none;border:0;background:var(--card);min-height:42px;padding:0 16px;border-radius:21px;font-weight:700;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.tabs button[aria-selected=true]{background:var(--pink);color:#fff}
+.tabs .n{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:#1d2340;color:#fff;font-size:12px;margin-left:6px;padding:0 5px}
+main{padding:16px max(3vw,12px) 40px;max-width:1100px;margin:0 auto}
+h2{font:800 24px/1.1 "Baloo 2",sans-serif;margin:4px 0 12px}
+.sub{color:var(--soft);margin:-6px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+/* cartas */
+.c{position:relative;aspect-ratio:5/7;border-radius:14px;padding:8px;background:var(--fr);border:0;text-align:left;display:flex;flex-direction:column;box-shadow:0 6px 16px -8px rgba(20,30,70,.5);overflow:hidden}
+.c .in{flex:1;border-radius:9px;background:#fff;color:#1d2340;display:flex;flex-direction:column;padding:8px;gap:4px}
+.c .art{flex:1;border-radius:7px;background:var(--art);display:grid;place-items:center;min-height:60px}
+.c .art svg{width:46%;height:auto}
+.c .t{font-weight:800;font-size:14px;line-height:1.15;min-height:2.3em}
+.c .meta{display:flex;gap:6px;justify-content:space-between;font-size:12px;font-weight:700;color:#5b6283}
+.c .gem{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:var(--fr);border:2px solid #fff;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff}
+.comun{--fr:linear-gradient(135deg,#c9ced9,#9aa3b5);--art:#eef1f6}
+.rara{--fr:linear-gradient(135deg,#5aa0ff,#2b5fd9);--art:#e4eeff}
+.legendaria{--fr:linear-gradient(135deg,#ffe07a,#e8a317 50%,#ffd24d);--art:#fff4d1}
+.comodin{--fr:linear-gradient(135deg,#ff7aa2,#1d2340);--art:#ffe3ec}
+.legendaria::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);background-size:250% 100%;animation:shine 3s linear infinite;pointer-events:none}
+@keyframes shine{from{background-position:150% 0}to{background-position:-100% 0}}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--soft)}
+/* tienda */
+.packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.pk{background:var(--card);border-radius:18px;padding:16px;display:flex;gap:14px;align-items:center;box-shadow:0 4px 0 rgba(0,0,0,.06)}
+.pk .bag{width:84px;flex:none}
+.pk h3{margin:0;font-size:19px;font-weight:800}
+.pk p{margin:2px 0 8px;color:var(--soft);font-size:14px}
+.btn{border:0;min-height:44px;padding:0 18px;border-radius:22px;background:var(--pink);color:#fff;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.15);display:inline-flex;align-items:center;gap:6px}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* cobros */
+.req{background:var(--card);border-radius:16px;padding:14px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:12px}
+.req .c{width:96px}
+.req .c .t{font-size:10px;min-height:0}.req .c .meta{display:none}
+.req h3{margin:0 0 2px;font-size:17px}
+.req p{margin:0 0 8px;color:var(--soft);font-size:14px}
+/* álbum */
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px;padding:6px}
+.pol{background:#fff;color:#1d2340;padding:10px 10px 14px;border-radius:4px;box-shadow:0 8px 20px -10px rgba(20,30,70,.55);position:relative}
+.pol:nth-child(odd){transform:rotate(-1.6deg)}.pol:nth-child(even){transform:rotate(1.4deg)}
+.pol img,.pol .noimg{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#eef1f6;border-radius:2px}
+.pol .noimg{display:grid;place-items:center;color:#8a90a8}
+.pol b{display:block;margin-top:8px;font-size:16px;line-height:1.2}
+.pol small{display:block;color:#5b6283;font-size:13px}
+.pol .stamp{position:absolute;top:18px;right:16px;transform:rotate(12deg);border:3px solid #d6284a;color:#d6284a;font-weight:800;padding:0 8px;border-radius:6px;background:rgba(255,255,255,.85);font-size:14px}
+.pol .tape{position:absolute;top:-10px;left:50%;width:70px;height:20px;margin-left:-35px;background:rgba(255,214,120,.7);transform:rotate(-3deg)}
+/* marcador */
+.score{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sc{background:var(--card);border-radius:18px;padding:16px;text-align:center}
+.sc .big{font:800 clamp(40px,9vw,60px)/1 "Baloo 2",sans-serif}
+.sc.lead{outline:3px solid var(--gold)}
+.meter{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;background:var(--pink);border-radius:7px}
+.rules{background:var(--card);border-radius:18px;padding:16px 18px;margin-top:16px}
+.rules li{margin:4px 0}
+/* ventanas */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(14,18,40,.72);display:none;place-items:center;padding:16px;overflow-y:auto}
+.ov.on{display:grid}
+.box{background:var(--panel);border-radius:20px;padding:18px;width:min(100%,420px);position:relative}
+.box h3{margin:0 0 8px;font-size:21px}
+.x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:22px;background:var(--card);font-size:22px;line-height:1}
+.big-card{width:min(64vw,230px);margin:4px auto 14px}
+.big-card .t{font-size:18px}
+.field{display:block;margin:10px 0}
+.field span{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+textarea,input[type=text]{width:100%;font:16px "Baloo 2",sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+input[type=file]{font-size:15px;width:100%}
+.prev{width:100%;max-height:220px;object-fit:contain;border-radius:10px;margin-top:8px;display:none}
+/* abrir sobre */
+.open{display:grid;justify-items:center;gap:18px;width:100%;max-width:640px}
+.bigpack{width:min(56vw,220px);cursor:pointer;animation:wig 1.6s ease-in-out infinite;border:0;background:none;padding:0}
+@keyframes wig{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) scale(1.03)}}
+.bigpack.tear{animation:tear .6s ease-in forwards}
+@keyframes tear{30%{transform:scale(1.1) rotate(-6deg)}100%{transform:translateY(-40px) scale(1.3);opacity:0}}
+.hand{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.flip{width:min(28vw,170px);aspect-ratio:5/7;perspective:900px;border:0;background:none;padding:0;animation:deal .5s backwards}
+@keyframes deal{from{transform:translateY(80px) scale(.6);opacity:0}}
+.flip .fl{display:block;position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.up .fl{transform:rotateY(180deg)}
+.flip .back,.flip .front{display:block;position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip .front{transform:rotateY(180deg)}
+.flip .front .c{height:100%;width:100%}
+.flip .back{display:grid;border-radius:14px;background:repeating-linear-gradient(45deg,#ff5f8a 0 10px,#ff7fa2 10px 20px);border:6px solid #fff;display:grid;place-items:center;box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
+.flip .back span{font:italic 700 18px "Playfair Display",serif;color:#fff;background:#1d2340;padding:4px 10px;border-radius:8px}
+.flip.up.legendaria-glow{filter:drop-shadow(0 0 18px #ffd24d)}
+.flip.up.rara-glow{filter:drop-shadow(0 0 14px #5aa0ff)}
+.msg{color:#fff;font-weight:800;font-size:20px;text-align:center}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:#1d2340;color:#fff;padding:10px 18px;border-radius:22px;font-weight:700;z-index:60;transition:transform .3s;max-width:92vw;text-align:center}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.note{font-size:13px;color:var(--soft);margin-top:24px}
+@media(max-width:600px){.tabs{top:105px}.grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}.c .t{font-size:13px}.req{grid-template-columns:76px minmax(0,1fr)}.req .c{width:76px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+</style></head><body>
+<header class="top">
+  <div class="who" role="group" aria-label="Quién juega"><button type="button" data-p="fen">Soy Fen</button><button type="button" data-p="luxi">Soy Luxi</button></div>
+  <div class="stats"><span class="pill" title="Monedas"><svg class="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e8b230"/><circle cx="12" cy="12" r="8" fill="#ffd24d" stroke="#c58f12" stroke-width="1.5"/><path d="M9 9.5h6M9 14.5h6M12 7v10" stroke="#c58f12" stroke-width="2" stroke-linecap="round"/></svg><span id="coins">0</span></span><span class="pill" title="Puntos" style="padding-left:12px">★ <span id="pts">0</span></span></div>
+</header>
+<section class="stage" id="stage" aria-label="Fen y Luxi">
+  <div class="pet" id="pet-fen" style="left:28%"><div class="sh"></div><div class="fx"></div><div class="body" role="button" tabindex="0" aria-label="Tocar a Fen"><img alt="Fen" src="chibis/fen-feliz.png"></div><div class="tag">Fen</div></div>
+  <div class="pet" id="pet-luxi" style="left:72%"><div class="sh"></div><div class="fx"></div><div class="body" role="button" tabindex="0" aria-label="Tocar a Luxi"><img alt="Luxi" src="chibis/luxi-feliz.png"></div><div class="tag"><span class="luxi-name">×𝑳𝒖𝒙𝒊 𝑾𝒐𝒍𝒇×</span></div></div>
+  <div class="say" id="say-fen" style="left:28%"></div><div class="say" id="say-luxi" style="left:72%"></div>
+</section>
+<div class="emo" id="emo" role="group" aria-label="Cómo me siento"></div>
+<form class="notebar" id="nform"><input type="text" id="note" maxlength="60" placeholder="Escribe una nota para tu globito…" aria-label="Nota de mi chibi"><button type="submit" class="btn">Poner</button></form>
+<nav class="tabs" role="tablist" id="tabs"></nav>
+<main id="main"></main>
+<div class="ov" id="ov"></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+/* ---------- datos ---------- */
+const RAR={comun:{n:'Común',pts:1,coins:10,g:'C'},rara:{n:'Rara',pts:3,coins:30,g:'R'},legendaria:{n:'Legendaria',pts:5,coins:60,g:'L'},comodin:{n:'Comodín',pts:0,coins:0,g:'★'}};
+const ICON={
+ audio:'<svg viewBox="0 0 40 40"><rect x="14" y="4" width="12" height="20" rx="6" fill="#ff5f8a"/><path d="M9 18a11 11 0 0 0 22 0M20 29v6M14 35h12" stroke="#1d2340" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+ foto:'<svg viewBox="0 0 40 40"><rect x="4" y="10" width="32" height="24" rx="5" fill="#5aa0ff"/><circle cx="20" cy="22" r="7" fill="#fff"/><circle cx="20" cy="22" r="4" fill="#1d2340"/><rect x="13" y="6" width="14" height="6" rx="2" fill="#5aa0ff"/></svg>',
+ msg:'<svg viewBox="0 0 40 40"><path d="M5 8h30v20H16l-8 7v-7H5z" fill="#ffd24d" stroke="#1d2340" stroke-width="2.5" stroke-linejoin="round"/><circle cx="14" cy="18" r="2.4" fill="#1d2340"/><circle cx="20" cy="18" r="2.4" fill="#1d2340"/><circle cx="26" cy="18" r="2.4" fill="#1d2340"/></svg>',
+ musica:'<svg viewBox="0 0 40 44"><path d="M14 4v26a7 7 0 1 1-4-6V8l22-4v20a7 7 0 1 1-4-6V8z" fill="#ff5f8a"/></svg>',
+ video:'<svg viewBox="0 0 40 40"><rect x="3" y="10" width="24" height="20" rx="4" fill="#5aa0ff"/><path d="M27 17l10-6v18l-10-6z" fill="#1d2340"/></svg>',
+ juego:'<svg viewBox="0 0 40 40"><rect x="3" y="12" width="34" height="18" rx="9" fill="#7bd389"/><path d="M11 17v8M7 21h8" stroke="#1d2340" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="19" r="2.5" fill="#1d2340"/><circle cx="31" cy="23" r="2.5" fill="#1d2340"/></svg>',
+ carta:'<svg viewBox="0 0 40 40"><rect x="4" y="9" width="32" height="23" rx="3" fill="#fff" stroke="#1d2340" stroke-width="2.5"/><path d="M5 11l15 11 15-11" fill="none" stroke="#1d2340" stroke-width="2.5"/><circle cx="20" cy="25" r="4" fill="#d6284a"/></svg>',
+ regalo:'<svg viewBox="0 0 40 40"><rect x="5" y="16" width="30" height="20" rx="3" fill="#ff5f8a"/><rect x="3" y="11" width="34" height="7" rx="2" fill="#ff7fa2"/><path d="M20 11v25" stroke="#ffd24d" stroke-width="5"/><path d="M20 11c-4-8-12-6-8 0M20 11c4-8 12-6 8 0" fill="none" stroke="#ffd24d" stroke-width="3"/></svg>',
+ comida:'<svg viewBox="0 0 40 40"><path d="M14 26 L26 14" stroke="#f3e2c7" stroke-width="6" stroke-linecap="round"/><circle cx="12" cy="28" r="4" fill="#f3e2c7"/><circle cx="15" cy="31" r="4" fill="#f3e2c7"/><ellipse cx="27" cy="13" rx="9" ry="8" fill="#c8742f" transform="rotate(-40 27 13)"/></svg>',
+ luna:'<svg viewBox="0 0 40 40"><path d="M26 4a16 16 0 1 0 10 26A13 13 0 0 1 26 4z" fill="#ffd24d" stroke="#c58f12" stroke-width="2"/></svg>',
+ corona:'<svg viewBox="0 0 40 40"><path d="M5 30 L7 12 L15 20 L20 8 L25 20 L33 12 L35 30 Z" fill="#ffd24d" stroke="#c58f12" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+ robo:'<svg viewBox="0 0 40 40"><path d="M8 26c4-14 20-14 24 0" fill="none" stroke="#1d2340" stroke-width="3"/><circle cx="20" cy="26" r="9" fill="#ff5f8a"/><path d="M14 24h12" stroke="#fff" stroke-width="3"/><circle cx="16" cy="28" r="1.6" fill="#fff"/><circle cx="24" cy="28" r="1.6" fill="#fff"/></svg>',
+ escudo:'<svg viewBox="0 0 40 40"><path d="M20 4l14 5v10c0 9-6 15-14 18C12 34 6 28 6 19V9z" fill="#5aa0ff" stroke="#1d2340" stroke-width="2.5"/><path d="M14 20l5 5 8-9" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>',
+ doble:'<svg viewBox="0 0 40 40"><circle cx="15" cy="20" r="11" fill="#e8b230"/><circle cx="25" cy="20" r="11" fill="#ffd24d" stroke="#c58f12" stroke-width="2"/><text x="25" y="25" text-anchor="middle" font-size="13" font-weight="800" fill="#7a5608" font-family="Baloo 2">x2</text></svg>',
+ libre:'<svg viewBox="0 0 40 40"><path d="M8 32l3-9 16-16 6 6-16 16z" fill="#ffd24d" stroke="#1d2340" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 32l3-9 6 6z" fill="#f3e2c7"/></svg>'};
+const VALES=[
+ ['comun','audio','Un audio contándome tu día'],['comun','foto','Una foto de lo que estás haciendo ahora'],['comun','msg','Un mensaje de buenos días esperándome al despertar'],
+ ['comun','musica','Una canción dedicada, con explicación'],['comun','msg','Un dato curioso que yo no sepa'],['comun','foto','Una foto de tu cara de sueño'],
+ ['comun','msg','Un meme o sticker hecho solo para mí'],['comun','audio','Contarme algo que te hizo reír hoy'],['comun','msg','Un «tienes razón» sin discutir'],['comun','msg','Responder en menos de 5 minutos'],
+ ['rara','video','Una videollamada de 20 minutos'],['rara','video','Ver un capítulo o una peli al mismo tiempo'],['rara','juego','Una partida del juego que yo elija'],['rara','musica','Cantar un pedacito por audio'],
+ ['rara','carta','Una carta escrita a mano (con foto)'],['rara','audio','Contar algo vergonzoso'],['rara','musica','Una playlist de 5 canciones para mí'],['rara','libre','Un dibujo hecho por ti'],
+ ['legendaria','comida','Un antojito enviado a domicilio'],['legendaria','regalo','Un regalito sorpresa por correo'],['legendaria','luna','Una llamada larga para dormirse'],['legendaria','corona','Un apodo nuevo y oficial']];
+const COMOD=[['robo','Robo','Roba una carta al azar de la mano del otro.'],['escudo','Escudo','Rechaza un cobro sin tener que cumplirlo.'],['doble','Monedas dobles','El próximo vale que cumplas te da el doble de monedas.'],['libre','Comodín libre','Escribe tu propio vale (cuenta como rara).']];
+function newDeck(){const d=[];let id=1;
+ VALES.forEach(([r,ic,t])=>{const n=r==='comun'?2:1;for(let i=0;i<n;i++)d.push({id:id++,r,ic,t})});
+ COMOD.forEach(([k,t,desc])=>{for(let i=0;i<2;i++)d.push({id:id++,r:'comodin',ic:k,t,desc,k})});
+ for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
+const PACKS=[{k:'normal',n:'Sobre normal',p:30,desc:'3 cartas al azar.'},{k:'dorado',n:'Sobre dorado',p:70,desc:'3 cartas, una rara o mejor asegurada.'}];
+const NAME={fen:'Fen',luxi:'Luxi'},OTHER={fen:'luxi',luxi:'fen'};
+/* ---------- estado ---------- */
+const KEY='vales-fen-luxi-v1';
+function fresh(){const deck=newDeck();const S={deck,me:'fen',players:{fen:{coins:30,pts:0,hand:[],doble:false,daily:''},luxi:{coins:30,pts:0,hand:[],doble:false,daily:''}},reqs:[],album:[],log:[],moods:{fen:'feliz',luxi:'feliz'},notes:{fen:'',luxi:''}};
+ for(const p of ['fen','luxi'])for(let i=0;i<3;i++)S.players[p].hand.push(S.deck.pop());return S}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.players){S=fresh();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('No se pudo guardar: la memoria del navegador está llena.')}}
+if(!S.moods)S.moods={fen:'feliz',luxi:'feliz'};if(!S.notes)S.notes={fen:'',luxi:''};
+let tab='mano';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+function cardHTML(c,tag='div',attrs=''){const R=RAR[c.r];
+ return `<${tag} class="c ${c.r}" ${attrs}><span class="gem">${R.g}</span><span class="in"><span class="art">${ICON[c.ic]||ICON.msg}</span><span class="t">${esc(c.t)}</span><span class="meta"><span>${R.n}</span><span>${c.r==='comodin'?'Especial':'★'+R.pts}</span></span></span></${tag}>`}
+const tz=(z)=>new Intl.DateTimeFormat('es',{timeZone:z,hour:'2-digit',minute:'2-digit'}).format(new Date());
+const dt=(ms)=>new Date(ms).toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'});
+/* ---------- chibis ---------- */
+const PET={};
+for(const p of ['fen','luxi']){const el=$('pet-'+p);PET[p]={el,body:el.querySelector('.body'),img:el.querySelector('img'),fx:el.querySelector('.fx'),sh:el.querySelector('.sh'),mood:'feliz',t0:0,parts:[],pop:0,poke:-9,until:0}}
+const DROP=c=>`<svg width="10" height="15" viewBox="0 0 10 16"><path d="M5 0C8 6 10 9 10 11a5 5 0 0 1-10 0C0 9 2 6 5 0z" fill="${c}"/></svg>`;
+const STAR=c=>`<svg width="24" height="24" viewBox="0 0 36 36"><path d="M18 0C20 12 24 16 36 18C24 20 20 24 18 36C16 24 12 20 0 18C12 16 16 12 18 0Z" fill="${c}"/></svg>`;
+const NOTE=c=>`<svg width="22" height="26" viewBox="0 0 40 44"><path d="M14 4v26a7 7 0 1 1-4-6V8l22-4v20a7 7 0 1 1-4-6V8z" fill="${c}"/></svg>`;
+const PUFF=`<svg width="40" height="30" viewBox="0 0 44 34"><path d="M10 30a9 9 0 0 1 0-18a12 12 0 0 1 23-2a10 10 0 0 1 1 20z" fill="#fff" stroke="#3a2622" stroke-width="2"/></svg>`;
+const CLOUD=`<svg width="110" height="54" viewBox="0 0 130 64"><path d="M24 60a20 20 0 0 1 0-40a30 30 0 0 1 56-6a24 24 0 0 1 26 46z" fill="#8f9bb8" stroke="#5d6886" stroke-width="2"/></svg>`;
+const ZZ=`<span style="font:700 22px 'Baloo 2';color:#fff;-webkit-text-stroke:2px #5a6aa8">z</span>`;
+function mood(p,k,ms=0,say=''){const P=PET[p];if(P.mood!==k){P.mood=k;P.t0=performance.now()/1000;P.img.src=`chibis/${p}-${k}.png`;P.pop=1;
+  P.fx.innerHTML='';P.parts=[];const add=(h,f)=>{const d=document.createElement('div');d.innerHTML=h;P.fx.appendChild(d);P.parts.push([d,f])};
+  if(k==='feliz')[0,1].forEach(i=>add(NOTE(i?'#5b6bd6':'#ff5f8a'),t=>{const p=(t*.5+i/2)%1;return[i?225:50,170+p*90,1-p,1]}));
+  if(k==='emocion')[0,1,2,3,4].forEach(i=>add(STAR('#ffd23f'),t=>{const a=i/5*Math.PI*2+t*1.4;return[150+Math.cos(a)*120-12,130+Math.sin(a)*50,.5+.5*Math.abs(Math.sin(t*4+i)),.6+.5*Math.abs(Math.sin(t*4+i))]}));
+  if(k==='enojo')[0,1,2].forEach(i=>add(PUFF,t=>{const p=(t*.9+i/3)%1;return[(i%2?205:55)+(i%2?1:-1)*p*20,170+p*70,1-p,.6+p*.6]}));
+  if(k==='hambre')add(DROP('#9fd0ff'),t=>{const p=(t*.7)%1;return[146,200-p*30,1-p,1]});
+  if(k==='aburrido')[0,1,2].forEach(i=>add(ZZ,t=>{const p=(t*.35+i/3)%1;return[195+p*40,190+p*70,Math.sin(p*Math.PI),.7+p*.5]}));
+  if(k==='triste'){add(CLOUD,t=>[95,235+Math.sin(t)*4,1,1]);[0,1,2,3].forEach(i=>add(DROP('#6fa8ff'),t=>{const p=(t*1.2+i/4)%1;return[112+i*22,235-p*55,1-p,1]}))}}
+  P.until=ms?performance.now()+ms:0;if(say)talk(p,say)}
+function showNote(p){const e=$('say-'+p);const n=S.notes[p];e.textContent=n;e.classList.toggle('on',!!n)}
+function talk(p,t){const e=$('say-'+p);e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>showNote(p),2800)}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let lastAct=performance.now();
+document.addEventListener('pointerdown',()=>{lastAct=performance.now()});
+for(const p of ['fen','luxi']){const b=PET[p].body;const poke=()=>{PET[p].poke=performance.now()/1000;talk(p,p==='fen'?'¡Ey! 😳':'¿Qué quieres? 😤')};b.addEventListener('click',poke);b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();poke()}})}
+function petFrame(){const nowMs=performance.now(),now=nowMs/1000;
+ for(const p of ['fen','luxi']){const P=PET[p];
+  if(P.until&&nowMs>P.until){P.until=0;mood(p,S.moods[p])}
+  if(!P.until&&S.moods[p]==='feliz'&&P.mood==='feliz'&&nowMs-lastAct>40000)mood(p,'aburrido');
+  if(P.mood==='aburrido'&&S.moods[p]!=='aburrido'&&!P.until&&nowMs-lastAct<1000)mood(p,S.moods[p]);
+  const t=now-P.t0;let x=0,y=0,r=0,sx=1,sy=1;
+  if(!reduce){const br=Math.sin(now*2.6+(p==='fen'?0:1))*.012;sy+=br;sx-=br;const k=P.mood;
+   if(k==='feliz'){r=Math.sin(t*3)*3;y=-Math.abs(Math.sin(t*6))*6;x=Math.sin(t*3)*5}
+   if(k==='emocion'){const q=(t*1.5)%1;y=-Math.sin(q*Math.PI)*70;const s=q<.12||q>.88?.1:0;sy-=s;sx+=s}
+   if(k==='enojo'){const st=Math.sin(t*9);x=Math.sin(t*40)*2.5;y=st>0?-st*9:0;const h=st<-.85?.08:0;sy-=h;sx+=h}
+   if(k==='hambre'){r=Math.sin(t*2)*4;x=Math.sin(t*2.2)>.2?Math.sin(t*50)*2:0}
+   if(k==='aburrido'){r=Math.sin(t*.8)*6;const yw=(t%5)>3.5?Math.sin(((t%5)-3.5)/1.5*Math.PI)*.05:0;sy+=yw;sx-=yw}
+   if(k==='triste'){x=Math.sin(t*30)*1;sy-=.03;sx+=.02}
+   if(P.pop>0){const q=1-P.pop;const s=Math.sin(q*Math.PI)*(1-q)*.35;sy+=s;sx-=s*.6;P.pop=Math.max(0,P.pop-.05)}
+   const pk=now-P.poke;if(pk<.5){const f=Math.sin(pk/.5*Math.PI);sy-=.18*f*Math.cos(pk*18);sx+=.12*f*Math.cos(pk*18)}}
+  const w=P.body.offsetWidth;P.body.style.transform=`translate(${-w/2+x}px,${y}px) rotate(${r}deg) scale(${sx},${sy})`;
+  P.sh.style.transform=`scale(${1+y/200})`;
+  const kk=P.img.offsetHeight/240;for(const [el,f] of P.parts){const [a,b,o,s]=f(t);el.style.left=(150+(a-150)*kk)+'px';el.style.bottom=(b*kk)+'px';el.style.opacity=reduce?1:o;el.style.transform=`scale(${s})`}}
+ requestAnimationFrame(petFrame)}
+/* ---------- interfaz ---------- */
+function me(){return S.players[S.me]}
+function pending(p){return S.reqs.filter(r=>r.to===p&&r.st==='pend')}
+const EMO=[['feliz','😊 Feliz'],['emocion','🤩 Emocionado'],['enojo','😠 Enojado'],['hambre','🤤 Con hambre'],['aburrido','🥱 Aburrido'],['triste','😢 Triste']];
+function renderEmo(){const f=S.me==='luxi';$('emo').innerHTML=`<b>Cómo me siento:</b>`+EMO.map(([k,n])=>`<button type="button" data-mood="${k}" aria-pressed="${S.moods[S.me]===k}">${f?n.replace(/o$/,'a').replace('Emocionada','Emocionada'):n}</button>`).join('')}
+function renderTop(){renderEmo();if(document.activeElement!==$('note'))$('note').value=S.notes[S.me]||'';for(const b of document.querySelectorAll('.who button'))b.setAttribute('aria-pressed',b.dataset.p===S.me);$('coins').textContent=me().coins;$('pts').textContent=me().pts}
+function renderTabs(){const T=[['mano','Mis cartas',me().hand.length],['tienda','Tienda',0],['cobros','Cobros',pending(S.me).length],['album','Álbum',S.album.length],['marcador','Marcador',0]];
+ $('tabs').innerHTML=T.map(([k,n,c])=>`<button type="button" role="tab" data-t="${k}" aria-selected="${k===tab}">${n}${c?`<span class="n">${c}</span>`:''}</button>`).join('')}
+function render(){renderTop();renderTabs();const m=$('main');const o=OTHER[S.me];
+ if(tab==='mano'){const h=me().hand;
+  m.innerHTML=`<h2>Mis cartas</h2><p class="sub">Toca un vale para cobrárselo a ${NAME[o]}, o un comodín para usarlo.</p>`+(h.length?`<div class="grid">${h.map(c=>cardHTML(c,'button',`type="button" data-c="${c.id}"`)).join('')}</div>`:`<div class="empty">No tienes cartas. Ve a la tienda y abre un sobre.</div>`)}
+ if(tab==='tienda'){const today=new Date().toDateString();const got=me().daily===today;
+  m.innerHTML=`<h2>Tienda</h2><p class="sub">Quedan <b>${S.deck.length}</b> cartas en el mazo. Ganas monedas cumpliendo los vales que te cobran.</p>
+  <div class="packs">${PACKS.map(p=>`<div class="pk">${packSVG(p.k,'bag')}<div><h3>${p.n}</h3><p>${p.desc}</p><button type="button" class="btn" data-buy="${p.k}" ${me().coins<p.p||S.deck.length<3?'disabled':''}>${coinI()}${p.p}</button></div></div>`).join('')}
+  <div class="pk"><svg class="bag" viewBox="0 0 80 80"><circle cx="40" cy="40" r="30" fill="#e8b230"/><circle cx="40" cy="40" r="22" fill="#ffd24d" stroke="#c58f12" stroke-width="3"/><text x="40" y="49" text-anchor="middle" font-size="24" font-weight="800" fill="#7a5608" font-family="Baloo 2">+10</text></svg><div><h3>Regalo del día</h3><p>10 monedas gratis, una vez al día.</p><button type="button" class="btn alt" data-daily ${got?'disabled':''}>${got?'Ya lo cobraste hoy':'Reclamar'}</button></div></div></div>`}
+ if(tab==='cobros'){const mine=pending(S.me),sent=S.reqs.filter(r=>r.from===S.me&&r.st==='pend');const hasShield=me().hand.some(c=>c.k==='escudo');
+  m.innerHTML=`<h2>Cobros</h2><p class="sub">Hora de Fen (Costa Rica): <b>${tz('America/Costa_Rica')}</b> · Hora de Luxi (España): <b>${tz('Europe/Madrid')}</b></p>
+  <h3 style="margin:8px 0">Te están cobrando</h3>${mine.length?mine.map(r=>`<div class="req">${cardHTML(r.card)}<div><h3>${esc(r.card.t)}</h3><p>${NAME[r.from]} te lo cobró el ${dt(r.at)}. Cumplirlo te da ${RAR[r.card.r].coins*(me().doble?2:1)} monedas.</p><div class="row"><button type="button" class="btn" data-ful="${r.id}">Ya lo cumplí</button>${hasShield?`<button type="button" class="btn alt" data-shield="${r.id}">Usar escudo</button>`:''}</div></div></div>`).join(''):`<div class="empty">Nadie te está cobrando nada. Por ahora. 😏</div>`}
+  <h3 style="margin:18px 0 8px">Esperando que ${NAME[o]} cumpla</h3>${sent.length?sent.map(r=>`<div class="req">${cardHTML(r.card)}<div><h3>${esc(r.card.t)}</h3><p>Lo cobraste el ${dt(r.at)}. Vale ★${RAR[r.card.r].pts} cuando lo cumpla.</p></div></div>`).join(''):`<div class="empty">No has cobrado nada todavía.</div>`}`}
+ if(tab==='album'){m.innerHTML=`<h2>Álbum</h2><p class="sub">Cada vale cumplido, con su foto de evidencia.</p>`+(S.album.length?`<div class="album">${S.album.slice().reverse().map(a=>`<figure class="pol" style="margin:0"><span class="tape"></span>${a.photo?`<img src="${a.photo}" alt="Foto de ${esc(a.t)}">`:`<div class="noimg">Sin foto</div>`}<span class="stamp">COBRADO</span><b>${esc(a.t)}</b><small>${NAME[a.from]} se lo cobró a ${NAME[a.to]} · ${dt(a.at)}</small>${a.note?`<small>“${esc(a.note)}”</small>`:''}</figure>`).join('')}</div>`:`<div class="empty">Aquí irá la primera foto. Cobra un vale para empezar el álbum.</div>`)}
+ if(tab==='marcador'){const F=S.players.fen,L=S.players.luxi,tot=Math.max(1,F.pts+L.pts);const end=S.deck.length<3&&!S.reqs.some(r=>r.st==='pend')&&!F.hand.some(c=>c.r!=='comodin')&&!L.hand.some(c=>c.r!=='comodin');
+  m.innerHTML=`<h2>Marcador</h2>${end?`<p class="sub" style="font-size:20px;color:var(--ink)"><b>${F.pts===L.pts?'¡Empate!':(F.pts>L.pts?'¡Ganó Fen!':'¡Ganó Luxi!')}</b> Se acabó el mazo.</p>`:`<p class="sub">Gana quien cobre más puntos cuando se acabe el mazo.</p>`}
+  <div class="score"><div class="sc ${F.pts>L.pts?'lead':''}"><div>Fen</div><div class="big">${F.pts}</div><div class="meter"><i style="width:${F.pts/tot*100}%"></i></div><small>${F.coins} monedas · ${F.hand.length} cartas</small></div>
+  <div class="sc ${L.pts>F.pts?'lead':''}"><div>Luxi</div><div class="big">${L.pts}</div><div class="meter"><i style="width:${L.pts/tot*100}%"></i></div><small>${L.coins} monedas · ${L.hand.length} cartas</small></div></div>
+  <div class="rules"><b>Cómo se juega</b><ul><li>Compra sobres con monedas y abre cartas del mazo compartido (${S.deck.length} quedan).</li><li>Cobra un vale: ${NAME[o]} tiene que cumplirlo y subir una foto.</li><li>Quien cumple gana monedas: común 10, rara 30, legendaria 60.</li><li>Quien cobra gana puntos: común ★1, rara ★3, legendaria ★5.</li><li>Comodines: Robo, Escudo, Monedas dobles y Comodín libre.</li></ul>
+  <div class="row" style="margin-top:10px"><button type="button" class="btn alt" data-reset>Empezar partida nueva</button></div></div>`}
+ m.insertAdjacentHTML('beforeend',`<p class="note">Por ahora el juego se guarda en este navegador. Cambia entre «Soy Fen» y «Soy Luxi» arriba para jugar los dos lados.</p>`)}
+const coinI=()=>'<svg class="coin" viewBox="0 0 24 24" style="width:20px;height:20px"><circle cx="12" cy="12" r="11" fill="#e8b230"/><circle cx="12" cy="12" r="8" fill="#ffd24d"/></svg>';
+function packSVG(k,cls){const g=k==='dorado';return `<svg class="${cls}" viewBox="0 0 100 140"><defs><linearGradient id="pg${k}${cls}" x1="0" x2="1"><stop offset="0" stop-color="${g?'#ffe07a':'#ff7fa2'}"/><stop offset=".5" stop-color="${g?'#e8a317':'#ff5f8a'}"/><stop offset="1" stop-color="${g?'#ffd24d':'#ff7fa2'}"/></linearGradient></defs><path d="M10 8h80l-4 8 4 8v100l-4 8 4 8H10l4-8-4-8V24l4-8z" fill="url(#pg${k}${cls})" stroke="#1d2340" stroke-width="3"/><path d="M10 24h80M10 124h80" stroke="#1d2340" stroke-width="2" stroke-dasharray="4 4"/><circle cx="50" cy="74" r="22" fill="#fff"/><text x="50" y="82" text-anchor="middle" font-size="22" font-weight="800" fill="#1d2340" font-family="Baloo 2">${g?'★':'✦'}</text><text x="50" y="112" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Baloo 2">VALES</text></svg>`}
+/* ---------- ventanas ---------- */
+function ov(html){const o=$('ov');o.innerHTML=html;o.classList.add('on');const f=o.querySelector('button,input,textarea');if(f)f.focus()}
+function close(){$('ov').classList.remove('on');$('ov').innerHTML='';render()}
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov'&&!$('ov').querySelector('.open'))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('on'))close()});
+function showCard(id){const c=me().hand.find(x=>x.id===id);if(!c)return;const o=OTHER[S.me];let act='';
+ if(c.r!=='comodin')act=`<button type="button" class="btn" data-ask="${c.id}">Cobrárselo a ${NAME[o]}</button>`;
+ else if(c.k==='robo')act=`<button type="button" class="btn" data-use="${c.id}" ${S.players[o].hand.length?'':'disabled'}>Robar una carta</button>`;
+ else if(c.k==='doble')act=`<button type="button" class="btn" data-use="${c.id}" ${me().doble?'disabled':''}>${me().doble?'Ya está activo':'Activar'}</button>`;
+ else if(c.k==='libre')act=`<label class="field"><span>Tu vale inventado</span><input type="text" id="libre" maxlength="70" placeholder="Ej.: Mandarme una foto de tu mascota"></label><button type="button" class="btn" data-use="${c.id}">Crear y cobrar</button>`;
+ else act=`<p class="sub" style="margin:0">Se usa desde la pestaña Cobros cuando te cobren algo.</p>`;
+ ov(`<div class="box" role="dialog" aria-modal="true" aria-label="Carta"><button type="button" class="x" data-close aria-label="Cerrar">×</button><div class="big-card">${cardHTML(c)}</div>${c.desc?`<p style="margin:0 0 12px">${esc(c.desc)}</p>`:''}<div class="row" style="justify-content:center">${act}</div></div>`)}
+function buy(k){const P=PACKS.find(p=>p.k===k);if(me().coins<P.p||S.deck.length<3)return;me().coins-=P.p;
+ let cards=[S.deck.pop(),S.deck.pop(),S.deck.pop()];
+ if(k==='dorado'&&!cards.some(c=>c.r==='rara'||c.r==='legendaria')){const i=S.deck.findIndex(c=>c.r==='rara'||c.r==='legendaria');if(i>=0){S.deck.push(cards[2]);cards[2]=S.deck.splice(i,1)[0]}}
+ me().hand.push(...cards);save();mood(S.me,'emocion',6000,'¡Sobre nuevo!');
+ ov(`<div class="open"><p class="msg">Toca el sobre para abrirlo</p><button type="button" class="bigpack" id="bp" aria-label="Abrir sobre">${packSVG(k,'bp')}</button><div class="hand" id="hd"></div><button type="button" class="btn" id="done" style="display:none">Guardar en mi mano</button></div>`);
+ $('bp').addEventListener('click',()=>{$('bp').classList.add('tear');setTimeout(()=>{$('bp').style.display='none';document.querySelector('.open .msg').textContent='Toca cada carta para voltearla';
+  $('hd').innerHTML=cards.map((c,i)=>`<button type="button" class="flip ${c.r}-glow" style="animation-delay:${i*.15}s" aria-label="Voltear carta"><span class="fl"><span class="back"><span>Vales</span></span><span class="front">${cardHTML(c)}</span></span></button>`).join('');
+  let n=0;$('hd').querySelectorAll('.flip').forEach((b,i)=>b.addEventListener('click',()=>{if(b.classList.contains('up'))return;b.classList.add('up');n++;const c=cards[i];
+   if(c.r==='legendaria'){mood(S.me,'emocion',6000,'¡¡LEGENDARIA!!');mood(OTHER[S.me],'enojo',4000,'No puede ser…')}else if(c.r==='rara')talk(S.me,'¡Una rara!');
+   if(n===3)$('done').style.display=''}))},550)});
+ $('done').addEventListener('click',close)}
+function ask(id){const h=me().hand,i=h.findIndex(c=>c.id===id);if(i<0)return;const c=h.splice(i,1)[0];const o=OTHER[S.me];
+ S.reqs.push({id:Date.now(),card:c,from:S.me,to:o,at:Date.now(),st:'pend'});save();close();
+ mood(o,c.r==='legendaria'?'triste':'hambre',5000,c.r==='legendaria'?'Ay no…':'¿Otra vez?');mood(S.me,'feliz',0,'¡Te toca!');toast(`Le cobraste «${c.t}» a ${NAME[o]}.`)}
+function use(id){const h=me().hand,i=h.findIndex(c=>c.id===id);if(i<0)return;const c=h[i];const o=OTHER[S.me];
+ if(c.k==='robo'){const oh=S.players[o].hand;if(!oh.length)return;h.splice(i,1);const j=Math.floor(Math.random()*oh.length);const st=oh.splice(j,1)[0];h.push(st);save();close();mood(o,'enojo',5000,'¡Ladrón!');mood(S.me,'emocion',3000,'Jeje');toast(`Le robaste «${st.t}».`)}
+ if(c.k==='doble'){h.splice(i,1);me().doble=true;save();close();toast('El próximo vale que cumplas te da monedas dobles.')}
+ if(c.k==='libre'){const v=($('libre').value||'').trim();if(!v){$('libre').focus();return}h.splice(i,1);const nc={id:Date.now()+1,r:'rara',ic:'libre',t:v};S.reqs.push({id:Date.now(),card:nc,from:S.me,to:o,at:Date.now(),st:'pend'});save();close();mood(o,'hambre',4000,'¿Y eso?');toast(`Inventaste y cobraste «${v}».`)}}
+function shield(rid){const r=S.reqs.find(x=>x.id===rid);const h=me().hand,i=h.findIndex(c=>c.k==='escudo');if(!r||i<0)return;h.splice(i,1);r.st='bloq';save();render();mood(S.me,'emocion',3000,'¡Escudo!');mood(r.from,'triste',4000,'Nooo');toast('Bloqueaste el cobro con tu escudo.')}
+function fulfil(rid){const r=S.reqs.find(x=>x.id===rid);if(!r)return;
+ ov(`<div class="box" role="dialog" aria-modal="true" aria-label="Cumplir vale"><button type="button" class="x" data-close aria-label="Cerrar">×</button><h3>${esc(r.card.t)}</h3><p class="sub" style="margin:0">Sube la foto de evidencia: una captura de la llamada, del audio o de lo que hayan hecho.</p>
+ <label class="field"><span>Foto</span><input type="file" id="ph" accept="image/*"></label><img class="prev" id="pv" alt="Vista previa">
+ <label class="field"><span>Nota (opcional)</span><textarea id="nt" rows="2" maxlength="140" placeholder="Qué pasó…"></textarea></label>
+ <div class="row"><button type="button" class="btn" id="ok">Marcar como cumplido</button></div></div>`);
+ let photo='';$('ph').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;photo=await shrink(f);$('pv').src=photo;$('pv').style.display='block'});
+ $('ok').addEventListener('click',()=>{const pl=me();let coins=RAR[r.card.r].coins;if(pl.doble){coins*=2;pl.doble=false}pl.coins+=coins;S.players[r.from].pts+=RAR[r.card.r].pts;r.st='ok';
+  S.album.push({t:r.card.t,r:r.card.r,from:r.from,to:r.to,at:Date.now(),photo,note:($('nt').value||'').trim()});save();close();
+  mood(S.me,'feliz',4000,`+${coins} monedas`);mood(r.from,'emocion',4000,'¡Cumplido!');toast(`Ganaste ${coins} monedas y ${NAME[r.from]} suma ★${RAR[r.card.r].pts}.`)})}
+function shrink(f){return new Promise(res=>{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{const m=640,s=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.78))};im.onerror=()=>res('');im.src=u})}
+/* ---------- eventos ---------- */
+document.querySelector('.who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.me=b.dataset.p;save();render();talk(S.me,'¡Me toca!')});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;render();if(tab==='tienda')mood(S.me,'hambre',3000,'Hambre de cartas…')});
+$('nform').addEventListener('submit',e=>{e.preventDefault();S.notes[S.me]=$('note').value.trim();save();showNote(S.me);toast(S.notes[S.me]?'Nota puesta.':'Nota quitada.')});
+$('emo').addEventListener('click',e=>{const b=e.target.closest('[data-mood]');if(!b)return;S.moods[S.me]=b.dataset.mood;save();PET[S.me].until=0;mood(S.me,b.dataset.mood);renderEmo()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-c],[data-buy],[data-daily],[data-ask],[data-use],[data-ful],[data-shield],[data-close],[data-reset]');if(!t)return;const d=t.dataset;
+ if(d.c)showCard(+d.c);if(d.buy)buy(d.buy);if(d.ask)ask(+d.ask);if(d.use)use(+d.use);if(d.ful)fulfil(+d.ful);if(d.shield)shield(+d.shield);if('close' in d)close();
+ if('daily' in d){const today=new Date().toDateString();if(me().daily!==today){me().daily=today;me().coins+=10;save();render();mood(S.me,'feliz',3000,'+10 monedas')}}
+ if('reset' in d){ov(`<div class="box" role="dialog" aria-modal="true"><h3>¿Empezar de nuevo?</h3><p class="sub" style="margin:0 0 12px">Se borran las cartas, monedas, cobros y el álbum.</p><div class="row"><button type="button" class="btn" id="yes">Sí, empezar</button><button type="button" class="btn alt" data-close>Cancelar</button></div></div>`);$('yes').addEventListener('click',()=>{const m=S.me;S=fresh();S.me=m;save();close()})}});
+render();mood('fen',S.moods.fen);mood('luxi',S.moods.luxi);showNote('fen');showNote('luxi');petFrame();
+}
+</script></body></html>
