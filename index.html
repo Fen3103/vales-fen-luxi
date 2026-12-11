@@ -1813,10 +1813,38 @@ function magic(k){const st=$('stage');if(!st)return;
 const CHARLAS=[[['fen','Oye Luxi…'],['luxi','¿Qué?'],['fen','Nada, nada 😏']],[['luxi','¿Jugamos algo?'],['fen','Prepárate para perder']],[['fen','¿Qué hora es allá?'],['luxi',()=>`Las ${tz('Europe/Madrid')} 🇪🇸`]],
  [['luxi','Tengo hambre…'],['fen','Cóbrame un vale de comida, a ver']],[['fen','Pura vida 🤙'],['luxi','¡Olé! 💃']],[['luxi','¿Has visto a los gatos?'],['fen','Andan por ahí, durmiendo como siempre']],
  [['fen','Te reto a una ruleta'],['luxi','Vale, pero luego no llores']],[['luxi','¡Ey!'],['fen','¡Ey! 👋']],[['fen','Hoy me siento con suerte 🍀'],['luxi','Eso dijiste ayer…']],[['luxi','¿Y si abrimos un sobre?'],['fen','Con qué monedas, si me las gané todas yo']],
- [['fen','Qué calor hace aquí'],['luxi','Pues aquí también, no te creas']],[['luxi','Me aburro…'],['fen','Tócame y verás 😏'],['luxi','No, gracias 🙄']]];
-function charla(){if($('ov').classList.contains('on')||document.hidden||sleepy('fen')||sleepy('luxi'))return;const c=CHARLAS[Math.floor(Math.random()*CHARLAS.length)];
- c.forEach(([p,t],i)=>setTimeout(()=>talk(p,typeof t==='function'?t():t),i*2600))}
-(function loop(){setTimeout(()=>{charla();loop()},(110+Math.random()*120)*1000)})();
+ [['fen','Qué calor hace aquí'],['luxi','Pues aquí también, no te creas']],[['luxi','Me aburro…'],['fen','Tócame y verás 😏'],['luxi','No, gracias 🙄']],
+ [['fen','¿Sabías que los perezosos bajan del árbol solo para ir al baño?'],['luxi','¿En serio?'],['fen','Una vez por semana. Unos cracks'],['luxi','Qué envidia 😴']],
+ [['luxi','¿Qué cenaste hoy?'],['fen','Gallo pinto, como un tico decente'],['luxi','Yo un salmorejo buenísimo'],['fen','Eso es sopa fría, no me engañas']],
+ [['fen','Aquí está lloviendo otra vez 🌧️'],['luxi','Aquí ni una nube ☀️'],['fen','Mándame un poco de sol, egoísta']],
+ [['luxi','Si fueras un animal, ¿cuál serías?'],['fen','Un jaguar, obvio'],['luxi','Yo te veo más de perezoso'],['fen','Eso es difamación']],
+ [['fen','Hoy me levanté con ganas de ganar algo'],['luxi','¿Y ganaste?'],['fen','Todavía no, pero el día es largo']],
+ [['luxi','¿Te gusta el flamenco?'],['fen','Me gusta verlo, bailarlo ya es otra historia'],['luxi','Yo te enseño 💃'],['fen','Vas a necesitar mucha paciencia']],
+ [['fen','¿Cuál es el mejor postre del mundo?'],['luxi','Las torrijas'],['fen','Tres leches. Fin del debate'],['luxi','El debate no ha empezado 😤']],
+ [['luxi','Me he puesto una serie nueva'],['fen','¿Es buena?'],['luxi','Llevo tres capítulos seguidos…'],['fen','Eso es un sí']],
+ [['fen','Si ganara la lotería me compraba una isla'],['luxi','¿Y qué harías en una isla?'],['fen','Nada. Ese es el plan']],
+ [['luxi','¿Has visto la luna hoy? 🌙'],['fen','Sí, la misma que ves tú, pero más tarde'],['luxi','Qué poético'],['fen','Tengo mis momentos']],
+ [['fen','Estoy pensando en aprender a cocinar'],['luxi','¿Qué sabes hacer ahora?'],['fen','Agua caliente'],['luxi','Algo es algo 😂']],
+ [['luxi','¿Playa o piscina?'],['fen','Playa, aquí tengo dos océanos'],['luxi','Presumido'],['fen','Un poquito']],
+ [['fen','Los gatos me miran raro'],['luxi','Será que les caes bien'],['fen','O que planean algo 🐈']],
+ [['luxi','Hoy he andado un montón'],['fen','¿Cuánto?'],['luxi','Como diez mil pasos'],['fen','Yo fui de la cama al sofá, también cuenta']],
+ [['fen','¿Qué superpoder elegirías?'],['luxi','Teletransportarme'],['fen','Buena, así no pagas aviones'],['luxi','Ni colas en el aeropuerto ✈️']],
+ [['luxi','¿Cuál es tu canción del momento?'],['fen','Secreto'],['luxi','Seguro que es una vergonzosa'],['fen','…paso palabra']],
+ [['fen','Aquí los pájaros cantan desde las 5 de la mañana'],['luxi','Qué bonito'],['fen','Bonito no, despertador gratis']],
+ [['luxi','¿Te imaginas que los gatos hablaran?'],['fen','Solo pedirían comida'],['luxi','Y quejas'],['fen','Como tú 😏'],['luxi','¡Oye! 😤']],
+ [['fen','Me tomé un café y ahora veo sonidos'],['luxi','¿Cuántos llevas?'],['fen','Uno… grande… o tres']],
+ [['luxi','Hace un frío que pela'],['fen','¿Frío? ¿Cuánto?'],['luxi','Diez grados'],['fen','Eso aquí es el fin del mundo 🥶']],
+ [['fen','Hoy vi un tucán desde la ventana'],['luxi','¡Qué suerte!'],['fen','Me robó la merienda, no tanta suerte']],
+ [['luxi','¿Cuál es tu palabra favorita?'],['fen','Mae'],['luxi','¿Y eso qué significa?'],['fen','Todo y nada a la vez']],
+ [['fen','Si hubiera un concurso de dormir siesta…'],['luxi','Ganaría yo'],['fen','Eso lo veremos'],['luxi','Ya te dormiste, ¿no?'],['fen','Zzz…']],
+ [['luxi','¿Te gustan las tormentas?'],['fen','Me encantan, con cobijita'],['luxi','Y chocolate caliente ☕'],['fen','Eso, ahora tengo antojo']],
+ [['fen','¿Crees en los extraterrestres?'],['luxi','A lo mejor'],['fen','Yo creo que nos miran y se ríen'],['luxi','De ti seguro 😂']],
+ [['luxi','He descubierto un sitio de churros buenísimo'],['fen','¿Y no me trajiste?'],['luxi','Están a 8000 km'],['fen','Excusas']],
+ [['fen','Hoy me siento productivo'],['luxi','¿Qué has hecho?'],['fen','Pensar en hacer cosas'],['luxi','Eso cuenta, supongo']],
+ [['luxi','¿Montaña rusa o noria?'],['fen','Montaña rusa, gritando'],['luxi','Yo noria, mirando el paisaje'],['fen','Aburrida'],['luxi','Tranquila, que no es lo mismo']]];
+function charla(){if($('ov').classList.contains('on')||document.hidden||sleepy('fen')||sleepy('luxi'))return;let i;do{i=Math.floor(Math.random()*CHARLAS.length)}while(CHARLAS.length>1&&(charla.u||[]).includes(i));charla.u=[i,...(charla.u||[])].slice(0,15);const c=CHARLAS[i];
+ c.forEach(([p,t],j)=>setTimeout(()=>talk(p,typeof t==='function'?t():t),j*2800))}
+(function loop(){setTimeout(()=>{charla();loop()},(60+Math.random()*90)*1000)})();
 /* ---------- eventos ---------- */
 document.querySelector('.who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||online)return;S.me=b.dataset.p;if(online){ME=S.me;try{localStorage.setItem('vales-me-'+GID,ME)}catch(e){}}else save();render();talk(S.me,'¡Me toca!')});
 $('cbtn').addEventListener('click',()=>chatOpen(!COPEN));
