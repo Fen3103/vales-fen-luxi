@@ -359,6 +359,10 @@ select,input[type=number]{width:100%;font:16px "Baloo 2",sans-serif;padding:10px
 .mrx b{align-self:center;background:#fff;color:#e74c3c;border-radius:12px;padding:2px 10px;font-size:clamp(14px,4cqw,26px);box-shadow:0 3px 8px rgba(0,0,0,.3)}
 .mend{background:radial-gradient(rgba(255,255,255,.85),rgba(255,255,255,0) 70%);animation:mcin .5s}
 @keyframes mrxa{0%{opacity:0;transform:scale(.8)}12%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+.mcash>span{flex-direction:column;align-items:stretch;gap:6px}.mct{display:flex;align-items:center;gap:8px}
+.mbs{display:flex;flex-wrap:wrap;gap:3px 6px;min-height:22px}.mbs i{position:relative;display:block;font-style:normal}.mbs img{height:22px;width:auto;display:block;border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.mbs em{position:absolute;right:-4px;bottom:-5px;background:var(--ink);color:var(--card);font-size:10px;font-style:normal;font-weight:800;border-radius:7px;padding:0 4px;line-height:14px}
+.mpay{display:flex;flex-direction:column;align-items:center;gap:4px;color:#2b7a3d!important}.mpay span{display:flex}.mpay img{height:clamp(22px,6cqw,40px);width:auto;margin:0 -8px;transform:rotate(-8deg);box-shadow:0 2px 4px rgba(0,0,0,.35);border-radius:3px}.mpay img:nth-child(even){transform:rotate(6deg) translateY(-4px)}
 .gdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
 .tbl.mnpc{padding:12px}
 .mdice .die{width:34px;height:34px;padding:4px;border-radius:8px}
@@ -1734,13 +1738,16 @@ function mFly(d,p,i){if(d.ph!=='fly'||!(i>=0&&i<MN)||i===MAIR)return false;const
  mpath(d,p,i,'t');mlog(d,`${Mn(d,p)} voló a ${MB[i].n}${c?' por 50':' gratis'}.${passed?' Pasó por la Salida: +200.':''}`);sfx('swoosh');d.ph='x';mland(d,p);if(mcheck(d))return true;mafter(d,d.again);return true}
 function mNoFly(d,p){if(d.ph!=='fly')return false;mlog(d,`${Mn(d,p)} prefirió no volar.`);d.ph='x';d.free=0;mafter(d,d.again);return true}
 function mBuild(d,p,i){const s=MB[i],lv=d.lv[i]||0;if(!s||d.own[i]!==p||!mfull(d,i)||lv>=5||d.cash[p]<MHC[s.g]||d.ph==='buy'||d.ph==='fly')return false;d.cash[p]-=MHC[s.g];d.lv[i]=lv+1;mlog(d,`${Mn(d,p)} construyó ${lv===4?'un hotelito':'una casita'} en ${s.n}.`);sfx('rise');return true}
-function mEnd(d,p){if(d.ph!=='end')return false;d.dbl=0;d.ph='roll';d.dice=[0,0];d.card=null;let nx=OTHER[p],msg=`Le toca a ${mn(d,nx)}.`;
+function mEnd(d,p){if(d.ph!=='end')return false;d.dbl=0;d.ph='roll';d.dice=[0,0];d.card=null;let nx=OTHER[p],msg=`Le toca ${d.npc&&nx!==S.me?'al NPC':'a '+NAME[nx]}.`;
  for(let k=0;k<2;k++){if(nx===d.to)d.rd++;if(d.rd>d.max||!d.skip[nx])break;d.skip[nx]=0;msg=`${Mn(d,nx)} sigue en la Hamaca 💤 Vuelve a tirar ${mn(d,OTHER[nx])}.`;nx=OTHER[nx]}
  d.turn=nx;if(d.rd>d.max){const a=mworth(d,'fen'),b=mworth(d,'luxi');mlog(d,`Se acabaron las rondas. ${mn(d,'fen')} ${a} · ${mn(d,'luxi')} ${b}.`);mfin(d,a===b?'T':a>b?'fen':'luxi');return true}
  mlog(d,msg);return true}
 const MRX={get:{fen:['¡Paga, paga! 🤑','Gracias por tu donación 😏','Pasa por caja','Esto me lo gasto en tu honor','Así me gusta, puntual'],luxi:['¡Gracias! 💸','Pasa por caja 😊','Qué bien me viene esto','¡A pagar!']},
  pay:{fen:['Esto es un robo 😤','Me las vas a pagar…','Qué cara está la vida aquí','Te lo devuelvo con intereses, ya verás'],luxi:['Ay, mi dinerito 😢','Vale, vale…','Qué caro 😅']}};
-const MSEEN=new Set();
+const MSEEN=new Set(),MBILL=[500,100,50,20,10,5,1];
+function mbills(n){const o=[];n=Math.max(0,Math.round(n));for(const v of MBILL){const c=Math.floor(n/v);if(c){o.push([v,c]);n-=c*v}}return o}
+const mbill=v=>`<img src="juegos/billetes/${v}.webp" alt="${v}">`;
+function mstack(n){return `<span class="mbs" aria-hidden="true">${mbills(n).map(([v,c])=>`<i>${mbill(v)}${c>1?`<em>×${c}</em>`:''}</i>`).join('')}</span>`}
 function mtok(d,p){return d.npc&&p!==S.me?'<b class="bot" aria-hidden="true">🤖</b>':`<img src="chibis/${p}-cara.png" alt="">`}
 function mtime(d){return d.mv?d.mv.path.reduce((t,x)=>t+(typeof x==='string'?750:170),0)+250:0}
 function mpost(d){const R=document.querySelector('.mbd');if(!R)return;let wait=0;
@@ -1750,7 +1757,7 @@ function mpost(d){const R=document.querySelector('.mbd');if(!R)return;let wait=0
    for(let k=1;k<P.length;k++){const x=P[k],tp=typeof x==='string';setTimeout(()=>{set(tp?+x.slice(1):x,tp);if(!tp)sfx('blip')},t);t+=tp?750:170}
    wait=t+100;if(card){card.classList.add('wait');setTimeout(()=>card.classList.remove('wait'),wait)}}}
  if(d.ev&&!MSEEN.has(d.ev.id)&&d.st!=='done'){MSEEN.add(d.ev.id);const e=d.ev,pick=a=>a[Math.floor(Math.random()*a.length)],real=p=>!d.npc||p===S.me;
-  setTimeout(()=>{const R2=document.querySelector('.mbd');if(R2&&!reduce&&(real(e.o)||real(e.p))){const x=document.createElement('div');x.className='mrx';x.innerHTML=(real(e.p)?`<img src="juegos/${e.p}-paga.webp" alt="">`:'<span></span>')+`<b>−${e.r}</b>`+(real(e.o)?`<img src="juegos/${e.o}-cobra.webp" alt="">`:'<span></span>');R2.appendChild(x);setTimeout(()=>x.remove(),2800)}
+  setTimeout(()=>{const R2=document.querySelector('.mbd');if(R2&&!reduce&&(real(e.o)||real(e.p))){const x=document.createElement('div');x.className='mrx';x.innerHTML=(real(e.p)?`<img src="juegos/${e.p}-paga.webp" alt="">`:'<span></span>')+`<b class="mpay"><span>${mbills(e.r).flatMap(([v,c])=>Array(Math.min(c,3)).fill(v)).slice(0,6).map(mbill).join('')}</span>${e.r}</b>`+(real(e.o)?`<img src="juegos/${e.o}-cobra.webp" alt="">`:'<span></span>');R2.appendChild(x);setTimeout(()=>x.remove(),2800)}
    if(real(e.o)){talk(e.o,pick(MRX.get[e.o]));mood(e.o,'feliz');PET[e.o].until=performance.now()+3000}
    if(real(e.p))setTimeout(()=>{talk(e.p,pick(MRX.pay[e.p]));mood(e.p,'triste');PET[e.p].until=performance.now()+3000},1300)},wait)}}
 function mview(d,A){const me=S.me,o=OTHER[me],fin=d.st==='done',my=!fin&&d.turn===me,mi=DSEL.mi,fly=my&&d.ph==='fly',canFly=fly&&(d.free||d.cash[me]>=50);
@@ -1769,9 +1776,9 @@ function mview(d,A){const me=S.me,o=OTHER[me],fin=d.st==='done',my=!fin&&d.turn=
   else if(d.ph==='end')act=`<button type="button" class="btn" ${A}="mend">Terminar turno</button>`}
  setTimeout(()=>mpost(d),0);
  return `<div class="mwrap"><div class="mbd">${cells}${tks}${card}${endImg}</div><div class="mpan">
-  <div class="mcash">${[me,o].map(p=>`<span style="--ow:${MCOL[p]}">${mtok(d,p)}<span>${p===me?'Tú':esc(Mn(d,p))}<br><b>${d.cash[p]}</b></span>${d.skip[p]?' 💤':''}</span>`).join('')}</div>
+  <div class="mcash">${[me,o].map(p=>`<span style="--ow:${MCOL[p]}"><span class="mct">${mtok(d,p)}<span>${p===me?'Tú':esc(Mn(d,p))}<br><b>${d.cash[p]}</b></span>${d.skip[p]?' 💤':''}</span>${mstack(d.cash[p])}</span>`).join('')}</div>
   <div class="mst"><small>Ronda ${Math.min(d.rd,d.max)} de ${d.max}</small>${d.dice[0]?`<div class="dice mdice">${die(d.dice[0],false,0,false)}${die(d.dice[1],false,1,false)}</div>`:''}</div>
-  <p class="mmsg">${esc(d.msg||'')}</p>${act?`<div class="row">${act}</div>`:(!fin?`<p class="mmsg">Turno de ${mn(d,d.turn)}…</p>`:'')}
+  <p class="mmsg">${esc(d.msg||'')}</p>${act?`<div class="row">${act}</div>`:(!fin?`<p class="mmsg">Turno ${d.npc&&d.turn!==S.me?'del NPC':'de '+NAME[d.turn]}…</p>`:'')}
   ${info||'<p class="mmsg sub2">Toca una casilla para ver sus datos y construir.</p>'}
   ${fin?`<p class="mmsg">Patrimonio final: Tú ${mworth(d,me)} · ${esc(Mn(d,o))} ${mworth(d,o)}</p>`:''}</div></div>`}
 Object.assign(INIT,{mono(d){return{pos:{fen:0,luxi:0},cash:{fen:1500,luxi:1500},own:{},lv:{},skip:{fen:0,luxi:0},ph:'roll',dice:[0,0],dbl:0,rd:1,max:20,log:[],msg:'¡Buen viaje! Empieza '+NAME[d.to]+'.',card:null}}});
