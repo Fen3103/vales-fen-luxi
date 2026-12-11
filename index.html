@@ -172,6 +172,20 @@ input[type=file]{font-size:15px;width:100%}
 .c .meta .rw{display:inline-flex;align-items:center;gap:3px;color:#a06d00}
 .mo{display:inline-block;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe58a,#e8b230 70%);box-shadow:0 0 0 1px #c58f12}
 .rwd{margin:0 0 12px;text-align:center}
+/* combinar */
+.fusebar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--card);border-radius:14px;padding:8px 8px 8px 14px;margin:0 0 14px;font-weight:700;color:var(--soft)}
+.box.wide{width:min(100%,640px)}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;max-height:52vh;overflow-y:auto;padding:6px 4px}
+.pick .c{transition:transform .15s,box-shadow .15s}.pick .c .t{font-size:11px}.pick .c .meta{font-size:10px}
+.pick .c[aria-pressed=true]{transform:translateY(-5px);box-shadow:0 0 0 3px var(--pink),0 8px 16px -6px rgba(0,0,0,.4)}
+.pick .c:disabled{opacity:.35}
+.fmsg{text-align:center;font-weight:700;margin:10px 0}
+.fuse{position:relative;width:min(80vw,360px);height:220px;display:grid;place-items:center}
+.fuse .fc{position:absolute;width:110px;z-index:2;animation:fz 1s ease-in forwards}
+.fuse .fc .c{width:100%}
+.fuse .f0{--sx:-120px;--r:-12deg}.fuse .f1{--sx:0px;--r:0deg}.fuse .f2{--sx:120px;--r:12deg}
+@keyframes fz{0%{transform:translateX(var(--sx)) rotate(var(--r))}60%{transform:translateX(calc(var(--sx)*1.15)) rotate(var(--r)) scale(1.05)}100%{transform:translateX(0) rotate(0) scale(.3);opacity:0}}
+.fuse.boom .burst{opacity:1;transform:scale(1);transition:transform .5s,opacity .3s;animation:rot 6s linear infinite}
 /* buzón */
 .bz{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin-top:12px}
 .bz .item{background:var(--card);border-radius:16px;padding:12px;text-align:center;border:0;color:var(--ink);font:inherit;width:100%}
@@ -362,7 +376,8 @@ function renderTabs(){const T=[['mano','Mis cartas',me().hand.length],['tienda',
  $('tabs').innerHTML=T.map(([k,n,c])=>`<button type="button" role="tab" data-t="${k}" aria-selected="${k===tab}">${n}${c?`<span class="n">${c}</span>`:''}</button>`).join('')}
 function render(){renderTop();renderTabs();const m=$('main');const o=OTHER[S.me];
  if(tab==='mano'){const h=me().hand;
-  m.innerHTML=`<h2>Mis cartas</h2><p class="sub">Toca un vale para cobrárselo a ${NAME[o]}, o un comodín para usarlo.</p>`+(h.length?`<div class="grid">${h.map(c=>cardHTML(c,'button',`type="button" data-c="${c.id}"`)).join('')}</div>`:`<div class="empty">No tienes cartas. Ve a la tienda y abre un sobre.</div>`)}
+  const canF=FUSE.some(f=>h.filter(c=>c.r===f.from).length>=3);
+  m.innerHTML=`<h2>Mis cartas</h2><p class="sub">Toca un vale para cobrárselo a ${NAME[o]}, o un comodín para usarlo.</p>`+(h.length?`<div class="fusebar"><span>3 cartas iguales de rareza → 1 mejor</span><button type="button" class="btn alt" data-fuse ${canF?'':'disabled'}>Combinar cartas</button></div>`:'')+(h.length?`<div class="grid">${h.map(c=>cardHTML(c,'button',`type="button" data-c="${c.id}"`)).join('')}</div>`:`<div class="empty">No tienes cartas. Ve a la tienda y abre un sobre.</div>`)}
  if(tab==='tienda'){const today=new Date().toDateString();const got=me().daily===today;
   m.innerHTML=`<h2>Tienda</h2><p class="sub">Quedan <b>${S.deck.length}</b> cartas en el mazo. Ganas monedas cumpliendo los vales que te cobran.</p>
   <div class="packs">${PACKS.map(p=>`<div class="pk">${packSVG(p.k,'bag')}<div><h3>${p.n}</h3><p>${p.desc}</p><button type="button" class="btn" data-buy="${p.k}" ${me().coins<p.p||S.deck.length<p.c?'disabled':''}>${coinI()}${p.p}</button></div></div>`).join('')}
@@ -492,13 +507,41 @@ function play(id){const b=S.buzon.find(x=>x.id===id);if(!b)return;
  ${b.yt?`<iframe class="player" src="https://www.youtube-nocookie.com/embed/${b.yt}?autoplay=1&rel=0" title="Reproductor" allow="autoplay; encrypted-media" allowfullscreen></iframe>`:''}
  ${open?`<div class="row" style="justify-content:center"><a class="btn alt" href="${esc(open)}" target="_blank" rel="noopener">${b.yt?'Abrir en YouTube Music':'Abrir canción'}</a></div>`:''}</div>`);
  if(b.from!==S.me)mood(S.me,'feliz',4000,'♪')}
+
+/* ---------- combinar cartas ---------- */
+const FUSE=[{from:'comun',to:'rara'},{from:'rara',to:'legendaria'}];
+function fuse(){const h=me().hand;let sel=[];
+ const opts=h.filter(c=>FUSE.some(f=>f.from===c.r));
+ const draw=()=>{const r=sel.length?h.find(c=>c.id===sel[0]).r:'';const F=FUSE.find(f=>f.from===r);const inDeck=F&&S.deck.some(c=>c.r===F.to);
+  $('fz').innerHTML=opts.map(c=>cardHTML(c,'button',`type="button" data-pick="${c.id}" aria-pressed="${sel.includes(c.id)}" ${r&&c.r!==r?'disabled':''}`)).join('');
+  $('fgo').disabled=!(sel.length===3&&inDeck);
+  $('fmsg').textContent=sel.length===3?(inDeck?`3 ${RAR[r].n.toLowerCase()}s → 1 ${RAR[F.to].n.toLowerCase()} al azar`:`Ya no quedan cartas ${RAR[F.to].n.toLowerCase()}s en el mazo.`):`Elige 3 cartas de la misma rareza (${3-sel.length} más).`};
+ ov(`<div class="box wide" role="dialog" aria-modal="true" aria-label="Combinar cartas"><button type="button" class="x" data-close aria-label="Cerrar">×</button><h3>Combinar cartas</h3>
+ <p class="sub" style="margin:0 0 10px">3 comunes → 1 rara · 3 raras → 1 legendaria. Las 3 cartas vuelven al mazo.</p>
+ <div class="pick" id="fz"></div><p class="fmsg" id="fmsg"></p><div class="row"><button type="button" class="btn" id="fgo" disabled>Combinar</button></div></div>`);
+ $('fz').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b||b.disabled)return;const id=+b.dataset.pick;sel=sel.includes(id)?sel.filter(x=>x!==id):sel.length<3?[...sel,id]:sel;draw()});
+ $('fgo').addEventListener('click',()=>{const used=sel.map(id=>h.find(c=>c.id===id));const F=FUSE.find(f=>f.from===used[0].r);
+  const idx=S.deck.map((c,i)=>c.r===F.to?i:-1).filter(i=>i>=0);if(!idx.length)return;const nc=S.deck.splice(idx[Math.floor(Math.random()*idx.length)],1)[0];
+  me().hand=h.filter(c=>!sel.includes(c.id));me().hand.push(nc);
+  for(const c of used)S.deck.splice(Math.floor(Math.random()*(S.deck.length+1)),0,c);
+  save();renderTop();fuseAnim(used,nc)});
+ draw()}
+function fuseAnim(used,nc){
+ ov(`<div class="open"><p class="msg">Combinando…</p><div class="fuse"><span class="burst b-${nc.r}"></span>${used.map((c,i)=>`<div class="fc f${i}">${cardHTML(c)}</div>`).join('')}<span class="spk" id="spk"></span></div><div class="hand" id="hd"></div><button type="button" class="btn" id="done" style="display:none">Guardar en mi mano</button></div>`);
+ mood(S.me,'emocion',4000,'¡A ver qué sale!');
+ setTimeout(()=>{document.querySelector('.fuse').classList.add('boom');sparks($('spk'),nc.r)},reduce?0:1000);
+ setTimeout(()=>{document.querySelector('.fuse').classList.add('gone');document.querySelector('.open .msg').textContent='Toca la carta para voltearla';
+  $('hd').innerHTML=`<button type="button" class="flip ${nc.r}-glow" aria-label="Voltear carta"><span class="fl"><span class="back"><span>Vales</span></span><span class="front">${cardHTML(nc)}</span></span></button>`;
+  const b=$('hd').querySelector('.flip');b.addEventListener('click',()=>{if(b.classList.contains('up'))return;b.classList.add('up');sparks(b,nc.r);
+   if(nc.r==='legendaria'){mood(S.me,'emocion',6000,'¡¡LEGENDARIA!!');mood(OTHER[S.me],'enojo',4000,'No puede ser…')}else talk(S.me,'¡Una rara!');$('done').style.display=''})},reduce?50:1700);
+ $('done').addEventListener('click',close)}
 /* ---------- eventos ---------- */
 document.querySelector('.who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||online)return;S.me=b.dataset.p;if(online){ME=S.me;try{localStorage.setItem('vales-me-'+GID,ME)}catch(e){}}else save();render();talk(S.me,'¡Me toca!')});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;render();if(tab==='tienda')mood(S.me,'hambre',3000,'Hambre de cartas…')});
 $('nform').addEventListener('submit',e=>{e.preventDefault();S.notes[S.me]=$('note').value.trim();save();showNote(S.me);toast(S.notes[S.me]?'Nota puesta.':'Nota quitada.')});
 $('emo').addEventListener('click',e=>{const b=e.target.closest('[data-mood]');if(!b)return;S.moods[S.me]=b.dataset.mood;save();PET[S.me].until=0;mood(S.me,b.dataset.mood);renderEmo()});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-c],[data-buy],[data-daily],[data-ask],[data-use],[data-ful],[data-shield],[data-close],[data-reset],[data-online],[data-copy],[data-draw],[data-song],[data-play],[data-fdraw]');if(!t)return;const d=t.dataset;
- if(d.c)showCard(+d.c);if(d.buy)buy(d.buy);if(d.ask)ask(+d.ask);if(d.use)use(+d.use);if(d.ful)fulfil(+d.ful);if(d.shield)shield(+d.shield);if('close' in d)close();if('online' in d)createOnline();if('draw' in d)newDrawing();if('song' in d)newSong();if(d.play)play(+d.play);if('copy' in d){const l=$('lnk');l.select();(navigator.clipboard?navigator.clipboard.writeText(l.value):Promise.reject()).then(()=>toast('Link copiado. Mándaselo por WhatsApp.'),()=>toast('Mantén presionado el link para copiarlo.'))}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-c],[data-buy],[data-daily],[data-ask],[data-use],[data-ful],[data-shield],[data-close],[data-reset],[data-online],[data-copy],[data-draw],[data-song],[data-play],[data-fdraw],[data-fuse]');if(!t)return;const d=t.dataset;
+ if(d.c)showCard(+d.c);if(d.buy)buy(d.buy);if(d.ask)ask(+d.ask);if(d.use)use(+d.use);if(d.ful)fulfil(+d.ful);if(d.shield)shield(+d.shield);if('close' in d)close();if('online' in d)createOnline();if('draw' in d)newDrawing();if('fuse' in d)fuse();if('song' in d)newSong();if(d.play)play(+d.play);if('copy' in d){const l=$('lnk');l.select();(navigator.clipboard?navigator.clipboard.writeText(l.value):Promise.reject()).then(()=>toast('Link copiado. Mándaselo por WhatsApp.'),()=>toast('Mantén presionado el link para copiarlo.'))}
  if('daily' in d){const today=new Date().toDateString();if(me().daily!==today){me().daily=today;me().coins+=10;save();render();mood(S.me,'feliz',3000,'+10 monedas')}}
  if('reset' in d){ov(`<div class="box" role="dialog" aria-modal="true"><h3>¿Empezar de nuevo?</h3><p class="sub" style="margin:0 0 12px">Se borran las cartas, monedas, cobros y el álbum.</p><div class="row"><button type="button" class="btn" id="yes">Sí, empezar</button><button type="button" class="btn alt" data-close>Cancelar</button></div></div>`);$('yes').addEventListener('click',()=>{const m=S.me;S=fresh();S.me=m;save();close()})}});
 render();mood('fen',S.moods.fen);mood('luxi',S.moods.luxi);showNote('fen');showNote('luxi');petFrame();
