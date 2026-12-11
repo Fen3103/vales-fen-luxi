@@ -272,6 +272,19 @@ input[type=file]{font-size:15px;width:100%}
 .sdk .br{border-right:2px solid var(--ink)}.sdk .bb{border-bottom:2px solid var(--ink)}
 .npad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(100%,430px);margin:10px auto 0}
 .npad button{min-height:44px;border:0;border-radius:12px;background:var(--card);color:var(--ink);font:800 20px "Baloo 2",sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.1)}.npad button:disabled{opacity:.3}
+/* mascotas */
+.cats{position:absolute;left:0;right:0;bottom:3%;height:0;z-index:4;pointer-events:none}
+.cat{position:absolute;bottom:0;transform:translateX(-50%);pointer-events:auto;cursor:pointer}
+.cat .cb{transform-origin:50% 100%}.cat img{display:block;height:clamp(48px,13vw,64px);width:auto;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+.cat .cn{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-size:11px;font-weight:800;white-space:nowrap;color:var(--ink);opacity:.75}
+.cat .cs{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-4px);background:#fff;color:#1d2340;font-size:12px;font-weight:800;padding:2px 8px;border-radius:10px;white-space:nowrap;opacity:0;transition:opacity .2s}
+.cat .cs.on{opacity:1}
+.petshop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.pcard{background:var(--card);border-radius:18px;padding:14px;display:grid;justify-items:center;gap:4px;text-align:center}
+.pcard img{height:110px;width:auto}.pcard b{font-size:17px}.pcard small{color:var(--soft);margin-bottom:6px}
+.pprop{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#ffe9d6,#ffd6e2);color:#4a2a1f;border-radius:18px;padding:14px 16px;margin:0 0 14px}
+.pprop img{height:100px}.pprop p{margin:2px 0 8px}.pprop .field span{color:#4a2a1f}
+.pban{background:linear-gradient(90deg,#ffe9d6,#ffd6e2);color:#4a2a1f}
 /* combinar */
 .fusebar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--card);border-radius:14px;padding:8px 8px 8px 14px;margin:0 0 14px;font-weight:700;color:var(--soft)}
 .box.wide{width:min(100%,640px)}
@@ -335,6 +348,7 @@ input[type=file]{font-size:15px;width:100%}
 <div class="lay"><aside class="side"><section class="stage" id="stage" aria-label="Fen y Luxi">
   <div class="pet" id="pet-fen" style="left:28%"><div class="sh"></div><div class="fx"></div><div class="body" role="button" tabindex="0" aria-label="Tocar a Fen"><img alt="Fen" src="chibis/fen-normal.png"></div><div class="tag"><span class="st" id="st-fen"></span>Fen</div></div>
   <div class="pet" id="pet-luxi" style="left:72%"><div class="sh"></div><div class="fx"></div><div class="body" role="button" tabindex="0" aria-label="Tocar a Luxi"><img alt="Luxi" src="chibis/luxi-normal.png"></div><div class="tag"><span class="st" id="st-luxi"></span><span class="luxi-name">×𝑳𝒖𝒙𝒊 𝑾𝒐𝒍𝒇×</span></div></div>
+  <div class="cats" id="cats"></div>
   <div class="say" id="say-fen" style="left:28%"></div><div class="say" id="say-luxi" style="left:72%"></div>
 </section>
 <div class="emo" id="emo" role="group" aria-label="Cómo me siento"></div>
@@ -408,6 +422,8 @@ function onRemote(st,v){const old=S;S=st;S.me=ME;baseV=v;if(!S.moods)S.moods={fe
  if(old&&old.reqs&&ready){const nw=S.reqs.filter(r=>r.to===ME&&r.st==='pend'&&!old.reqs.some(o=>o.id===r.id));
   if(nw.length){const c=nw[nw.length-1].card;toast(`${NAME[OTHER[ME]]} te cobró «${c.t}»`);sfx('bell');mood(ME,c.r==='legendaria'?'triste':'hambre',5000,'¿Otra vez?')}
   const done=S.album.filter(a=>a.from===ME&&!old.album.some(o=>o.at===a.at&&o.t===a.t));const nb=(S.buzon||[]).filter(b=>b.from!==ME&&!(old.buzon||[]).some(o=>o.id===b.id));if(nb.length){const b=nb[nb.length-1];toast(`${NAME[OTHER[ME]]} te mandó ${b.type==='cancion'?'una canción':'un dibujo'} al buzón`);sfx('bell');mood(ME,'emocion',4000,'¡Para mí!')}
+  const pp=S.petProp,op=old.petProp;if(pp&&pp.by!==ME&&(!op||op.at!==pp.at)){toast(`${NAME[pp.by]} quiere adoptar a ${pp.name} 🐾`);sfx('bell')}
+  const np=(S.pets||[]).filter(x=>!(old.pets||[]).some(o=>o.id===x.id));if(np.length){toast(`¡Adoptaron a ${np[0].name}!`);setTimeout(()=>catSay(np[0].id,'¡Miau!',true),600)}
   if(done.length){toast(`${NAME[OTHER[ME]]} cumplió «${done[done.length-1].t}»`);sfx('coin');mood(ME,'emocion',4000,'¡Cumplido!')}}
  const o=OTHER[ME];if(!PET[o].until)mood(o,S.moods[o]);showNote(o);if(!PET[ME].until)mood(ME,S.moods[ME]);showNote(ME);
  if(!$('ov').classList.contains('on'))render();else{renderTop();renderTabs()}}
@@ -477,7 +493,7 @@ function me(){return S.players[S.me]}
 function pending(p){return S.reqs.filter(r=>r.to===p&&r.st==='pend')}
 const EMO=[['normal','🙂 Normal'],['feliz','😊 Feliz'],['emocion','🤩 Emocionado'],['enojo','😠 Enojado'],['hambre','🤤 Con hambre'],['aburrido','🥱 Aburrido'],['triste','😢 Triste']];
 function renderEmo(){const f=S.me==='luxi';$('emo').innerHTML=`<b>Cómo me siento:</b>`+EMO.map(([k,n])=>`<button type="button" data-mood="${k}" aria-pressed="${S.moods[S.me]===k}">${f?n.replace(/o$/,'a').replace('Emocionada','Emocionada'):n}</button>`).join('')}
-function renderTop(){renderEmo();renderMute();renderJbox();if(document.activeElement!==$('note'))$('note').value=noteOf(S.me);for(const b of document.querySelectorAll('.who button')){b.setAttribute('aria-pressed',b.dataset.p===S.me);b.hidden=online&&b.dataset.p!==S.me;b.disabled=online}$('coins').textContent=me().coins;$('pts').textContent=me().pts}
+function renderTop(){renderEmo();renderCats();renderMute();renderJbox();if(document.activeElement!==$('note'))$('note').value=noteOf(S.me);for(const b of document.querySelectorAll('.who button')){b.setAttribute('aria-pressed',b.dataset.p===S.me);b.hidden=online&&b.dataset.p!==S.me;b.disabled=online}$('coins').textContent=me().coins;$('pts').textContent=me().pts}
 function renderTabs(){const T=[['mano','Mis cartas',me().hand.length],['tienda','Tienda',0],['cobros','Cobros',pending(S.me).length],['album','Álbum',S.album.length],['buzon','Buzón ♫',bzNew()],['juegos','Juegos',0],['marcador','Marcador',0]];
  $('tabs').innerHTML=T.map(([k,n,c])=>`<button type="button" role="tab" data-t="${k}" aria-selected="${k===tab}">${n}${c?`<span class="n">${c}</span>`:''}</button>`).join('')}
 function render(){renderTop();renderTabs();const m=$('main');const o=OTHER[S.me];
@@ -488,6 +504,7 @@ function render(){renderTop();renderTabs();const m=$('main');const o=OTHER[S.me]
   m.innerHTML=`<h2>Tienda</h2><p class="sub">Quedan <b>${S.deck.length}</b> cartas en el mazo. Ganas monedas cumpliendo los vales que te cobran.</p>
   <div class="packs">${PACKS.map(p=>`<div class="pk">${packSVG(p.k,'bag')}<div><h3>${p.n}</h3><p>${p.desc}</p><button type="button" class="btn" data-buy="${p.k}" ${me().coins<p.p||S.deck.length<p.c?'disabled':''}>${coinI()}${p.p}</button></div></div>`).join('')}
   <div class="pk"><svg class="bag" viewBox="0 0 80 80"><circle cx="40" cy="40" r="30" fill="#e8b230"/><circle cx="40" cy="40" r="22" fill="#ffd24d" stroke="#c58f12" stroke-width="3"/><text x="40" y="49" text-anchor="middle" font-size="24" font-weight="800" fill="#7a5608" font-family="Baloo 2">+10</text></svg><div><h3>Regalo del día</h3><p>10 monedas gratis, una vez al día.</p><button type="button" class="btn alt" data-daily ${got?'disabled':''}>${got?'Ya lo cobraste hoy':'Reclamar'}</button></div></div></div>`}
+ if(tab==='tienda')m.insertAdjacentHTML('beforeend',petShop());
  if(tab==='cobros'){const mine=pending(S.me),sent=S.reqs.filter(r=>r.from===S.me&&r.st==='pend');const hasShield=me().hand.some(c=>c.k==='escudo');
   m.innerHTML=`<h2>Cobros</h2><p class="sub">Hora de Fen (Costa Rica): <b>${tz('America/Costa_Rica')}</b> · Hora de Luxi (España): <b>${tz('Europe/Madrid')}</b></p>
   <h3 style="margin:8px 0">Te están cobrando</h3>${mine.length?mine.map(r=>`<div class="req">${cardHTML(r.card)}<div><h3>${esc(r.card.t)}</h3><p>${NAME[r.from]} te lo cobró el ${dt(r.at)}. Cumplirlo te da ${RAR[r.card.r].coins*(me().doble?2:1)} monedas.</p><div class="row"><button type="button" class="btn" data-ful="${r.id}">Ya lo cumplí</button>${hasShield?`<button type="button" class="btn alt" data-shield="${r.id}">Usar escudo</button>`:''}</div></div></div>`).join(''):`<div class="empty">Nadie te está cobrando nada. Por ahora. 😏</div>`}
@@ -506,6 +523,7 @@ function render(){renderTop();renderTabs();const m=$('main');const o=OTHER[S.me]
   <div class="rules"><b>Cómo se juega</b><ul><li>Compra sobres con monedas y abre cartas del mazo compartido (${S.deck.length} quedan).</li><li>Cobra un vale: ${NAME[o]} tiene que cumplirlo y subir una foto.</li><li>Quien cumple gana monedas: común 10, rara 30, legendaria 60.</li><li>Quien cobra gana puntos: común ★1, rara ★3, legendaria ★5.</li><li>Comodines: Robo, Escudo, Monedas dobles y Comodín libre.</li><li>3 cartas iguales se combinan en 1 de rareza mejor.</li><li>Cada temporada dura 3 meses. Al final se ve quién ganó y empieza otra.</li></ul>
   <div class="row" style="margin-top:10px"><button type="button" class="btn alt" data-reset>Reiniciar todo</button></div></div>
   <div class="rules"><b>Jugar en línea</b>${online?`<p style="margin:6px 0">Estás en línea como <b>${NAME[ME]}</b>. Manda este link a Luxi (solo la primera vez):</p><input type="text" readonly id="lnk" value="${esc(shareLink())}"><div class="row" style="margin-top:8px"><button type="button" class="btn" data-copy>Copiar link para Luxi</button></div>`:`<p style="margin:6px 0">Crea una partida compartida: todo lo que hagan se actualiza en los dos celulares.</p><div class="row"><button type="button" class="btn" data-online>Crear partida en línea</button></div>`}</div>`}
+ if(S.petProp&&tab!=='tienda')m.insertAdjacentHTML('afterbegin',`<button type="button" class="sban pban" data-t2="tienda">🐾 ${S.petProp.by===S.me?`Esperando que ${NAME[OTHER[S.me]]} acepte adoptar a ${esc(S.petProp.name)}`:`${NAME[S.petProp.by]} quiere adoptar a ${esc(S.petProp.name)}. Toca para responder.`}</button>`);
  if(tab!=='marcador'&&sOver())m.insertAdjacentHTML('afterbegin',`<button type="button" class="sban" data-t2="marcador">🏆 Terminó la temporada ${S.season.n}. Toca para ver quién ganó.</button>`);
  setTimeout(maybeIntro,400);
  m.insertAdjacentHTML('beforeend',online?`<p class="note">Partida en línea · jugando como ${NAME[ME]}.</p>`:`<p class="note">Este juego se guarda solo en este navegador. Para jugar con Luxi desde su celular, ve a Marcador → Crear partida en línea.</p>`)}
@@ -687,6 +705,8 @@ const SFX={
  shield:()=>{tone(180,.25,'square',.08,0,90);noise(.2,.2,800,200)},
  swoosh:()=>noise(.35,.3,600,4000),
  rise:()=>tone(200,1,'sawtooth',.05,0,1200),
+ meow:()=>{const a=ac();if(!a||MUTE)return;const t=a.currentTime,o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(520,t);o.frequency.linearRampToValueAtTime(780,t+.18);o.frequency.linearRampToValueAtTime(430,t+.55);f.type='bandpass';f.Q.value=3;f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(1600,t+.2);f.frequency.linearRampToValueAtTime(700,t+.55);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.06);g.gain.linearRampToValueAtTime(.08,t+.35);g.gain.exponentialRampToValueAtTime(.0001,t+.6);o.connect(f).connect(g).connect(a.destination);o.start(t);o.stop(t+.65)},
+ purr:()=>{const a=ac();if(!a||MUTE)return;const t=a.currentTime,d=1.4,b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++){const ph=(i/a.sampleRate)*26%1;x[i]=(Math.random()*2-1)*(ph<.45?1:.15)}const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=320;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.2);g.gain.linearRampToValueAtTime(.3,t+d-.3);g.gain.linearRampToValueAtTime(0,t+d);s.connect(f).connect(g).connect(a.destination);s.start(t)},
  win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.35,'triangle',.12,i*.14))};
 function sfx(k){try{if(!MUTE&&SFX[k])SFX[k]()}catch(e){}}
 function renderMute(){const b=$('mute');if(b){b.textContent=MUTE?'🔇':'🔊';b.setAttribute('aria-label',MUTE?'Activar sonido':'Silenciar');b.setAttribute('aria-pressed',MUTE)}}
@@ -809,6 +829,33 @@ function sudoku(l){const clues={facil:40,normal:33,pro:28,super:25}[l];const {so
   if(n&&n!==sol[sel]){errs++;sfx('shield');if(errs>=3){over=true;clearInterval(tick);draw();$('gs').textContent='❌ 3 errores. Perdiste esta.';return}}else if(n)sfx('flip');
   draw();st();if(cur.every((v,i)=>v===sol[i])){over=true;clearInterval(tick);const s=Math.floor((Date.now()-t0)/1000);draw();$('gs').textContent=`¡Resuelto en ${Math.floor(s/60)} min ${s%60} s!`;sfx('win');mood(S.me,'emocion',3000,'¡Gané!');award(lvInfo(l)[2],'Sudoku')}});
  $('again').addEventListener('click',()=>{clearInterval(tick);sudoku(l)});draw()}
+
+/* ---------- mascotas ---------- */
+const CATS={beige:'Gatito beige',calico:'Gatita calicó',gris:'Gatito gris',naranja:'Gatito naranja'},PETP=200;
+function petShop(){const pets=S.pets||[],pp=S.petProp,bank=S.bank||0,o=OTHER[S.me];
+ let prop='';if(pp){prop=pp.by===S.me?`<div class="pprop"><b>Esperando a ${NAME[o]}</b><p>Propusiste adoptar a <b>${esc(pp.name)}</b> (${CATS[pp.kind]}). Cuesta ${PETP} de la alcancía.</p><div class="row"><button type="button" class="btn alt" data-pcancel>Cancelar propuesta</button></div></div>`
+  :`<div class="pprop"><img src="mascotas/${pp.kind}-sit.png" alt=""><div><b>${NAME[pp.by]} quiere adoptar a ${esc(pp.name)}</b><p>${CATS[pp.kind]} · ${PETP} de la alcancía (hay ${bank}).</p><label class="field"><span>Nombre (puedes cambiarlo)</span><input id="pname2" maxlength="16" value="${esc(pp.name)}"></label><div class="row"><button type="button" class="btn" data-paccept ${bank<PETP?'disabled':''}>${bank<PETP?`Faltan ${PETP-bank} en la alcancía`:'Aceptar y adoptar'}</button><button type="button" class="btn alt" data-preject>Rechazar</button></div></div></div>`}
+ return `<h2 style="margin-top:24px">Tienda de mascotas</h2><p class="sub">Se adoptan entre los dos con monedas de la alcancía 🐷 (${bank}). Uno propone y el otro acepta.</p>${prop}
+ <div class="petshop">${Object.keys(CATS).map(k=>{const own=pets.find(x=>x.kind===k);return `<div class="pcard"><img src="mascotas/${k}-sit.png" alt="${CATS[k]}"><b>${own?esc(own.name):CATS[k]}</b><small>${own?`Es de los dos desde el ${dt(own.at)}`:`🐷 ${PETP}`}</small>${own?'':`<button type="button" class="btn" data-padopt="${k}" ${pp?'disabled':''}>Proponer adopción</button>`}</div>`}).join('')}</div>`}
+function proposePet(k){ov(`<div class="box" role="dialog" aria-modal="true" aria-label="Adoptar"><button type="button" class="x" data-close aria-label="Cerrar">×</button><img src="mascotas/${k}-sit.png" alt="" style="height:120px;display:block;margin:0 auto"><h3 style="text-align:center">${CATS[k]}</h3><p class="sub" style="margin:0 0 8px;text-align:center">${NAME[OTHER[S.me]]} tiene que aceptar. Se pagan ${PETP} de la alcancía.</p><label class="field"><span>¿Cómo se llamará?</span><input id="pname" maxlength="16" placeholder="Ej.: Mochi"></label><div class="row"><button type="button" class="btn" id="pgo">Proponer</button></div></div>`);
+ $('pgo').addEventListener('click',()=>{const n=$('pname').value.trim();if(!n){$('pname').focus();return}S.petProp={kind:k,name:n,by:S.me,at:Date.now()};save();close();sfx('pop');toast(`Le avisamos a ${NAME[OTHER[S.me]]}.`)})}
+function acceptPet(){const pp=S.petProp;if(!pp||pp.by===S.me||(S.bank||0)<PETP)return;const n=($('pname2').value||pp.name).trim()||pp.name;S.bank-=PETP;S.pets=S.pets||[];const id=Date.now();S.pets.push({id,kind:pp.kind,name:n,at:Date.now()});S.petProp=null;save();render();sfx('win');toast(`¡${n} ya es de los dos!`);setTimeout(()=>catSay(id,'¡Miau!',true),700)}
+/* gatitos paseando */
+const CST={};let catLoop=0;
+function renderCats(){const box=$('cats');if(!box)return;const pets=S.pets||[];
+ for(const id in CST)if(!pets.some(p=>String(p.id)===id)){CST[id].el.remove();delete CST[id]}
+ pets.forEach((p,i)=>{if(CST[p.id])return;const el=document.createElement('div');el.className='cat';el.innerHTML=`<div class="cb"><img src="mascotas/${p.kind}-walk.png" alt="${esc(p.name)}"></div><span class="cs"></span>`;
+  el.addEventListener('click',()=>pet(p.id));box.appendChild(el);CST[p.id]={el,img:el.querySelector('img'),kind:p.kind,x:15+Math.random()*70,dir:Math.random()<.5?1:-1,mode:'walk',until:performance.now()+3000+Math.random()*4000,hop:0}});
+ if(!catLoop&&pets.length){catLoop=1;let last=performance.now();const step=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
+  for(const id in CST){const c=CST[id];if(now>c.until){if(c.mode==='walk'){c.mode='sit';c.img.src=`mascotas/${c.kind}-sit.png`;c.until=now+3000+Math.random()*6000;if(Math.random()<.35)catSay(id,Math.random()<.5?'prrr…':'Miau',false)}
+    else{c.mode='walk';c.img.src=`mascotas/${c.kind}-walk.png`;if(Math.random()<.5)c.dir*=-1;c.until=now+3000+Math.random()*5000}}
+   if(c.mode==='walk'&&!reduce){c.x+=c.dir*7*dt;if(c.x<6){c.x=6;c.dir=1}if(c.x>94){c.x=94;c.dir=-1}}
+   const bob=c.mode==='walk'&&!reduce?Math.abs(Math.sin(now/110))*3:0,hop=c.hop>now?Math.sin((c.hop-now)/400*Math.PI)*16:0;
+   c.el.style.left=c.x+'%';c.el.firstChild.style.transform=`translateY(${-bob-hop}px) scaleX(${c.dir})`}
+  requestAnimationFrame(step)};requestAnimationFrame(step)}}
+function catSay(id,t,sound){const c=CST[id];if(!c)return;const b=c.el.querySelector('.cs');b.textContent=t;b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),1800);if(sound!==false)sfx(/prr/.test(t)?'purr':'meow')}
+function pet(id){const c=CST[id];if(!c)return;c.hop=performance.now()+400;if(c.mode==='walk'){c.mode='sit';c.img.src=`mascotas/${c.kind}-sit.png`;c.until=performance.now()+4000}const nm=(S.pets||[]).find(x=>String(x.id)===String(id));catSay(id,(nm?nm.name+': ':'')+(Math.random()<.6?'prrr ♪':'¡Miau!'),true)}
+setInterval(()=>{const ids=Object.keys(CST);if(!ids.length||document.hidden||Math.random()<.5)return;const id=ids[Math.floor(Math.random()*ids.length)];catSay(id,CST[id].mode==='sit'?'prrr…':'Miau',true)},45000);
 /* ---------- combinar cartas ---------- */
 const FUSE=[{from:'comun',to:'rara'},{from:'rara',to:'legendaria'}];
 function fuse(){const h=me().hand;let sel=[];
@@ -842,8 +889,8 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('nform').addEventListener('submit',e=>{e.preventDefault();S.notes[S.me]=$('note').value.trim();S.noteAt=Object.assign({},S.noteAt,{[S.me]:Date.now()});save();showNote(S.me);toast(S.notes[S.me]?'Nota puesta por 24 horas.':'Nota quitada.')});
 $('mute').addEventListener('click',()=>{MUTE=!MUTE;try{localStorage.setItem('vales-mute',MUTE?'1':'0')}catch(e){}renderMute();if(!MUTE){ac();sfx('blip')}});
 $('emo').addEventListener('click',e=>{const b=e.target.closest('[data-mood]');if(!b)return;S.moods[S.me]=b.dataset.mood;sfx('blip');save();PET[S.me].until=0;mood(S.me,b.dataset.mood);renderEmo()});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-c],[data-buy],[data-daily],[data-ask],[data-use],[data-ful],[data-shield],[data-close],[data-reset],[data-online],[data-copy],[data-draw],[data-song],[data-play],[data-fdraw],[data-fuse],[data-alb],[data-apg],[data-season],[data-t2],[data-game]');if(!t)return;const d=t.dataset;
- if(d.c)showCard(+d.c);if(d.buy)buy(d.buy);if(d.ask)ask(+d.ask);if(d.use)use(+d.use);if(d.ful)fulfil(+d.ful);if(d.shield)shield(+d.shield);if('close' in d)close();if('online' in d)createOnline();if('draw' in d)newDrawing();if('fuse' in d)fuse();if(d.alb)albView(+d.alb);if(d.apg)turn(+d.apg);if('season' in d)newSeason();if(d.t2){tab=d.t2;render()}if(d.game&&!d.c){({ttt,c4,mines,sudoku})[d.game](d.lv)}if('song' in d)newSong();if(d.play)play(+d.play);if('copy' in d){const l=$('lnk');l.select();(navigator.clipboard?navigator.clipboard.writeText(l.value):Promise.reject()).then(()=>toast('Link copiado. Mándaselo por WhatsApp.'),()=>toast('Mantén presionado el link para copiarlo.'))}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-c],[data-buy],[data-daily],[data-ask],[data-use],[data-ful],[data-shield],[data-close],[data-reset],[data-online],[data-copy],[data-draw],[data-song],[data-play],[data-fdraw],[data-fuse],[data-alb],[data-apg],[data-season],[data-t2],[data-game],[data-padopt],[data-paccept],[data-preject],[data-pcancel]');if(!t)return;const d=t.dataset;
+ if(d.c)showCard(+d.c);if(d.buy)buy(d.buy);if(d.ask)ask(+d.ask);if(d.use)use(+d.use);if(d.ful)fulfil(+d.ful);if(d.shield)shield(+d.shield);if('close' in d)close();if('online' in d)createOnline();if('draw' in d)newDrawing();if('fuse' in d)fuse();if(d.alb)albView(+d.alb);if(d.apg)turn(+d.apg);if('season' in d)newSeason();if(d.t2){tab=d.t2;render()}if(d.padopt)proposePet(d.padopt);if('paccept' in d)acceptPet();if('preject' in d||'pcancel' in d){const r='preject' in d;S.petProp=null;save();render();toast(r?'Propuesta rechazada.':'Propuesta cancelada.')}if(d.game&&!d.c){({ttt,c4,mines,sudoku})[d.game](d.lv)}if('song' in d)newSong();if(d.play)play(+d.play);if('copy' in d){const l=$('lnk');l.select();(navigator.clipboard?navigator.clipboard.writeText(l.value):Promise.reject()).then(()=>toast('Link copiado. Mándaselo por WhatsApp.'),()=>toast('Mantén presionado el link para copiarlo.'))}
  if('daily' in d){const today=new Date().toDateString();if(me().daily!==today){me().daily=today;me().coins+=10;sfx('coin');save();render();mood(S.me,'feliz',3000,'+10 monedas')}}
  if('reset' in d){ov(`<div class="box" role="dialog" aria-modal="true"><h3>¿Empezar de nuevo?</h3><p class="sub" style="margin:0 0 12px">Se borran las cartas, monedas, cobros y el álbum.</p><div class="row"><button type="button" class="btn" id="yes">Sí, empezar</button><button type="button" class="btn alt" data-close>Cancelar</button></div></div>`);$('yes').addEventListener('click',()=>{const m=S.me;S=fresh();S.me=m;save();close()})}});
 render();mood('fen',S.moods.fen);mood('luxi',S.moods.luxi);showNote('fen');showNote('luxi');petFrame();
