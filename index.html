@@ -370,6 +370,12 @@ select,input[type=number]{width:100%;font:16px "Baloo 2",sans-serif;padding:10px
 .mtc.on{aspect-ratio:auto;border-radius:6px;margin-bottom:2px;outline:3px solid #ffd24d;outline-offset:-3px}
 .mtc span{position:absolute;right:4px;top:3px;background:#fff;border-radius:6px;font-size:10px;padding:0 4px;color:#1d2340}
 .minfo.in{padding:8px 4px 10px;background:none;filter:none}
+.mc .hip{position:absolute;left:4%;right:4%;top:42%;background:rgba(231,76,60,.9);color:#fff;font-style:normal;font-weight:800;font-size:clamp(5px,1.3cqw,9px);text-align:center;transform:rotate(-12deg);border-radius:3px;padding:1px 0;letter-spacing:.5px}
+.mtc[data-hip] img{filter:grayscale(.85) opacity(.75)}.hipt{color:#e74c3c}
+.trade{display:flex;flex-direction:column;gap:6px}.tcols{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tcols>div{display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start}.tcols small{width:100%;font-weight:700}
+.tchip{border:2px solid var(--g,var(--line));border-left-width:8px;background:var(--panel);color:var(--ink);border-radius:8px;padding:3px 6px;font:inherit;font-size:12px;line-height:1.2;display:inline-flex;align-items:center;gap:4px}
+button.tchip{cursor:pointer}.tchip.on{background:#ffd24d;color:#1d2340}.tchip.cash img{height:14px}
+.tcash{display:flex;align-items:center;gap:4px;font-size:12px;width:100%;margin-top:4px}.tcash input{width:80px;min-height:32px;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:0 6px;font:inherit}
 .gdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
 .tbl.mnpc{padding:12px}
 .mdice .die{width:34px;height:34px;padding:4px;border-radius:8px}
@@ -621,7 +627,7 @@ function onRemote(st,v){const old=S;S=st;S.me=ME;baseV=v;if(!S.moods)S.moods={fe
   const done=S.album.filter(a=>a.from===ME&&!old.album.some(o=>o.at===a.at&&o.t===a.t));const nb=(S.buzon||[]).filter(b=>b.from!==ME&&!(old.buzon||[]).some(o=>o.id===b.id));if(nb.length){const b=nb[nb.length-1];toast(`${NAME[OTHER[ME]]} te mandó ${b.type==='cancion'?'una canción':'un dibujo'} al buzón`);sfx('bell');mood(ME,'emocion',4000,'¡Para mí!')}
   const pp=S.petProp,op=old.petProp;if(pp&&pp.by!==ME&&(!op||op.at!==pp.at)){toast(`${NAME[pp.by]} quiere adoptar a ${pp.name} 🐾`);sfx('bell')}
   const np=(S.pets||[]).filter(x=>!(old.pets||[]).some(o=>o.id===x.id));if(np.length){toast(`¡Adoptaron a ${np[0].name}!`);setTimeout(()=>catSay(np[0].id,'¡Miau!',true),600)}
-  const od=old.duel,nd=S.duel;if(nd&&nd.st==='prop'&&nd.to===ME&&(!od||od.id!==nd.id)){toast(`${NAME[nd.by]} te retó a ${DG[nd.g][0]} ⚔️`);sfx('bell')}
+  const od=old.duel,nd=S.duel;if(nd&&nd.offer&&nd.offer.to===ME&&!(od&&od.offer&&od.offer.id===nd.offer.id)){toast(`🤝 ${NAME[nd.offer.from]} te propone un intercambio en Costa Rica × Andalucía`);sfx('bell')}if(nd&&nd.st==='prop'&&nd.to===ME&&(!od||od.id!==nd.id)){toast(`${NAME[nd.by]} te retó a ${DG[nd.g][0]} ⚔️`);sfx('bell')}
   else if(nd&&od&&od.id===nd.id&&nd.st==='done'&&od.st!=='done')toast(resTxt(nd)),sfx(nd.w===ME?'win':'pop');
   else if(nd&&nd.st==='play'&&nd.turn===ME&&od&&od.id===nd.id&&(od.turn!==ME||od.st!=='play')){toast(`Te toca en ${DG[nd.g][0]}.`);sfx('blip')}
   if(nd&&nd.emo&&nd.emo.p!==ME&&(!od||!od.emo||od.emo.at!==nd.emo.at))sfx('pop');
@@ -1137,6 +1143,8 @@ const SFX={
  rise:()=>tone(200,1,'sawtooth',.05,0,1200),
  meow:()=>{const a=ac();if(!a||MUTE)return;const t=a.currentTime,o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(520,t);o.frequency.linearRampToValueAtTime(780,t+.18);o.frequency.linearRampToValueAtTime(430,t+.55);f.type='bandpass';f.Q.value=3;f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(1600,t+.2);f.frequency.linearRampToValueAtTime(700,t+.55);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.06);g.gain.linearRampToValueAtTime(.08,t+.35);g.gain.exponentialRampToValueAtTime(.0001,t+.6);o.connect(f).connect(g).connect(a.destination);o.start(t);o.stop(t+.65)},
  purr:()=>{const a=ac();if(!a||MUTE)return;const t=a.currentTime,d=1.4,b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++){const ph=(i/a.sampleRate)*26%1;x[i]=(Math.random()*2-1)*(ph<.45?1:.15)}const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=320;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.2);g.gain.linearRampToValueAtTime(.3,t+d-.3);g.gain.linearRampToValueAtTime(0,t+d);s.connect(f).connect(g).connect(a.destination);s.start(t)},
+ dice:()=>{[0,.07,.15,.22,.31].forEach((t,i)=>noise(.05,.35,2500+i*300,900,t));tone(160,.08,'square',.04,.33)},
+ cash:()=>{noise(.06,.25,3000,6000);tone(1568,.12,'square',.05,.05);tone(2093,.4,'triangle',.06,.12)},
  win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.35,'triangle',.12,i*.14))};
 function sfx(k){try{if(!MUTE&&SFX[k])SFX[k]()}catch(e){}}
 function renderMute(){const b=$('mute');if(b){b.textContent=MUTE?'🔇':'🔊';b.setAttribute('aria-label',MUTE?'Activar sonido':'Silenciar');b.setAttribute('aria-pressed',MUTE)}}
@@ -1529,6 +1537,7 @@ const ACT={
 function dact(a,ds){const d=S.duel;if(!d)return;
  if(a==='seen'){d.seen=Object.assign({},d.seen,{[S.me]:1});tab='juegos';save();render();return}
  if(a==='mi'&&d.g==='mono'){ACT.mono.mi(d,ds);render();return}
+ if(d.st==='play'&&d.g==='mono'&&MOFF[a]){if(MOFF[a](d))save();render();return}
  if(d.st!=='play')return;
  if(a==='rend'){ov(`<div class="box" role="dialog" aria-modal="true"><h3>¿Rendirte?</h3><p class="sub" style="margin:0 0 12px">${NAME[OTHER[S.me]]} gana el duelo${d.bet.t!=='nada'?' y se lleva la apuesta':''}.</p><div class="row"><button type="button" class="btn" id="ryes">Sí, me rindo</button><button type="button" class="btn alt" data-close>Seguir jugando</button></div></div>`);
   $('ryes').addEventListener('click',()=>{if(S.duel&&S.duel.st==='play'){settle(OTHER[S.me]);save()}close()});return}
@@ -1689,7 +1698,7 @@ Object.assign(ACT,{ases:{talk(d,ds){const t=ds.t,role=d.roles[S.me];if(d.pick[S.
   $('ayes').addEventListener('click',()=>{const D=S.duel;if(!D||D.st!=='play'||D.turn!==S.me){close();return}const ok=t===D.killer;D.pub.push(`${NAME[S.me]} acusó a ${tname(t)}… ${ok?'¡y acertó!':'y se equivocó.'}`);settle(ok?S.me:OTHER[S.me]);save();close()});return 'local'}}});
 /* ---------- De Madrid a San José (comprar lugares) ---------- */
 Object.assign(DG,{mono:['Costa Rica × Andalucía','Compra lugares de los dos lados, cobra renta y construye.','🗺️']});
-Object.assign(DGR,{mono:['Tiras 2 dados y avanzas por el tablero. Al pasar por la Salida cobras 200.','Si caes en un lugar libre lo puedes comprar. Si es del otro, le pagas la renta.','Con todos los lugares de un color la renta se duplica y puedes construir hasta 4 casitas y un hotelito. Las rentas están en el título de cada lugar.','Con dobles vuelves a tirar; con 3 dobles seguidos te vas a la Hamaca.','Hamaca: pierdes el próximo turno. Sorpresa: sacas una carta buena (Sorpresa) o mala (Trampa). Avión: por 50 vuelas a la casilla que quieras.','Ganas si el otro se queda sin dinero, o si al terminar las 20 rondas tienes más (dinero + lugares + casas).']});
+Object.assign(DGR,{mono:['Tiras 2 dados y avanzas por el tablero. Al pasar por la Salida cobras 200.','Si caes en un lugar libre lo puedes comprar. Si es del otro, le pagas la renta.','Con todos los lugares de un color la renta se duplica y puedes construir hasta 4 casitas y un hotelito. Las rentas están en el título de cada lugar.','Con dobles vuelves a tirar; con 3 dobles seguidos te vas a la Hamaca.','Hamaca: pierdes el próximo turno. Sorpresa: sacas una carta buena (Sorpresa) o mala (Trampa). Avión: por 50 vuelas a la casilla que quieras.','En tu turno puedes hipotecar lugares sin casitas (el banco te da lo que dice el título, pero no cobras renta) y proponer intercambios de lugares y dinero.','Ganas si el otro se queda sin dinero, o si al terminar las 20 rondas tienes más (dinero + lugares + casas).']});
 const MG={1:'#8b5a2b',2:'#8fd3f4',3:'#e86fb0',4:'#f39c12',5:'#e74c3c',6:'#f1c40f',7:'#27ae60',8:'#2d5bd7'},MHC=[0,50,50,100,100,150,150,200,200];
 const MP=(n,g,p,c,m,rt)=>({t:'prop',n,g,p,c,m,rt});
 const MB=[{t:'go',n:'Salida'},MP('Mezquita de Córdoba',3,160,'ES',80,[12,60,180,500,700,900]),MP('Parque Corcovado',3,140,'CR',70,[10,50,150,450,625,750]),MP('La Giralda · Sevilla',4,200,'ES',90,[14,70,200,550,750,950]),MP('Río Celeste',5,220,'CR',110,[18,90,250,700,875,1050]),MP('Plaza de España',4,240,'ES',90,[14,70,200,550,750,950]),
@@ -1701,10 +1710,11 @@ function mrect(i){const sg=k=>[185+129*(k-1),185+129*k],A=[25,185],Z=[830,1000];
  if(i===0){x=A;y=Z}else if(i<6){x=A;y=sg(6-i)}else if(i===6){x=A;y=A}else if(i<12){y=A;x=sg(i-6)}else if(i===12){x=Z;y=A}else if(i<18){x=Z;y=sg(i-12)}else if(i===18){x=Z;y=Z}else{y=Z;x=sg(24-i)}
  return {l:x[0]/10.24,t:y[0]/10.24,w:(x[1]-x[0])/10.24,h:(y[1]-y[0])/10.24}}
 function mxy(i,p){const r=mrect(i),o=p==='fen'?-1:1;return [r.l+r.w/2+o*r.w*.2,r.t+r.h/2+o*r.h*.12]}
+const mhip=(d,i)=>!!(d.mort||{})[i],mbare=(d,i)=>mgrp(MB[i].g).every(j=>!(d.lv[j]||0)),mcanb=(d,i)=>mfull(d,i)&&mgrp(MB[i].g).every(j=>!mhip(d,j));
 const mgrp=g=>MB.map((s,i)=>s.g===g?i:-1).filter(i=>i>=0);
 const mfull=(d,i)=>{const s=MB[i];return s.t==='prop'&&d.own[i]!=null&&mgrp(s.g).every(j=>d.own[j]===d.own[i])};
-function mrent(d,i){const s=MB[i],lv=d.lv[i]||0;return lv?s.rt[lv]:(mfull(d,i)?s.rt[0]*2:s.rt[0])}
-function mworth(d,p){let w=d.cash[p];MB.forEach((s,i)=>{if(d.own[i]===p)w+=s.p+(d.lv[i]||0)*MHC[s.g||0]});return w}
+function mrent(d,i){const s=MB[i],lv=d.lv[i]||0;if((d.mort||{})[i])return 0;return lv?s.rt[lv]:(mfull(d,i)?s.rt[0]*2:s.rt[0])}
+function mworth(d,p){let w=d.cash[p];MB.forEach((s,i)=>{if(d.own[i]===p)w+=s.p+(d.lv[i]||0)*MHC[s.g||0]-((d.mort||{})[i]?Math.round(s.m*1.1):0)});return w}
 const Mn=(d,p)=>d.npc&&p!==S.me?'El NPC':NAME[p],mn=(d,p)=>d.npc&&p!==S.me?'el NPC':NAME[p];
 const MCARDS=[['100','s','Avanza a la Alhambra. Si pasas por la Salida, cobras 200.',(d,p)=>mgo(d,p,17,'f')],['101','s','Viaje en avión: vas al Avión y vuelas gratis.',(d,p)=>{mgo(d,p,MAIR,'f');d.free=1}],
  ['102','s','¡Es tu cumpleaños! El otro te paga 10.',(d,p)=>mpay(d,OTHER[p],10,p)],['103','t','Reparaciones: 25 por casita y 100 por hotelito.',(d,p)=>{let n=0;MB.forEach((s,i)=>{if(d.own[i]===p){const v=d.lv[i]||0;n+=v===5?100:25*v}});mpay(d,p,n)}],
@@ -1721,21 +1731,22 @@ function mlog(d,t){d.msg=t;d.log.push(t);if(d.log.length>8)d.log.shift()}
 function mpay(d,p,a,to){d.cash[p]-=a;if(to)d.cash[to]+=a;if(d.cash[p]<0)mliq(d,p)}
 function mliq(d,p){const mine=MB.map((s,i)=>i).filter(i=>d.own[i]===p);
  for(const i of mine.sort((a,b)=>(d.lv[b]||0)-(d.lv[a]||0)))while(d.cash[p]<0&&(d.lv[i]||0)>0){d.lv[i]--;d.cash[p]+=MHC[MB[i].g]/2}
- for(const i of mine.sort((a,b)=>MB[a].m-MB[b].m)){if(d.cash[p]>=0)break;delete d.own[i];delete d.lv[i];d.cash[p]+=MB[i].m;mlog(d,`${Mn(d,p)} hipotecó ${MB[i].n} con el banco por ${MB[i].m} para pagar.`)}
+ d.mort=d.mort||{};for(const i of mine.sort((a,b)=>MB[a].m-MB[b].m)){if(d.cash[p]>=0)break;if(d.mort[i])continue;d.mort[i]=1;d.cash[p]+=MB[i].m;mlog(d,`${Mn(d,p)} hipotecó ${MB[i].n} por ${MB[i].m} para poder pagar.`)}
  if(d.cash[p]<0)d.broke=p}
 function mpath(d,p,to,mode){let m=d.mv;if(!m||m.p!==p)m=d.mv={id:Date.now()+'-'+Math.random().toString(36).slice(2,6),p,path:[d.pos[p]]};let i=d.pos[p];
  if(mode==='t')m.path.push('t'+to);else while(i!==to){i=(i+(mode==='b'?MN-1:1))%MN;m.path.push(i)}d.pos[p]=to}
 function mgo(d,p,to,mode){if(mode==='f'&&(to<d.pos[p]||to===0&&d.pos[p]!==0)){d.cash[p]+=200;mlog(d,`${Mn(d,p)} pasó por la Salida y cobró 200.`)}mpath(d,p,to,mode);mland(d,p,true)}
 function mland(d,p,fromCard){const i=d.pos[p],s=MB[i],o=OTHER[p];
  if(s.t==='prop'){const ow=d.own[i];if(ow==null){if(d.cash[p]>=s.p)d.ph='buy';else mlog(d,`${Mn(d,p)} cayó en ${s.n} pero no le alcanza para comprarlo.`)}
-  else if(ow===o){const r=mrent(d,i);mpay(d,p,r,o);mlog(d,`${Mn(d,p)} cayó en ${s.n} y le paga ${r} de renta ${d.npc&&o!==S.me?'al NPC':'a '+NAME[o]}.`);d.ev={id:Date.now()+'-'+Math.random().toString(36).slice(2,6),k:'rent',p,o,r};sfx('coin')}}
+  else if(ow===o&&mhip(d,i))mlog(d,`${Mn(d,p)} cayó en ${s.n}, pero está hipotecado: no paga renta.`);
+  else if(ow===o){const r=mrent(d,i);mpay(d,p,r,o);mlog(d,`${Mn(d,p)} cayó en ${s.n} y le paga ${r} de renta ${d.npc&&o!==S.me?'al NPC':'a '+NAME[o]}.`);d.ev={id:Date.now()+'-'+Math.random().toString(36).slice(2,6),k:'rent',p,o,r};sfx('cash')}}
  else if(s.t==='rest'){d.skip[p]=1;d.stop=true;mlog(d,`${Mn(d,p)} se tumbó en la Hamaca: pierde el próximo turno 💤`)}
  else if(s.t==='air'){d.ph='fly';d.free=0}
  else if(s.t==='luck'&&!fromCard){const L=MCARDS.filter(c=>!c[4]||(c[4]===p&&!d.npc)),c=L[Math.floor(Math.random()*L.length)],good=c[1]==='s';d.card={k:c[1],t:c[2],id:c[0]};mlog(d,`${good?'Sorpresa':'Trampa'} para ${mn(d,p)}: ${c[2]}`);c[3](d,p);sfx(good?'bell':'shield')}}
 function mafter(d,again){if(d.broke)return;if(d.ph==='buy'||d.ph==='fly'){d.again=again;return}d.ph=again&&!d.stop?'roll':'end'}
 function mfin(d,w){if(d.npc){d.st='done';d.w=w}else settle(w)}
 function mcheck(d){if(d.broke){mlog(d,`${Mn(d,d.broke)} se quedó sin dinero.`);mfin(d,OTHER[d.broke]);return true}return false}
-function mRoll(d,p){if(d.ph!=='roll')return false;const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);d.dice=[a,b];d.card=null;d.stop=false;d.mv=null;sfx('boom');
+function mRoll(d,p){if(d.ph!=='roll')return false;const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);d.dice=[a,b];d.card=null;d.stop=false;d.mv=null;sfx('dice');
  d.dbl=a===b?d.dbl+1:0;if(d.dbl>=3){mpath(d,p,MREST,'t');d.skip[p]=1;d.dbl=0;mlog(d,`${Mn(d,p)} sacó 3 dobles seguidos: ¡a la Hamaca! Pierde el próximo turno.`);d.ph='end';return true}
  const from=d.pos[p],to=(from+a+b)%MN,passed=to<from;mpath(d,p,to,'f');if(passed)d.cash[p]+=200;
  mlog(d,`${Mn(d,p)} sacó ${a} y ${b} y cayó en ${MB[to].n}.${passed?' Pasó por la Salida: +200.':''}${a===b?' ¡Dobles!':''}`);d.lucky=0;mland(d,p);if(mcheck(d))return true;mafter(d,a===b||d.lucky);return true}
@@ -1744,7 +1755,20 @@ function mSkip(d,p){if(d.ph!=='buy')return false;mlog(d,`${Mn(d,p)} no compró $
 function mFly(d,p,i){if(d.ph!=='fly'||!(i>=0&&i<MN)||i===MAIR)return false;const c=d.free?0:50;if(d.cash[p]<c)return false;d.cash[p]-=c;d.free=0;d.mv=null;const passed=i<d.pos[p];if(passed)d.cash[p]+=200;
  mpath(d,p,i,'t');mlog(d,`${Mn(d,p)} voló a ${MB[i].n}${c?' por 50':' gratis'}.${passed?' Pasó por la Salida: +200.':''}`);sfx('swoosh');d.ph='x';mland(d,p);if(mcheck(d))return true;mafter(d,d.again);return true}
 function mNoFly(d,p){if(d.ph!=='fly')return false;mlog(d,`${Mn(d,p)} prefirió no volar.`);d.ph='x';d.free=0;mafter(d,d.again);return true}
-function mBuild(d,p,i){const s=MB[i],lv=d.lv[i]||0;if(!s||d.own[i]!==p||!mfull(d,i)||lv>=5||d.cash[p]<MHC[s.g]||d.ph==='buy'||d.ph==='fly')return false;d.cash[p]-=MHC[s.g];d.lv[i]=lv+1;mlog(d,`${Mn(d,p)} construyó ${lv===4?'un hotelito':'una casita'} en ${s.n}.`);sfx('rise');return true}
+function mBuild(d,p,i){const s=MB[i],lv=d.lv[i]||0;if(!s||d.own[i]!==p||!mcanb(d,i)||lv>=5||d.cash[p]<MHC[s.g]||d.ph==='buy'||d.ph==='fly')return false;d.cash[p]-=MHC[s.g];d.lv[i]=lv+1;mlog(d,`${Mn(d,p)} construyó ${lv===4?'un hotelito':'una casita'} en ${s.n}.`);sfx('rise');return true}
+function mMort(d,p,i){const s=MB[i];if(!s||d.own[i]!==p||mhip(d,i)||!mbare(d,i)||d.ph==='buy'||d.ph==='fly')return false;d.mort=d.mort||{};d.mort[i]=1;d.cash[p]+=s.m;mlog(d,`${Mn(d,p)} hipotecó ${s.n} y recibió ${s.m}.`);sfx('cash');return true}
+function mUnmort(d,p,i){const s=MB[i],c=s&&Math.round(s.m*1.1);if(!s||d.own[i]!==p||!mhip(d,i)||d.cash[p]<c||d.ph==='buy'||d.ph==='fly')return false;d.cash[p]-=c;delete d.mort[i];mlog(d,`${Mn(d,p)} levantó la hipoteca de ${s.n} pagando ${c}.`);sfx('coin');return true}
+const mtrad=(d,p,i)=>d.own[i]===p&&mbare(d,i);
+function mOfferOk(d,f){const o=f.to,p=f.from;return f.give.p.every(i=>mtrad(d,p,i))&&f.get.p.every(i=>mtrad(d,o,i))&&d.cash[p]>=f.give.c&&d.cash[o]>=f.get.c}
+function mOffer(d,p,f){if(d.offer||d.ph==='buy'||d.ph==='fly')return false;f={id:Date.now(),from:p,to:OTHER[p],give:{p:f.give.p.map(Number),c:Math.max(0,Math.floor(+f.give.c||0))},get:{p:f.get.p.map(Number),c:Math.max(0,Math.floor(+f.get.c||0))}};
+ if(!f.give.p.length&&!f.get.p.length)return false;if(!mOfferOk(d,f))return false;d.offer=f;mlog(d,`${Mn(d,p)} propone un intercambio ${d.npc&&f.to!==S.me?'al NPC':'a '+NAME[f.to]} 🤝`);sfx('swoosh');return true}
+function mtxt(d,x){const t=x.p.map(i=>MB[i].n);if(x.c)t.push(x.c+' de dinero');return t.length?t.join(', '):'nada'}
+function mAnswer(d,p,ok){const f=d.offer;if(!f||f.to!==p)return false;d.offer=null;
+ if(!ok){mlog(d,`${Mn(d,p)} rechazó el intercambio.`);sfx('shield');return true}
+ if(!mOfferOk(d,f)){mlog(d,'El intercambio ya no se puede hacer: algo cambió.');return true}
+ f.give.p.forEach(i=>d.own[i]=f.to);f.get.p.forEach(i=>d.own[i]=f.from);d.cash[f.from]+=f.get.c-f.give.c;d.cash[f.to]+=f.give.c-f.get.c;
+ mlog(d,`¡Trato hecho! ${Mn(d,f.from)} dio ${mtxt(d,f.give)} y recibió ${mtxt(d,f.get)}.`);sfx('cash');return true}
+function mCancel(d,p){if(!d.offer||d.offer.from!==p)return false;d.offer=null;mlog(d,`${Mn(d,p)} retiró su propuesta.`);return true}
 function mEnd(d,p){if(d.ph!=='end')return false;d.dbl=0;d.ph='roll';d.dice=[0,0];d.card=null;let nx=OTHER[p],msg=`Le toca ${d.npc&&nx!==S.me?'al NPC':'a '+NAME[nx]}.`;
  for(let k=0;k<2;k++){if(nx===d.to)d.rd++;if(d.rd>d.max||!d.skip[nx])break;d.skip[nx]=0;msg=`${Mn(d,nx)} sigue en la Hamaca 💤 Vuelve a tirar ${mn(d,OTHER[nx])}.`;nx=OTHER[nx]}
  d.turn=nx;if(d.rd>d.max){const a=mworth(d,'fen'),b=mworth(d,'luxi');mlog(d,`Se acabaron las rondas. ${mn(d,'fen')} ${a} · ${mn(d,'luxi')} ${b}.`);mfin(d,a===b?'T':a>b?'fen':'luxi');return true}
@@ -1757,7 +1781,8 @@ const mbill=v=>`<img src="juegos/billetes/${v}.webp" alt="${v}">`;
 function mstack(n){return `<span class="mbs" aria-hidden="true">${mbills(n).map(([v,c])=>`<i>${mbill(v)}${c>1?`<em>×${c}</em>`:''}</i>`).join('')}</span>`}
 function mtok(d,p){return d.npc&&p!==S.me?'<b class="bot" aria-hidden="true">🤖</b>':`<img src="chibis/${p}-cara.png" alt="">`}
 function mtime(d){return d.mv?d.mv.path.reduce((t,x)=>t+(typeof x==='string'?750:170),0)+250:0}
-function mpost(d){const R=document.querySelector('.mbd');if(!R)return;let wait=0;
+function mpost(d){for(const [id,k] of [['tcg','cg'],['tcp','cp']]){const e=$(id);if(e&&!e._w){e._w=1;e.addEventListener('input',()=>{if(DSEL.tr)DSEL.tr[k]=+e.value||0})}}
+ const R=document.querySelector('.mbd');if(!R)return;let wait=0;
  if(d.mv&&!MSEEN.has(d.mv.id)){MSEEN.add(d.mv.id);const el=R.querySelector(`.mtk[data-p="${d.mv.p}"]`);const card=R.querySelector('.mcard');
   if(el&&!reduce){const P=d.mv.path,set=(i,tp)=>{const [x,y]=mxy(i,d.mv.p);el.classList.toggle('tp',!!tp);el.style.left=x+'%';el.style.top=y+'%'};
    el.style.transition='none';set(P[0]);void el.offsetWidth;el.style.transition='';let t=60;
@@ -1769,38 +1794,55 @@ function mpost(d){const R=document.querySelector('.mbd');if(!R)return;let wait=0
    if(real(e.p))setTimeout(()=>{talk(e.p,pick(MRX.pay[e.p]));mood(e.p,'triste');PET[e.p].until=performance.now()+3000},1300)},wait)}}
 function mview(d,A){const me=S.me,o=OTHER[me],fin=d.st==='done',my=!fin&&d.turn===me,mi=DSEL.mi,fly=my&&d.ph==='fly',canFly=fly&&(d.free||d.cash[me]>=50);
  const cells=MB.map((s,i)=>{const r=mrect(i),ow=d.own[i],lv=d.lv[i]||0,f=canFly&&i!==MAIR;
-  return `<button type="button" class="mc ${mi===i?'on':''} ${f?'fly':''}" style="left:${r.l}%;top:${r.t}%;width:${r.w}%;height:${r.h}%;${ow?`--ow:${MCOL[ow]}`:''}" ${A}="${f?'mfly':'mi'}" data-i="${i}" aria-label="${esc(s.n)}${ow?', de '+mn(d,ow):''}${f?': volar aquí':''}">${ow?`<i class="own">${mtok(d,ow)}</i>`:''}${lv?`<span class="hs">${lv===5?'<img src="juegos/hotel.webp" alt="hotelito">':'<img src="juegos/casita.webp" alt="casita">'.repeat(lv)}</span>`:''}</button>`}).join('');
+  return `<button type="button" class="mc ${mi===i?'on':''} ${f?'fly':''}" style="left:${r.l}%;top:${r.t}%;width:${r.w}%;height:${r.h}%;${ow?`--ow:${MCOL[ow]}`:''}" ${A}="${f?'mfly':'mi'}" data-i="${i}" aria-label="${esc(s.n)}${ow?', de '+mn(d,ow):''}${f?': volar aquí':''}">${ow?`<i class="own">${mtok(d,ow)}</i>`:''}${mhip(d,i)?'<i class="hip">HIPOTECADO</i>':''}${lv?`<span class="hs">${lv===5?'<img src="juegos/hotel.webp" alt="hotelito">':'<img src="juegos/casita.webp" alt="casita">'.repeat(lv)}</span>`:''}</button>`}).join('');
  const tks=['fen','luxi'].map(p=>{const [x,y]=mxy(d.pos[p],p);return `<span class="mtk" data-p="${p}" style="left:${x}%;top:${y}%;--c:${MCOL[p]}">${mtok(d,p)}</span>`}).join('');
  const card=d.card?(d.card.id?`<div class="mcard img ${d.card.k}" role="status" style="left:${d.card.k==='s'?31.5:68.5}%;top:${d.card.k==='s'?33:67}%"><img src="juegos/cartas/${d.card.id}.webp" alt="${d.card.k==='s'?'Sorpresa':'Trampa'}: ${esc(d.card.t)}"></div>`:`<div class="mcard ${d.card.k}" role="status" style="left:50%;top:50%"><b>${d.card.k==='s'?'🎁 Sorpresa':'⚠️ Trampa'}</b><p>${esc(d.card.t)}</p></div>`):'';
  const real=p=>!d.npc||p===S.me;let endImg='';if(fin&&d.w&&d.w!=='T'){const L=OTHER[d.w];endImg=`<div class="mend">${real(L)?`<img src="juegos/${L}-${d.broke===L?'quiebra':'paga'}.webp" alt="">`:''}${real(d.w)?`<img src="juegos/${d.w}-cobra.webp" alt="">`:''}</div>`}
  let info='';if(mi!=null&&MB[mi]){const s=MB[mi],ow=d.own[mi],lv=d.lv[mi]||0;info=`<div class="minfo"><b>${esc(s.n)}</b>${s.c?` <small>${s.c==='CR'?'🇨🇷 Costa Rica':'🇪🇸 Andalucía'}</small>`:''}<br>`;
-  if(s.t==='prop'){info+=`<div class="mtit">${ow===me?'':`<img src="juegos/titulos/${mi}.webp" alt="Título de ${esc(s.n)}: renta ${s.rt[0]}, con casitas ${s.rt.slice(1,5).join(', ')}, con hotelito ${s.rt[5]}">`}<div><i class="gdot" style="background:${MG[s.g]}"></i>Grupo: ${mgrp(s.g).map(j=>esc(MB[j].n)).join(', ')}<br>Precio <b>${s.p}</b>${ow?`<br>Renta ahora: <b>${mrent(d,mi)}</b>`:''}<br>${ow?`Dueño: <b>${mn(d,ow)}</b> · ${lv===5?'hotelito':lv+' casita'+(lv===1?'':'s')}`:'Sin dueño'}</div></div>`;
-   if(my&&ow===me&&mfull(d,mi)&&lv<5&&d.ph!=='buy'&&d.ph!=='fly')info+=`<div class="row"><button type="button" class="btn" ${A}="build" data-i="${mi}" ${d.cash[me]<MHC[s.g]?'disabled':''}>Construir ${lv===4?'hotelito':'casita'} (${MHC[s.g]})</button></div>`}
+  if(s.t==='prop'){info+=`<div class="mtit">${ow===me?'':`<img src="juegos/titulos/${mi}.webp" alt="Título de ${esc(s.n)}: renta ${s.rt[0]}, con casitas ${s.rt.slice(1,5).join(', ')}, con hotelito ${s.rt[5]}">`}<div><i class="gdot" style="background:${MG[s.g]}"></i>Grupo: ${mgrp(s.g).map(j=>esc(MB[j].n)).join(', ')}<br>Precio <b>${s.p}</b>${ow?`<br>Renta ahora: <b>${mrent(d,mi)}</b>`:''}<br>${ow?`Dueño: <b>${mn(d,ow)}</b> · ${lv===5?'hotelito':lv+' casita'+(lv===1?'':'s')}`:'Sin dueño'}${mhip(d,mi)?'<br><b class="hipt">Hipotecado: no cobra renta</b>':''}</div></div>`;
+   if(my&&ow===me&&d.ph!=='buy'&&d.ph!=='fly'){let b='';if(mcanb(d,mi)&&lv<5)b+=`<button type="button" class="btn" ${A}="build" data-i="${mi}" ${d.cash[me]<MHC[s.g]?'disabled':''}>Construir ${lv===4?'hotelito':'casita'} (${MHC[s.g]})</button>`;
+    if(mhip(d,mi))b+=`<button type="button" class="btn alt" ${A}="munmort" data-i="${mi}" ${d.cash[me]<Math.round(s.m*1.1)?'disabled':''}>Levantar hipoteca (${Math.round(s.m*1.1)})</button>`;else if(mbare(d,mi))b+=`<button type="button" class="btn alt" ${A}="mmort" data-i="${mi}">Hipotecar (+${s.m})</button>`;if(b)info+=`<div class="row">${b}</div>`}}
   else info+={go:'Cobras 200 cada vez que pasas.',luck:'Sacas una carta: Sorpresa (buena) o Trampa (mala).',rest:'Te tumbas en la hamaca y pierdes el próximo turno.',air:'Por 50 vuelas a la casilla que quieras.'}[s.t];info+='</div>'}
  const ML=MB.map((x,i)=>i).filter(i=>d.own[i]===me).sort((a,b)=>MB[a].g-MB[b].g||MB[a].p-MB[b].p);
- const stack=ML.length?`<div class="minfo"><b>Tus títulos</b> <small>${ML.length}</small><div class="mtits">${ML.map(i=>`<button type="button" class="mtc ${mi===i?'on':''}" ${A}="mi" data-i="${i}" aria-label="${esc(MB[i].n)}" aria-pressed="${mi===i}"><img src="juegos/titulos/${i}.webp" alt="">${d.lv[i]?`<span>${d.lv[i]===5?'🏨':'🏠×'+d.lv[i]}</span>`:''}</button>`+(mi===i?info.replace('<div class="minfo">','<div class="minfo in">'):'')).join('')}</div></div>`:'';
+ const stack=ML.length?`<div class="minfo"><b>Tus títulos</b> <small>${ML.length}</small><div class="mtits">${ML.map(i=>`<button type="button" class="mtc ${mi===i?'on':''}" ${A}="mi" data-i="${i}" aria-label="${esc(MB[i].n)}${mhip(d,i)?' (hipotecado)':''}" aria-pressed="${mi===i}" ${mhip(d,i)?'data-hip="1"':''}><img src="juegos/titulos/${i}.webp" alt="">${d.lv[i]?`<span>${d.lv[i]===5?'🏨':'🏠×'+d.lv[i]}</span>`:''}</button>`+(mi===i?info.replace('<div class="minfo">','<div class="minfo in">'):'')).join('')}</div></div>`:'';
  if(ML.includes(mi))info='';
  let act='';if(my){if(d.ph==='roll')act=`<button type="button" class="btn" ${A}="mroll">🎲 Tirar dados</button>`;
   else if(d.ph==='buy'){const s=MB[d.pos[me]];act=`<button type="button" class="btn" ${A}="mbuy">Comprar ${esc(s.n)} (${s.p})</button><button type="button" class="btn alt" ${A}="mskip">No comprar</button>`}
   else if(fly)act=`<p class="mmsg">${canFly?`Toca la casilla a la que quieres volar${d.free?' (gratis)':' (50)'}.`:'No te alcanza para volar.'}</p><button type="button" class="btn alt" ${A}="mnofly">No volar</button>`;
   else if(d.ph==='end')act=`<button type="button" class="btn" ${A}="mend">Terminar turno</button>`}
+ let trade='';const f=d.offer;
+ if(f&&!fin){const L=x=>`${x.p.map(i=>`<span class="tchip" style="--g:${MG[MB[i].g]}">${esc(MB[i].n)}</span>`).join('')}${x.c?`<span class="tchip cash">${mbill(x.c>=500?500:x.c>=100?100:x.c>=50?50:x.c>=20?20:x.c>=10?10:x.c>=5?5:1)} ${x.c}</span>`:''}`||'<span class="tchip">nada</span>';
+  trade=`<div class="minfo trade"><b>🤝 ${f.from===me?`Tu propuesta ${d.npc?'al NPC':'a '+NAME[f.to]}`:`${esc(Mn(d,f.from))} te propone un intercambio`}</b><div class="tcols"><div><small>${f.from===me?'Das':'Te da'}</small>${L(f.give)}</div><div><small>${f.from===me?'Pides':'Te pide'}</small>${L(f.get)}</div></div>
+   <div class="row">${f.to===me?`<button type="button" class="btn" ${A}="tacc">Aceptar</button><button type="button" class="btn alt" ${A}="trej">Rechazar</button>`:`<span class="mmsg">Esperando respuesta…</span><button type="button" class="btn alt" ${A}="tcan">Retirar</button>`}</div></div>`}
+ else if(my&&!f&&d.ph!=='buy'&&d.ph!=='fly'){const T=DSEL.tr;
+  if(!T)trade=`<div class="row"><button type="button" class="btn alt" ${A}="topen">🤝 Proponer intercambio</button></div>`;
+  else{const chips=(p,k)=>MB.map((x,i)=>i).filter(i=>mtrad(d,p,i)).map(i=>`<button type="button" class="tchip ${T[k].includes(i)?'on':''}" style="--g:${MG[MB[i].g]}" ${A}="tsel" data-k="${k}" data-i="${i}" aria-pressed="${T[k].includes(i)}">${esc(MB[i].n)}${mhip(d,i)?' (hip.)':''}</button>`).join('')||'<small>Nada que se pueda cambiar (sin casitas).</small>';
+   trade=`<div class="minfo trade"><b>🤝 Proponer intercambio ${d.npc?'al NPC':'a '+NAME[o]}</b><div class="tcols"><div><small>Tú das</small>${chips(me,'give')}<label class="tcash">+ dinero <input type="number" id="tcg" min="0" max="${d.cash[me]}" step="10" value="${T.cg||0}" inputmode="numeric"></label></div>
+    <div><small>Tú pides</small>${chips(o,'get')}<label class="tcash">+ dinero <input type="number" id="tcp" min="0" step="10" value="${T.cp||0}" inputmode="numeric"></label></div></div>
+    <div class="row"><button type="button" class="btn" ${A}="tsend">Proponer</button><button type="button" class="btn alt" ${A}="tclose">Cancelar</button></div></div>`}}
  setTimeout(()=>mpost(d),0);
  return `<div class="mwrap"><div class="mbd">${cells}${tks}${card}${endImg}</div><div class="mpan">
   <div class="mcash">${[me,o].map(p=>`<span style="--ow:${MCOL[p]}"><span class="mct">${mtok(d,p)}<span>${p===me?'Tú':esc(Mn(d,p))}<br><b>${p===me||fin?d.cash[p]:'???'}</b></span>${d.skip[p]?' 💤':''}</span>${p===me||fin?mstack(d.cash[p]):'<span class="mbs oculto" aria-hidden="true"><i><img src="juegos/billetes/1.webp" alt=""></i><i><img src="juegos/billetes/1.webp" alt=""></i></span>'}</span>`).join('')}</div>
     <div class="mst"><small>Ronda ${Math.min(d.rd,d.max)} de ${d.max}</small>${d.dice[0]?`<div class="dice mdice">${die(d.dice[0],false,0,false)}${die(d.dice[1],false,1,false)}</div>`:''}</div>
   <p class="mmsg">${esc(d.msg||'')}</p>${act?`<div class="row">${act}</div>`:(!fin?`<p class="mmsg">Turno ${d.npc&&d.turn!==S.me?'del NPC':'de '+NAME[d.turn]}…</p>`:'')}
-  ${info}${stack}${info||stack?'':'<p class="mmsg sub2">Toca una casilla para ver sus datos y construir.</p>'}
+  ${trade}${info}${stack}${info||stack?'':'<p class="mmsg sub2">Toca una casilla para ver sus datos y construir.</p>'}
   ${fin?`<p class="mmsg">Patrimonio final: Tú ${mworth(d,me)} · ${esc(Mn(d,o))} ${mworth(d,o)}</p>`:''}</div></div>`}
-Object.assign(INIT,{mono(d){return{pos:{fen:0,luxi:0},cash:{fen:1500,luxi:1500},own:{},lv:{},skip:{fen:0,luxi:0},ph:'roll',dice:[0,0],dbl:0,rd:1,max:20,log:[],msg:'¡Buen viaje! Empieza '+NAME[d.to]+'.',card:null}}});
+Object.assign(INIT,{mono(d){return{pos:{fen:0,luxi:0},cash:{fen:1500,luxi:1500},own:{},lv:{},skip:{fen:0,luxi:0},mort:{},offer:null,ph:'roll',dice:[0,0],dbl:0,rd:1,max:20,log:[],msg:'¡Buen viaje! Empieza '+NAME[d.to]+'.',card:null}}});
 Object.assign(VIEW,{mono:d=>mview(d,'data-da')});
 const mw=f=>(d,ds)=>f(d,S.me,ds&&+ds.i)?undefined:'local';
-Object.assign(ACT,{mono:{mi(d,ds){DSEL.mi=DSEL.mi===+ds.i?null:+ds.i;return 'local'},mroll:mw(mRoll),mbuy:mw(mBuy),mskip:mw(mSkip),mfly:mw(mFly),mnofly:mw(mNoFly),build:mw(mBuild),mend:mw(mEnd)}});
+Object.assign(ACT,{mono:{mi(d,ds){DSEL.mi=DSEL.mi===+ds.i?null:+ds.i;return 'local'},mroll:mw(mRoll),mbuy:mw(mBuy),mskip:mw(mSkip),mfly:mw(mFly),mnofly:mw(mNoFly),build:mw(mBuild),mend:mw(mEnd),mmort:mw(mMort),munmort:mw(mUnmort),
+ topen(){DSEL.tr={give:[],get:[],cg:0,cp:0};return 'local'},tclose(){DSEL.tr=null;return 'local'},tsel(d,ds){const T=DSEL.tr;if(!T)return 'local';const L=T[ds.k],i=+ds.i,k=L.indexOf(i);k<0?L.push(i):L.splice(k,1);return 'local'},
+ tsend(d){const T=DSEL.tr;if(!T)return 'local';if(+T.cg>d.cash[S.me]){toast('No tienes tanto dinero.');return 'local'}if(!mOffer(d,S.me,{give:{p:T.give,c:T.cg},get:{p:T.get,c:T.cp}})){toast('Elige qué das o qué pides.');return 'local'}DSEL.tr=null},
+ tcan:mw(mCancel)}});
+const MOFF={tacc:(d)=>mAnswer(d,S.me,true),trej:(d)=>mAnswer(d,S.me,false)};
 /* contra el NPC */
 function nmono(l){const o=OTHER[S.me],T='Costa Rica × Andalucía';const G=Object.assign({npc:true,g:'mono',by:S.me,to:S.me,turn:S.me,st:'play'},INIT.mono({to:S.me}));G.msg='¡Buen viaje! Empiezas tú.';if(l==='super')G.cash[o]+=300;DSEL.mi=null;
  npcBox(T,l,nmono,{facil:'El NPC compra a lo loco y no construye.',normal:'El NPC compra con cabeza y construye a veces.',pro:'El NPC va a por los colores completos y construye mucho.',super:'El NPC empieza con 300 más y no perdona.'}[l]);
  const box=$('gb');box.classList.add('mnpc');const draw=()=>{if(box.isConnected)box.innerHTML=mview(G,'data-a')};
  const fin=()=>{const w=G.w;setTimeout(()=>{if(box.isConnected)npcEnd(w===S.me,l,T,w==='T')},mtime(G))};
  const res={facil:1e9,normal:300,pro:150,super:80}[l];
+ const npcTrade=()=>{const f=G.offer;if(!f||f.to!==o||!box.isConnected)return;const val=(ps,who)=>ps.reduce((t,i)=>{const g=mgrp(MB[i].g),own2=g.filter(j=>G.own[j]===who||j===i).length;return t+MB[i].p*(own2===g.length?1.8:1)},0);
+  const gain=val(f.give.p,o)+f.give.c,lose=val(f.get.p,S.me)+f.get.c,k={facil:.9,normal:1.1,pro:1.25,super:1.4}[l];mAnswer(G,o,gain>=lose*k&&gain>0);draw()};
  const npc=()=>{if(!box.isConnected||G.st==='done'||G.turn!==o)return;const id0=G.mv&&G.mv.id;
   if(G.ph==='roll')mRoll(G,o);
   else if(G.ph==='buy'){const s=MB[G.pos[o]],c=G.cash[o],comp=mgrp(s.g).every(j=>j===G.pos[o]||G.own[j]===o);const yes=l==='facil'?Math.random()<.6:l==='normal'?c-s.p>=120:(c-s.p>=60||comp&&c>=s.p);yes?mBuy(G,o):mSkip(G,o)}
@@ -1809,7 +1851,9 @@ function nmono(l){const o=OTHER[S.me],T='Costa Rica × Andalucía';const G=Objec
   draw();if(G.st==='done')return fin();const moved=G.mv&&G.mv.id!==id0;setTimeout(npc,(moved?mtime(G):0)+800)};
  box.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||G.st==='done')return;const a=b.dataset.a,i=+b.dataset.i;
   if(a==='mi'){DSEL.mi=DSEL.mi===i?null:i;draw();return}if(G.turn!==S.me)return;
-  const F={mroll:mRoll,mbuy:mBuy,mskip:mSkip,mfly:mFly,mnofly:mNoFly,build:mBuild,mend:mEnd}[a];if(!F||!F(G,S.me,i))return;draw();
+  if(['topen','tclose','tsel'].includes(a)){ACT.mono[a](G,b.dataset);draw();return}
+  if(a==='tsend'){const T=DSEL.tr;if(!T)return;if(+T.cg>G.cash[S.me]){toast('No tienes tanto dinero.');return}if(!mOffer(G,S.me,{give:{p:T.give,c:T.cg},get:{p:T.get,c:T.cp}})){toast('Elige qué das o qué pides.');return}DSEL.tr=null;draw();setTimeout(npcTrade,1300);return}
+  const F={mroll:mRoll,mbuy:mBuy,mskip:mSkip,mfly:mFly,mnofly:mNoFly,build:mBuild,mend:mEnd,mmort:mMort,munmort:mUnmort,tcan:mCancel}[a];if(!F||!F(G,S.me,i))return;draw();
   if(G.st==='done')return fin();if(G.turn===o)setTimeout(npc,900)});
  draw()}
 /* ---------- chat ---------- */
