@@ -124,6 +124,9 @@ h2{font:800 24px/1.1 "Baloo 2",sans-serif;margin:4px 0 12px}
 .fpaper.on{max-height:200px;padding:12px 14px}.fpaper b{display:block;font-style:normal;margin-top:6px;color:#b8860b}
 .achs{display:grid;gap:10px;margin-top:8px}.achs small{display:block;color:var(--soft);font-weight:700;margin-bottom:4px}
 .ach{display:inline-block;margin:0 6px 6px 0;padding:4px 10px;border-radius:12px;background:var(--panel);color:var(--soft);font-size:13px}.ach.on{background:#fff3c4;color:#6b4e00;font-weight:700}
+.ausb{position:absolute;top:28px;left:50%;transform:translateX(-50%);z-index:5;border:0;border-radius:16px;padding:6px 14px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.2);white-space:nowrap;animation:bob 2.4s ease-in-out infinite}
+.ausb b{background:var(--pink);color:#fff;border-radius:10px;padding:0 7px;margin-left:4px}
+.ausl{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto;padding:4px}
 .rules{background:var(--card);border-radius:18px;padding:16px 18px;margin-top:16px}
 .rules li{margin:4px 0}
 /* ventanas */
@@ -605,7 +608,7 @@ async function startOnline(){ready=false;$('main').innerHTML='<p class="sub" sty
   chatListen();
   ref.collection('fotos').onSnapshot(q=>{q.docChanges().forEach(ch=>{FOTOS[ch.doc.id]=ch.doc.data().img});if(COPEN)chatList();if((tab==='album'||tab==='buzon'||tab==='juegos'||tab==='mesa')&&!$('ov').classList.contains('on'))render()})}
  catch(e){booted();$('main').innerHTML='<div class="empty">No se pudo conectar. Revisa el internet y recarga.</div>'}}
-function booted(){document.body.classList.remove('cargando')}
+function booted(){document.body.classList.remove('cargando');if(!booted.k&&ready){booted.k=1;setTimeout(()=>{try{ausente()}catch(e){}},1500)}}
 if(!S.moods)S.moods={fen:'normal',luxi:'normal'};if(!S.notes)S.notes={fen:'',luxi:''};if(!S.buzon)S.buzon=[];
 if(!GID&&migrate())try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 let tab='mano';
@@ -1810,7 +1813,7 @@ function magic(k){const st=$('stage');if(!st)return;
  if(k==='pv'){talk('fen','¡Pura vida! 🇨🇷🤙');PET.fen.poke=performance.now()/1000}
  if(k==='ole'){talk('luxi','¡Olé! 💃');PET.luxi.poke=performance.now()/1000}}
 /* charlas entre ellos */
-const CHARLAS=[[['fen','Oye Luxi…'],['luxi','¿Qué?'],['fen','Nada, nada 😏']],[['luxi','¿Jugamos algo?'],['fen','Prepárate para perder']],[['fen','¿Qué hora es allá?'],['luxi',()=>`Las ${tz('Europe/Madrid')} 🇪🇸`]],
+const CHARLAS=[[['fen','Oye Luxi…'],['luxi','¿Qué?'],['fen','Nada, nada 😏']],[['luxi','¿Jugamos algo?'],['fen','Prepárate para perder']],[['fen','¿Qué hora es allá?'],['luxi',t=>`Las ${new Intl.DateTimeFormat('es',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit'}).format(t?new Date(t):new Date())} 🇪🇸`]],
  [['luxi','Tengo hambre…'],['fen','Cóbrame un vale de comida, a ver']],[['fen','Pura vida 🤙'],['luxi','¡Olé! 💃']],[['luxi','¿Has visto a los gatos?'],['fen','Andan por ahí, durmiendo como siempre']],
  [['fen','Te reto a una ruleta'],['luxi','Vale, pero luego no llores']],[['luxi','¡Ey!'],['fen','¡Ey! 👋']],[['fen','Hoy me siento con suerte 🍀'],['luxi','Eso dijiste ayer…']],[['luxi','¿Y si abrimos un sobre?'],['fen','Con qué monedas, si me las gané todas yo']],
  [['fen','Qué calor hace aquí'],['luxi','Pues aquí también, no te creas']],[['luxi','Me aburro…'],['fen','Tócame y verás 😏'],['luxi','No, gracias 🙄']],
@@ -1844,6 +1847,19 @@ const CHARLAS=[[['fen','Oye Luxi…'],['luxi','¿Qué?'],['fen','Nada, nada 😏
  [['luxi','¿Montaña rusa o noria?'],['fen','Montaña rusa, gritando'],['luxi','Yo noria, mirando el paisaje'],['fen','Aburrida'],['luxi','Tranquila, que no es lo mismo']]];
 function charla(){if($('ov').classList.contains('on')||document.hidden||sleepy('fen')||sleepy('luxi'))return;let i;do{i=Math.floor(Math.random()*CHARLAS.length)}while(CHARLAS.length>1&&(charla.u||[]).includes(i));charla.u=[i,...(charla.u||[])].slice(0,15);const c=CHARLAS[i];
  c.forEach(([p,t],j)=>setTimeout(()=>talk(p,typeof t==='function'?t():t),j*2800))}
+
+/* lo que hablaron mientras no estabas (igual para los dos: sale de la hora) */
+const SLOT=45*60000;
+function hourAt(z,t){const p=new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'numeric',hourCycle:'h23'}).formatToParts(new Date(t));return +p.find(x=>x.type==='hour').value}
+function slotTalk(n){const t=n*SLOT+Math.floor(hsh(n*7+3)*SLOT*.8);const zz=p=>{const h=hourAt(PTZ[p],t);return h>=1&&h<7};if(zz('fen')&&zz('luxi'))return null;
+ if(hsh(n*13+5)<.25)return null;const i=Math.floor(hsh(n*31+11)*CHARLAS.length)%CHARLAS.length;
+ if(zz('fen')||zz('luxi')){if(hsh(n*17+9)>.18)return null;const d=zz('fen')?'fen':'luxi',a=OTHER[d];return {t,L:[[a,a==='fen'?'¿Luxi? ¿Estás?':'¿Fen? ¿Estás?'],[d,'Zzz…'],[a,a==='fen'?'Bueno, mañana te gano algo 😏':'Que descanses 💤']]}}
+ return {t,L:CHARLAS[i].map(([p,x])=>[p,typeof x==='function'?x(t):x])}}
+function ausente(){const k='vales-visto-'+S.me,now=Date.now();let last=0;try{last=+localStorage.getItem(k)||0;localStorage.setItem(k,now)}catch(e){}
+ if(!last)return;const from=Math.max(last,now-36*36e5),L=[];for(let n=Math.floor(from/SLOT);n<=Math.floor(now/SLOT);n++){const c=slotTalk(n);if(c&&c.t>last&&c.t<=now)L.push(c)}
+ if(!L.length)return;const keep=L.slice(-12);const st=$('stage');const b=document.createElement('button');b.type='button';b.className='ausb';b.innerHTML=`💬 Mientras no estabas <b>${L.length}</b>`;st.appendChild(b);sfx('hi');
+ const lastC=keep[keep.length-1];lastC.L.forEach(([p,x],j)=>setTimeout(()=>talk(p,x),800+j*2800));
+ b.addEventListener('click',()=>{b.remove();ov(`<div class="box" role="dialog" aria-modal="true" aria-label="Mientras no estabas"><button type="button" class="x" data-close aria-label="Cerrar">×</button><h3>Mientras no estabas…</h3><p class="sub" style="margin:0 0 8px">Fen y Luxi se quedaron hablando solos.</p><div class="ausl">${keep.map(c=>`<div class="cday">${new Date(c.t).toLocaleString('es',{weekday:'long',hour:'2-digit',minute:'2-digit'})}</div>`+c.L.map(([p,x])=>`<div class="cm ${p==='fen'?'ot':'me'}"><img src="chibis/${p}-cara.png" alt="${NAME[p]}"><div class="cb">${esc(x)}</div></div>`).join('')).join('')}</div></div>`);const l=document.querySelector('.ausl');if(l)l.scrollTop=l.scrollHeight})}
 (function loop(){setTimeout(()=>{charla();loop()},(60+Math.random()*90)*1000)})();
 /* ---------- eventos ---------- */
 document.querySelector('.who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||online)return;S.me=b.dataset.p;if(online){ME=S.me;try{localStorage.setItem('vales-me-'+GID,ME)}catch(e){}}else save();render();talk(S.me,'¡Me toca!')});
@@ -1864,6 +1880,7 @@ setTimeout(()=>{if(!document.body.classList.contains('cargando')){const h=hourIn
 document.addEventListener('submit',e=>{if(e.target.id==='qf'){e.preventDefault();qAnswer($('qin').value)}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-fort]'))fortune()});
 showNote('fen');showNote('luxi');petFrame();
+if(!GID)setTimeout(()=>{try{ausente()}catch(e){}},1500);
 if(GID){if(hasFB())startOnline();else booted(),$('main').innerHTML='<div class="empty">Esta partida en línea se abre desde la página de GitHub.</div>'}
 }
 </script></body></html>
